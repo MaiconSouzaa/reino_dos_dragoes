@@ -1,0 +1,70 @@
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCtx } from '../ctx';
+import { DAILY, STREAK, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
+import { Bar, Btn, C, H, Mute, Panel } from '../ui';
+
+export default function Daily() {
+  const { g, run, toast } = useCtx();
+  const si = streakInfo(g);
+  const d = g.daily.date ? g.daily : { p: {}, c: {} };
+  const wait = g.wheelT - Date.now();
+
+  return (
+    <ScrollView contentContainerStyle={st.wrap}>
+      <Panel>
+        <H>Bônus de login</H>
+        <Mute>Entre todo dia para não perder a sequência. No dia 7 vem o ovo de dragão.</Mute>
+        <View style={st.days}>
+          {STREAK.map((x, i) => {
+            const got = si.claimed ? i <= si.idx : i < si.idx;
+            const now = !si.claimed && i === si.idx;
+            return (
+              <View key={i} style={[st.day, now && { borderColor: C.gold }, got && { backgroundColor: C.teal + '33' }]}>
+                <Text style={st.dn}>{i + 1}</Text>
+                <Text style={st.dt}>{got ? '✔' : x.t}</Text>
+              </View>
+            );
+          })}
+        </View>
+        <Btn label={si.claimed ? 'Volte amanhã' : 'Resgatar bônus de hoje'} disabled={si.claimed} onPress={() => toast(run((x) => claimStreak(x)))} />
+      </Panel>
+
+      <Panel>
+        <H>Roleta da sorte</H>
+        <Mute>Um giro grátis a cada 8 horas.</Mute>
+        <Btn label={wheelReady(g) ? 'Girar a roleta' : `Disponível em ${clock(wait)}`} kind="teal" disabled={!wheelReady(g)} onPress={() => toast(run((x) => spinWheel(x)))} />
+      </Panel>
+
+      <Panel>
+        <H>Missões do dia</H>
+        {DAILY.map((m) => {
+          const p = Math.min(d.p[m.id] || 0, m.n);
+          const ok = p >= m.n;
+          const claimed = !!d.c[m.id];
+          return (
+            <View key={m.id} style={st.m}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={{ color: C.ink, fontWeight: '800' }}>{m.t}</Text>
+                <Bar v={p} max={m.n} color={C.gold} />
+                <Mute>{p}/{m.n}</Mute>
+              </View>
+              <Btn label={claimed ? 'Feito' : 'Pegar'} kind="teal" disabled={!ok || claimed} style={{ paddingHorizontal: 14 }}
+                onPress={() => toast(run((x) => claimMission(x, m.id)))} />
+            </View>
+          );
+        })}
+        <Mute>As missões renovam todo dia à meia-noite.</Mute>
+      </Panel>
+    </ScrollView>
+  );
+}
+
+const st = StyleSheet.create({
+  wrap: { padding: 16, gap: 12 },
+  days: { flexDirection: 'row', gap: 4 },
+  day: { flex: 1, backgroundColor: C.panel2, borderRadius: 10, paddingVertical: 8, alignItems: 'center', borderWidth: 1, borderColor: 'transparent', gap: 2 },
+  dn: { color: C.gold, fontWeight: '800', fontSize: 14 },
+  dt: { color: C.mute, fontSize: 8, textAlign: 'center' },
+  m: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+});

@@ -1,0 +1,58 @@
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCtx } from '../ctx';
+import { CARDS, SETS, claimSet, clock, openChest, setDone } from '../game';
+import { Btn, C, H, Mute, Panel } from '../ui';
+
+export default function Cards() {
+  const { g, run, toast, openModal } = useCtx();
+  const wait = g.chestT - Date.now();
+
+  const chest = (free: boolean) => {
+    const got = run((x) => openChest(x, free));
+    if (!got) { toast(free ? 'O baú grátis ainda está fechado.' : 'Precisa de 8 gemas.'); return; }
+    openModal({ type: 'info', title: 'Baú aberto!', body: 'Você ganhou: ' + got.join(', ') });
+  };
+
+  return (
+    <ScrollView contentContainerStyle={st.wrap}>
+      <Panel>
+        <H>Baús de cartas</H>
+        <Btn label={wait > 0 ? `Baú grátis em ${clock(wait)}` : 'Abrir baú grátis (2 cartas)'} kind="teal" disabled={wait > 0} onPress={() => chest(true)} />
+        <Btn label="Baú de ouro · 💎 8 (3 cartas)" disabled={g.gems < 8} onPress={() => chest(false)} />
+      </Panel>
+      {SETS.map((name, s) => {
+        const done = setDone(g, s);
+        const claimed = g.setsClaimed.includes(s);
+        return (
+          <Panel key={name}>
+            <H>{name}</H>
+            <View style={st.grid}>
+              {CARDS.filter((c) => c.s === s).map((c) => {
+                const n = g.cards[c.id] || 0;
+                return (
+                  <View key={c.id} style={[st.card, n === 0 && { opacity: 0.35 }]}>
+                    <Text style={{ fontSize: 34 }}>{n ? c.e : '❔'}</Text>
+                    <Text style={st.cn}>{n ? c.n : '???'}</Text>
+                    {n > 1 && <Text style={st.cx}>x{n}</Text>}
+                  </View>
+                );
+              })}
+            </View>
+            <Mute>Complete para ganhar 💎 10 e ⚡ 20.</Mute>
+            <Btn label={claimed ? 'Coleção resgatada' : 'Resgatar prêmio'} kind="teal" disabled={!done || claimed}
+              onPress={() => toast(run((x) => claimSet(x, s)))} />
+          </Panel>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+const st = StyleSheet.create({
+  wrap: { padding: 16, gap: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  card: { width: '23%', backgroundColor: C.panel2, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
+  cn: { color: C.ink, fontSize: 10, fontWeight: '700', textAlign: 'center' },
+  cx: { color: C.gold, fontSize: 11, fontWeight: '800' },
+});

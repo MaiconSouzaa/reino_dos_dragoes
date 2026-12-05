@@ -1,0 +1,160 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { GameCtx, Modal } from './src/ctx';
+import {
+  Game, awayEvent, canRescue, clone, cost, daily, DAILY, fmt, newGame, patrolAmount, streakInfo, tick, wheelReady,
+} from './src/game';
+import { C } from './src/ui';
+import Spin from './src/screens/Spin';
+import Village from './src/screens/Village';
+import Dragons from './src/screens/Dragons';
+import Pets from './src/screens/Pets';
+import Cards from './src/screens/Cards';
+import Daily from './src/screens/Daily';
+import { AttackModal, InfoModal, RaidModal } from './src/screens/Modals';
+
+const KEY = 'reino_dos_dragoes_v1';
+const TABS = [
+  { id: 'spin', label: 'Giro', icon: '🎰' },
+  { id: 'village', label: 'Vila', icon: '🏰' },
+  { id: 'dragons', label: 'Dragões', icon: '🐉' },
+  { id: 'pets', label: 'Bichos', icon: '🦊' },
+  { id: 'cards', label: 'Cartas', icon: '🃏' },
+  { id: 'daily', label: 'Missões', icon: '📅' },
+] as const;
+
+export default function App() {
+  const [g, setG] = useState<Game | null>(null);
+  const gRef = useRef<Game | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const [tab, setTab] = useState<string>('spin');
+  const [modal, setModal] = useState<Modal>(null);
+  const [toastMsg, setToastMsg] = useState('');
+  const toastT = useRef<any>(null);
+
+  const commit = (n: Game) => {
+    gRef.current = n;
+    setG(n);
+    AsyncStorage.setItem(KEY, JSON.stringify(n)).catch(() => {});
+  };
+
+  const toast = useCallback((m: string) => {
+    if (!m) return;
+    setToastMsg(m);
+    clearTimeout(toastT.current);
+    toastT.current = setTimeout(() => setToastMsg(''), 3200);
+  }, []);
+
+  const run = useCallback(<T,>(fn: (x: Game) => T): T => {
+    const n = clone(gRef.current as Game);
+    tick(n);
+    const r = fn(n);
+    commit(n);
+    return r;
+  }, []);
+
+  // Abre o jogo: carrega o save, devolve a energia e vê se algum rival atacou
+  useEffect(() => {
+    (async () => {
+      let s: Game = newGame();
+      try {
+        const raw = await AsyncStorage.getItem(KEY);
+        if (raw) s = { ...newGame(), ...JSON.parse(raw) };
+      } catch (e) {}
+      tick(s);
+      daily(s);
+      const ev = awayEvent(s);
+      commit(s);
+      if (s.welcome) {
+        run((x) => { x.welcome = false; });
+        setModal({
+          type: 'info',
+          title: 'Bem-vindo ao Reino dos Dragões!',
+          body: 'Gire os rolos para ganhar moedas, atacar rivais e saquear tesouros. Use as moedas para melhorar sua vila, junte fragmentos para libertar dragões e volte todo dia: missões, roleta e baús renovam sozinhos.',
+        });
+      } else if (ev) setModal({ type: 'info', title: 'Enquanto você estava fora', body: ev });
+    })();
+  }, []);
+
+  // Relógio: energia volta com o tempo e os contadores andam
+  useEffect(() => {
+    const iv = setInterval(() => {
+      const cur = gRef.current;
+      if (!cur) return;
+      const n = clone(cur);
+      tick(n);
+      if (n.energy !== cur.energy) commit(n);
+      setNow(Date.now());
+    }, 1000);
+    return () => clearInterval(iv);
+  }, []);
+
+  // O contador de moedas dá um pulinho sempre que o jogador ganha moedas
+  const pop = useRef(new Animated.Value(1)).current;
+  const lastCoins = useRef(0);
+  useEffect(() => {
+    if (!g) return;
+    if (g.coins > lastCoins.current && lastCoins.current > 0) {
+      Animated.sequence([
+        Animated.timing(pop, { toValue: 1.3, duration: 120, useNativeDriver: true }),
+        Animated.timing(pop, { toValue: 1, duration: 160, useNativeDriver: true }),
+      ]).start();
+    }
+    lastCoins.current = g.coins;
+  }, [g?.coins]);
+
+  if (!g) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
+
+  const badge: Record<string, boolean> = {
+    village: g.b.some((l, i) => l < 5 && g.coins >= cost(g, i)),
+    dragons: canRescue(g) || patrolAmount(g) > 500,
+    pets: g.treats > 0,
+    cards: Date.now() >= g.chestT,
+    daily: !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
+  };
+
+  const Screen = { spin: Spin, village: Village, dragons: Dragons, pets: Pets, cards: Cards, daily: Daily }[tab] as React.ComponentType;
+
+  return (
+    <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null) }}>
+      <SafeAreaView style={st.root}>
+        <StatusBar style="light" />
+        <View style={st.head}>
+          <Animated.Text style={[st.res, { transform: [{ scale: pop }] }]}>🪙 {fmt(g.coins)}</Animated.Text>
+          <Text style={st.res}>💎 {g.gems}</Text>
+          <Text style={st.res}>⚡ {g.energy}</Text>
+          <Text style={st.res}>🛡️ {g.shield}</Text>
+        </View>
+        <View style={{ flex: 1 }}><Screen /></View>
+        {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
+        <View style={st.nav}>
+          {TABS.map((t) => (
+            <Pressable key={t.id} style={st.tab} onPress={() => setTab(t.id)}>
+              <Text style={{ fontSize: 22, opacity: tab === t.id ? 1 : 0.55 }}>{t.icon}</Text>
+              <Text style={[st.tl, tab === t.id && { color: C.gold }]}>{t.label}</Text>
+              {badge[t.id] && tab !== t.id && <View style={st.dot} />}
+            </Pressable>
+          ))}
+        </View>
+        {modal?.type === 'attack' && <AttackModal />}
+        {modal?.type === 'raid' && <RaidModal />}
+        {modal?.type === 'info' && <InfoModal title={modal.title} body={modal.body} />}
+      </SafeAreaView>
+    </GameCtx.Provider>
+  );
+}
+
+const st = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  head: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 12, paddingTop: 36, backgroundColor: C.panel, borderBottomWidth: 1, borderBottomColor: C.line },
+  res: { color: C.ink, fontSize: 16, fontWeight: '800' },
+  nav: { flexDirection: 'row', backgroundColor: C.panel, borderTopWidth: 1, borderTopColor: C.line, paddingBottom: 16, paddingTop: 6 },
+  tab: { flex: 1, alignItems: 'center', gap: 2 },
+  tl: { color: C.mute, fontSize: 10, fontWeight: '700' },
+  dot: { position: 'absolute', top: 0, right: '22%', width: 9, height: 9, borderRadius: 5, backgroundColor: C.ember },
+  toast: { position: 'absolute', left: 16, right: 16, bottom: 96, backgroundColor: '#000d', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: C.line },
+  toastT: { color: C.ink, fontWeight: '700', textAlign: 'center' },
+});

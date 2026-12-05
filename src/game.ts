@@ -1,0 +1,372 @@
+// Regras e dados do Reino dos Dragões. Tudo aqui é lógica pura, sem tela.
+
+export const MAX_ENERGY = 50;
+export const REGEN_MS = 120000; // 1 energia a cada 2 minutos
+
+export const SYM = {
+  coin: '🪙',
+  sword: '⚔️',
+  hammer: '🔨',
+  shield: '🛡️',
+  bolt: '⚡',
+  egg: '🥚',
+  dragon: '🐲',
+};
+export type Sym = keyof typeof SYM;
+
+export const WORLDS = [
+  { n: 'Vale Verde', c: '#2f7d4f', e: ['🏠', '🌾', '🌉', '🗼', '🐴'] },
+  { n: 'Pico Gelado', c: '#3f86ad', e: ['🛖', '⛏️', '🏔️', '🏰', '🦌'] },
+  { n: 'Vulcão Rubro', c: '#b8452f', e: ['🏯', '⚒️', '🌋', '🔥', '🦎'] },
+  { n: 'Reino das Nuvens', c: '#7b72c9', e: ['🕌', '☁️', '🌈', '🏛️', '🦅'] },
+  { n: 'Cripta Sombria', c: '#4b4358', e: ['⚰️', '🕸️', '🌑', '💀', '🦇'] },
+];
+export const BN = ['Casa', 'Oficina', 'Ponte', 'Torre', 'Estábulo'];
+const BASE = [900, 1600, 2600, 4200, 6400];
+
+export const PETS = [
+  { id: 'raposa', n: 'Raposa Lunar', e: '🦊', d: '+12% de moedas nos saques, por nível' },
+  { id: 'lobo', n: 'Lobo Cinzento', e: '🐺', d: '+12% de moedas nos ataques, por nível' },
+  { id: 'coruja', n: 'Coruja Sábia', e: '🦉', d: 'A energia volta 10% mais rápido, por nível' },
+  { id: 'urso', n: 'Urso Pardo', e: '🐻', d: '+8% de moedas nos giros, por nível' },
+];
+
+export const DRAGONS = [
+  { id: 'ember', n: 'Ember', el: 'Brasa', col: '#ff7a3c', f: 5, k: 3, c: 2500 },
+  { id: 'glacius', n: 'Glacius', el: 'Gelo', col: '#5cc8ff', f: 8, k: 6, c: 9000 },
+  { id: 'verdia', n: 'Verdia', el: 'Floresta', col: '#6fd36a', f: 12, k: 10, c: 24000 },
+  { id: 'tempestra', n: 'Tempestra', el: 'Tempestade', col: '#b9a6ff', f: 16, k: 14, c: 60000 },
+  { id: 'nyx', n: 'Nyx', el: 'Sombra', col: '#c06bd1', f: 22, k: 20, c: 140000 },
+];
+
+export const SETS = ['Montanhas', 'Bestiário', 'Dragões'];
+export const CARDS = [
+  { id: 'm1', n: 'Pico Gelado', e: '🏔️', s: 0 },
+  { id: 'm2', n: 'Vulcão Rubro', e: '🌋', s: 0 },
+  { id: 'm3', n: 'Cume das Nuvens', e: '☁️', s: 0 },
+  { id: 'm4', n: 'Garganta Sombria', e: '🌑', s: 0 },
+  { id: 'b1', n: 'Raposa', e: '🦊', s: 1 },
+  { id: 'b2', n: 'Lobo', e: '🐺', s: 1 },
+  { id: 'b3', n: 'Coruja', e: '🦉', s: 1 },
+  { id: 'b4', n: 'Urso', e: '🐻', s: 1 },
+  { id: 'd1', n: 'Ember', e: '🔥', s: 2 },
+  { id: 'd2', n: 'Glacius', e: '❄️', s: 2 },
+  { id: 'd3', n: 'Verdia', e: '🌿', s: 2 },
+  { id: 'd4', n: 'Nyx', e: '🌙', s: 2 },
+];
+
+export const DAILY = [
+  { id: 'spin', t: 'Gire 20 vezes', n: 20, r: { energy: 15 } },
+  { id: 'attack', t: 'Ataque 3 vilas', n: 3, r: { coins: 1500, sc: true } },
+  { id: 'build', t: 'Melhore 2 construções', n: 2, r: { gems: 3 } },
+  { id: 'raid', t: 'Faça 2 saques', n: 2, r: { treats: 2 } },
+  { id: 'frag', t: 'Ache 3 fragmentos de ovo', n: 3, r: { gems: 2 } },
+];
+
+export const STREAK = [
+  { t: '15 energia', r: { energy: 15 } },
+  { t: '2.000 moedas', r: { coins: 2000, sc: true } },
+  { t: '5 gemas', r: { gems: 5 } },
+  { t: '3 petiscos', r: { treats: 3 } },
+  { t: '30 energia', r: { energy: 30 } },
+  { t: '2 cartas', r: { chest: 2 } },
+  { t: 'Ovo de dragão', r: { gems: 25, frag: 3 } },
+];
+
+const WHEEL = [
+  { t: '800 moedas', r: { coins: 800, sc: true } },
+  { t: '10 energia', r: { energy: 10 } },
+  { t: '3 gemas', r: { gems: 3 } },
+  { t: '2 petiscos', r: { treats: 2 } },
+  { t: '1 fragmento de ovo', r: { frag: 1 } },
+  { t: '1 escudo', r: { shield: 1 } },
+  { t: '1 carta', r: { chest: 1 } },
+  { t: '3.000 moedas', r: { coins: 3000, sc: true } },
+];
+
+const RIVALS = ['Brutus', 'Lyra', 'Kael', 'Mira', 'Thorn', 'Zara', 'Orin', 'Nala', 'Drogo', 'Sana'];
+
+export type Game = {
+  coins: number;
+  gems: number;
+  energy: number;
+  eT: number;
+  lvl: number;
+  b: number[];
+  shield: number;
+  bet: number;
+  pets: Record<string, { l: number; x: number }>;
+  active: string | null;
+  treats: number;
+  cards: Record<string, number>;
+  setsClaimed: number[];
+  dragons: string[];
+  dq: { f: number; k: number; paid: boolean };
+  streak: number;
+  lastClaim: string;
+  daily: { date: string; p: Record<string, number>; c: Record<string, boolean> };
+  wheelT: number;
+  chestT: number;
+  pt: number;
+  last: number;
+  spins: number;
+  welcome: boolean;
+};
+
+export function newGame(): Game {
+  const now = Date.now();
+  return {
+    coins: 5000, gems: 20, energy: 30, eT: now, lvl: 0, b: [0, 0, 0, 0, 0],
+    shield: 1, bet: 1, pets: { raposa: { l: 1, x: 0 } }, active: 'raposa', treats: 3,
+    cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
+    streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
+    wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true,
+  };
+}
+
+export const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o));
+export const fmt = (n: number) =>
+  n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'K' : Math.floor(n).toLocaleString('pt-BR');
+export const clock = (ms: number) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  const p = (x: number) => String(x).padStart(2, '0');
+  return h > 0 ? `${h}h ${p(m)}m` : `${m}:${p(r)}`;
+};
+
+export const scale = (g: Game) => 1 + g.lvl * 1.2;
+// Festa do Dragão: sábado e domingo, todas as moedas de giro, ataque e saque valem +50%
+export const eventBoost = () => ([0, 6].includes(new Date().getDay()) ? 1.5 : 1);
+export const dmult = (g: Game) => (1 + 0.1 * g.dragons.length) * eventBoost();
+export const pb = (g: Game, id: string) => (g.active === id ? g.pets[id]?.l ?? 0 : 0);
+export const world = (g: Game) => WORLDS[g.lvl % 5];
+export const era = (g: Game) => Math.floor(g.lvl / 5) + 1;
+
+export function dayKey(off = 0) {
+  const d = new Date(Date.now() + off * 864e5);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+// Devolve a energia que voltou com o tempo (também funciona com o app fechado)
+export function tick(g: Game) {
+  const now = Date.now();
+  if (g.energy >= MAX_ENERGY) { g.eT = now; return; }
+  const reg = REGEN_MS * (1 - 0.1 * pb(g, 'coruja'));
+  while (g.energy < MAX_ENERGY && now - g.eT >= reg) { g.energy++; g.eT += reg; }
+  if (g.energy >= MAX_ENERGY) g.eT = now;
+}
+export const nextEnergyIn = (g: Game) => REGEN_MS * (1 - 0.1 * pb(g, 'coruja')) - (Date.now() - g.eT);
+
+export function daily(g: Game) {
+  const k = dayKey();
+  if (g.daily.date !== k) g.daily = { date: k, p: {}, c: {} };
+  return g.daily;
+}
+export const mission = (g: Game, id: string, n = 1) => { const d = daily(g); d.p[id] = (d.p[id] || 0) + n; };
+
+export function drawCard(g: Game) {
+  const c = CARDS[Math.floor(Math.random() * CARDS.length)];
+  g.cards[c.id] = (g.cards[c.id] || 0) + 1;
+  return c;
+}
+
+export function grant(g: Game, r: any): string {
+  const t: string[] = [];
+  if (r.coins) { const n = Math.round(r.coins * (r.sc ? scale(g) : 1)); g.coins += n; t.push(fmt(n) + ' moedas'); }
+  if (r.gems) { g.gems += r.gems; t.push(r.gems + ' gemas'); }
+  if (r.energy) { g.energy += r.energy; t.push(r.energy + ' de energia'); }
+  if (r.treats) { g.treats += r.treats; t.push(r.treats + ' petiscos'); }
+  if (r.frag) { g.dq.f += r.frag; mission(g, 'frag', r.frag); t.push(r.frag + ' fragmento(s) de ovo'); }
+  if (r.shield) { g.shield = Math.min(3, g.shield + r.shield); t.push('1 escudo'); }
+  if (r.chest) { for (let i = 0; i < r.chest; i++) t.push('carta ' + drawCard(g).n); }
+  return t.join(', ');
+}
+
+// ---------- Giro ----------
+const KEYS = Object.keys(SYM) as Sym[];
+export type SpinOut = { syms: Sym[]; kind: 'none' | Sym };
+
+export function spinStart(g: Game): SpinOut | null {
+  tick(g);
+  if (g.energy < g.bet) return null;
+  g.energy -= g.bet;
+  g.spins++;
+  mission(g, 'spin', 1);
+  const r = Math.random() * 100;
+  const table: [number, SpinOut['kind']][] = [
+    [38, 'none'], [14, 'coin'], [9, 'sword'], [9, 'hammer'], [8, 'shield'], [9, 'bolt'], [8, 'egg'], [5, 'dragon'],
+  ];
+  let acc = 0, kind: SpinOut['kind'] = 'none';
+  for (const [w, k] of table) { acc += w; if (r < acc) { kind = k; break; } }
+  let syms: Sym[];
+  if (kind === 'none') {
+    do { syms = [0, 1, 2].map(() => KEYS[Math.floor(Math.random() * KEYS.length)]); }
+    while (syms[0] === syms[1] && syms[1] === syms[2]);
+  } else syms = [kind, kind, kind];
+  return { syms, kind };
+}
+
+export function spinFinish(g: Game, o: SpinOut): { text: string; next?: 'attack' | 'raid' } {
+  const m = scale(g) * g.bet * dmult(g);
+  const urso = 1 + 0.08 * pb(g, 'urso');
+  switch (o.kind) {
+    case 'coin': { const n = Math.round(600 * m * urso * (1 + Math.random())); g.coins += n; return { text: `Três moedas! +${fmt(n)}` }; }
+    case 'sword': return { text: 'Três espadas! Hora de atacar!', next: 'attack' };
+    case 'hammer': return { text: 'Três martelos! Hora do saque!', next: 'raid' };
+    case 'shield': g.shield = Math.min(3, g.shield + 1); return { text: 'Escudo novo! Sua vila está mais segura.' };
+    case 'bolt': { const n = 8 * g.bet; g.energy += n; return { text: `Raio de energia! +${n}` }; }
+    case 'egg': return { text: 'Fragmentos de ovo: ' + grant(g, { frag: 2 }) };
+    case 'dragon': { const n = Math.round(3000 * m * urso); g.coins += n; g.gems += 3; g.dq.f += 3; mission(g, 'frag', 3); return { text: `JACKPOT DE DRAGÕES! +${fmt(n)} moedas, 3 gemas, 3 fragmentos` }; }
+    default: {
+      const n = Math.round(120 * m * urso); g.coins += n;
+      let extra = '';
+      if (Math.random() < 0.06) { g.treats++; extra = ' e 1 petisco'; }
+      return { text: `Quase! +${fmt(n)} moedas${extra}` };
+    }
+  }
+}
+
+// ---------- Ataque e saque ----------
+export type Attack = { rival: string; shielded: boolean; picks: number[] };
+export function makeAttack(g: Game): Attack {
+  const picks = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, 3);
+  return { rival: RIVALS[Math.floor(Math.random() * RIVALS.length)], shielded: Math.random() < 0.3, picks };
+}
+export function resolveAttack(g: Game, a: Attack): string {
+  if (a.shielded) return `O escudo de ${a.rival} bloqueou! Sem prêmio desta vez.`;
+  const n = Math.round(700 * scale(g) * g.bet * (1 + 0.12 * pb(g, 'lobo')) * dmult(g));
+  g.coins += n; g.dq.k++; mission(g, 'attack', 1);
+  return `Vila de ${a.rival} atacada! +${fmt(n)} moedas`;
+}
+
+export type Prize = { c?: number; g?: number };
+export function makeRaid(g: Game): Prize[] {
+  const m = scale(g) * g.bet * (1 + 0.12 * pb(g, 'raposa')) * dmult(g);
+  const p: Prize[] = [{ c: Math.round(2500 * m) }, { c: Math.round(1200 * m) }, { c: Math.round(600 * m) }, { c: Math.round(600 * m) }, { g: 2 }, {}];
+  return p.sort(() => Math.random() - 0.5);
+}
+export function applyPrize(g: Game, p: Prize): string {
+  if (p.c) { g.coins += p.c; return `+${fmt(p.c)} moedas`; }
+  if (p.g) { g.gems += p.g; return `+${p.g} gemas`; }
+  return 'Só terra...';
+}
+export const raidDone = (g: Game) => mission(g, 'raid', 1);
+
+// ---------- Vila ----------
+export const cost = (g: Game, i: number) => Math.round((BASE[i] * (1 + g.lvl * 1.6) * (1 + g.b[i] * 0.55)) / 10) * 10;
+export function upgrade(g: Game, i: number): string | null {
+  if (g.b[i] >= 5) return null;
+  const c = cost(g, i);
+  if (g.coins < c) return 'Moedas insuficientes.';
+  g.coins -= c; g.b[i]++; mission(g, 'build', 1);
+  if (g.b.every((x) => x >= 5)) {
+    g.lvl++; g.b = [0, 0, 0, 0, 0]; g.gems += 8; g.coins += Math.round(2000 * scale(g));
+    return `Vila completa! Bem-vindo a ${world(g).n}. +8 gemas e um bônus de moedas.`;
+  }
+  return 'Construção melhorada!';
+}
+
+// ---------- Dragões ----------
+export const currentDragon = (g: Game) => DRAGONS[g.dragons.length] ?? null;
+export function payKey(g: Game): string {
+  const d = currentDragon(g);
+  if (!d || g.dq.paid) return '';
+  if (g.coins < d.c) return 'Moedas insuficientes para a chave.';
+  g.coins -= d.c; g.dq.paid = true; return 'Chave da jaula forjada!';
+}
+export function canRescue(g: Game) {
+  const d = currentDragon(g);
+  return !!d && g.dq.f >= d.f && g.dq.k >= d.k && g.dq.paid;
+}
+export function rescue(g: Game): string {
+  const d = currentDragon(g);
+  if (!d || !canRescue(g)) return '';
+  g.dragons.push(d.id); g.gems += 10; drawCard(g); drawCard(g);
+  g.dq = { f: 0, k: 0, paid: false };
+  return `${d.n} foi resgatado! Ganhou +10% de moedas, 10 gemas e 2 cartas.`;
+}
+export const patrolAmount = (g: Game) =>
+  Math.floor((Math.min(Date.now() - g.pt, 8 * 36e5) / 36e5) * g.dragons.length * 500 * scale(g));
+export function collectPatrol(g: Game): number {
+  const n = patrolAmount(g); g.coins += n; g.pt = Date.now(); return n;
+}
+
+// ---------- Bichos ----------
+export const petNeed = (l: number) => l * 3;
+export function feed(g: Game, id: string): string {
+  const p = g.pets[id];
+  if (!p) return '';
+  if (g.treats < 1) return 'Sem petiscos. Eles saem de missões, giros e da roleta.';
+  if (p.l >= 5) return 'Nível máximo!';
+  g.treats--; p.x++;
+  if (p.x >= petNeed(p.l)) { p.x = 0; p.l++; return `${PETS.find((x) => x.id === id)!.n} subiu para o nível ${p.l}!`; }
+  return 'Nham! Quase lá.';
+}
+export function buyEgg(g: Game): string {
+  if (g.gems < 15) return 'Precisa de 15 gemas.';
+  g.gems -= 15;
+  const free = PETS.filter((p) => !g.pets[p.id]);
+  if (!free.length) { g.treats += 3; return 'Você já tem todos os bichos! Ganhou 3 petiscos.'; }
+  const p = free[Math.floor(Math.random() * free.length)];
+  g.pets[p.id] = { l: 1, x: 0 };
+  if (!g.active) g.active = p.id;
+  return `Nasceu: ${p.e} ${p.n}!`;
+}
+
+// ---------- Cartas ----------
+export const HOURS6 = 6 * 36e5;
+export function openChest(g: Game, free: boolean): string[] | null {
+  if (free) {
+    if (Date.now() < g.chestT) return null;
+    g.chestT = Date.now() + HOURS6;
+  } else {
+    if (g.gems < 8) return null;
+    g.gems -= 8;
+  }
+  const n = free ? 2 : 3;
+  return Array.from({ length: n }, () => { const c = drawCard(g); return c.e + ' ' + c.n; });
+}
+export const setDone = (g: Game, s: number) => CARDS.filter((c) => c.s === s).every((c) => g.cards[c.id] > 0);
+export function claimSet(g: Game, s: number): string {
+  if (!setDone(g, s) || g.setsClaimed.includes(s)) return '';
+  g.setsClaimed.push(s); g.gems += 10; g.energy += 20;
+  return `Coleção ${SETS[s]} completa! +10 gemas e +20 de energia.`;
+}
+
+// ---------- Rotina diária ----------
+export function claimMission(g: Game, id: string): string {
+  const d = daily(g); const m = DAILY.find((x) => x.id === id)!;
+  if ((d.p[id] || 0) < m.n || d.c[id]) return '';
+  d.c[id] = true; return 'Recompensa: ' + grant(g, m.r);
+}
+export function streakInfo(g: Game) {
+  const t = dayKey(), y = dayKey(-1);
+  if (g.lastClaim === t) return { idx: (g.streak - 1 + 7) % 7, claimed: true };
+  return { idx: (g.lastClaim === y ? g.streak : 0) % 7, claimed: false };
+}
+export function claimStreak(g: Game): string {
+  const s = streakInfo(g);
+  if (s.claimed) return '';
+  const cont = g.lastClaim === dayKey(-1);
+  g.streak = (cont ? g.streak : 0) + 1; g.lastClaim = dayKey();
+  return 'Dia ' + (s.idx + 1) + ': ' + grant(g, STREAK[s.idx].r);
+}
+export const wheelReady = (g: Game) => Date.now() >= g.wheelT;
+export function spinWheel(g: Game): string {
+  if (!wheelReady(g)) return '';
+  g.wheelT = Date.now() + 8 * 36e5;
+  const w = WHEEL[Math.floor(Math.random() * WHEEL.length)];
+  return 'Roleta: ' + grant(g, w.r);
+}
+
+// Quando o jogador volta depois de um tempo, um rival tenta atacar a vila dele
+export function awayEvent(g: Game): string {
+  const away = Date.now() - g.last;
+  g.last = Date.now();
+  if (away < 20 * 60000 || g.coins < 1000) return '';
+  const rival = RIVALS[Math.floor(Math.random() * RIVALS.length)];
+  if (g.shield > 0) { g.shield--; return `${rival} tentou atacar sua vila enquanto você estava fora, mas um escudo protegeu tudo!`; }
+  const lost = Math.min(Math.round(g.coins * 0.08), Math.round(1500 * scale(g)));
+  g.coins -= lost;
+  return `${rival} atacou sua vila e levou ${fmt(lost)} moedas. Junte escudos para se proteger!`;
+}

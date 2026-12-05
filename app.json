@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Reino dos Dragões",
+    "slug": "reino-dos-dragoes",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0f1a20",
+    "android": { "package": "com.reinodosdragoes.app" },
+    "ios": { "bundleIdentifier": "com.reinodosdragoes.app", "supportsTablet": false }
+  }
+}
