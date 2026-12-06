@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
 import { PETS, buyEgg, feed, petNeed } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
+import { Pet } from '../Art';
 
 export default function Pets() {
   const { g, run, toast } = useCtx();
@@ -18,7 +19,7 @@ export default function Pets() {
         return (
           <Panel key={p.id} style={!o && { opacity: 0.55 }}>
             <View style={st.row}>
-              <Text style={{ fontSize: 42 }}>{o ? p.e : '❔'}</Text>
+              {o ? <Pet id={p.id} size={56} /> : <Text style={{ fontSize: 42 }}>❔</Text>}
               <View style={{ flex: 1, gap: 4 }}>
                 <H>{o ? p.n : 'Bicho escondido'}</H>
                 <Mute>{o ? p.d : 'Choque um ovo para descobrir.'}</Mute>

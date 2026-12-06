@@ -82,3 +82,77 @@ export function sceneSvg(i: number) {
 <polygon points="0,152 70,108 130,142 200,102 270,146 340,112 400,142 400,180 0,180" fill="${m2}"/>
 <rect y="164" width="400" height="16" fill="${g}"/></svg>`;
 }
+
+// ---------- Construções (crescem com o nível) ----------
+// [parede, telhado, detalhe] por mundo
+const WALLS: [string, string, string][] = [
+  ['#e8c88a', '#c4553a', '#7a4a22'],
+  ['#d9e6ef', '#4f7fa8', '#7d95a8'],
+  ['#8a3a2a', '#2a1512', '#ff9a4d'],
+  ['#f1e6ff', '#8a78d8', '#d6a8ff'],
+  ['#5e5470', '#2a2336', '#9a8fb5'],
+];
+
+export function buildingSvg(kind: number, world: number, level: number) {
+  const [wall, roof, det] = WALLS[world % 5];
+  const wd = shade(wall, -0.3), rd = shade(roof, -0.35);
+  const gold = level >= 5;
+  const flag = level >= 3 ? `<path d="M50 4 V24" stroke="#4a2410" stroke-width="2"/><path d="M50 4 L66 10 L50 16Z" fill="${gold ? '#f3bf4b' : '#e5595b'}"/>` : '';
+  const glow = gold ? `<circle cx="50" cy="55" r="46" fill="#f3bf4b" opacity=".22"/>` : '';
+  const win = (x: number, y: number) => `<rect x="${x}" y="${y}" width="10" height="12" rx="2" fill="${level >= 2 ? '#ffe27a' : '#3a4a58'}" stroke="${wd}" stroke-width="1.5"/>`;
+  if (level === 0) {
+    return `<svg viewBox="0 0 100 100" ${X}><path d="M14 92 H86" stroke="#6b4a2a" stroke-width="4"/>
+<path d="M24 92 V52 M50 92 V40 M76 92 V56" stroke="#8a5a30" stroke-width="5" stroke-linecap="round"/>
+<path d="M20 62 H80 M24 78 H78" stroke="#c4a06a" stroke-width="4" stroke-linecap="round"/>
+<rect x="30" y="82" width="14" height="10" fill="#9a9a9a"/><rect x="58" y="84" width="16" height="8" fill="#b0b0b0"/>
+<path d="M38 40 L50 26 L62 40Z" fill="#f3bf4b" stroke="#a8610c" stroke-width="2"/></svg>`;
+  }
+  let body = '';
+  if (kind === 0) {
+    body = `<rect x="22" y="48" width="56" height="44" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
+<path d="M14 52 L50 20 L86 52Z" fill="${roof}" stroke="${rd}" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="43" y="66" width="14" height="26" rx="7" fill="${det}" stroke="${wd}" stroke-width="2"/>${win(28, 58)}${win(62, 58)}
+${level >= 4 ? `<rect x="62" y="22" width="9" height="18" fill="${wd}"/>` : ''}`;
+  } else if (kind === 1) {
+    body = `<rect x="16" y="52" width="68" height="40" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
+<path d="M10 54 L22 32 H78 L90 54Z" fill="${roof}" stroke="${rd}" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="64" y="12" width="12" height="24" fill="${wd}" stroke="${rd}" stroke-width="2"/><circle cx="70" cy="8" r="${3 + level}" fill="#ffffff" opacity=".55"/>
+<rect x="24" y="62" width="26" height="30" fill="#3a2a22" stroke="${wd}" stroke-width="2"/><path d="M58 86 H78 L74 78 H62Z" fill="#6d7a86" stroke="#2f3a44" stroke-width="2"/>
+${level >= 3 ? `<circle cx="37" cy="76" r="5" fill="#ff9a4d"/>` : ''}`;
+  } else if (kind === 2) {
+    body = `<rect x="0" y="80" width="100" height="20" fill="#3a8fd6" opacity=".85"/>
+<path d="M6 76 H94 V62 H80 C80 40 20 40 20 62 H6Z" fill="${wall}" stroke="${wd}" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M30 62 C30 50 70 50 70 62" fill="none" stroke="${wd}" stroke-width="2.5"/>
+<rect x="6" y="52" width="88" height="10" rx="3" fill="${det}" stroke="${wd}" stroke-width="2"/>
+<path d="M14 52 V40 M34 52 V40 M66 52 V40 M86 52 V40" stroke="${wd}" stroke-width="4" stroke-linecap="round"/>`;
+  } else if (kind === 3) {
+    body = `<rect x="34" y="36" width="32" height="56" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
+<path d="M30 40 L50 6 L70 40Z" fill="${roof}" stroke="${rd}" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M28 36 H72 V44 H28Z" fill="${wd}"/><rect x="44" y="52" width="12" height="16" rx="6" fill="${level >= 2 ? '#ffe27a' : '#3a4a58'}" stroke="${wd}" stroke-width="2"/>
+<rect x="43" y="74" width="14" height="18" rx="7" fill="${det}" stroke="${wd}" stroke-width="2"/>
+${level >= 4 ? `<rect x="20" y="62" width="14" height="30" fill="${wall}" stroke="${wd}" stroke-width="2.5"/><rect x="66" y="62" width="14" height="30" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>` : ''}`;
+  } else {
+    body = `<rect x="14" y="50" width="72" height="42" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
+<path d="M8 52 L50 22 L92 52Z" fill="${roof}" stroke="${rd}" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="34" y="62" width="32" height="30" fill="${det}" stroke="${wd}" stroke-width="2"/><path d="M34 62 L66 92 M66 62 L34 92" stroke="${wd}" stroke-width="2.5"/>
+<circle cx="50" cy="42" r="5" fill="#f4ead2" stroke="${wd}" stroke-width="1.5"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" ${X}>${glow}${body}${flag}</svg>`;
+}
+
+// ---------- Bichos ----------
+export function petSvg(id: string) {
+  if (id === 'lobo') return `<svg viewBox="0 0 100 100" ${X}><path d="M14 8 L38 30 H62 L86 8 L90 44 C90 70 74 90 50 92 C26 90 10 70 10 44Z" fill="#8c98a4" stroke="#3a4450" stroke-width="3" stroke-linejoin="round"/>
+<path d="M34 62 C34 82 66 82 66 62 C66 52 34 52 34 62Z" fill="#dfe6ec"/><ellipse cx="50" cy="66" rx="7" ry="5" fill="#222"/>
+<ellipse cx="34" cy="46" rx="5" ry="4" fill="#ffd34a"/><ellipse cx="66" cy="46" rx="5" ry="4" fill="#ffd34a"/><circle cx="34" cy="46" r="1.8" fill="#111"/><circle cx="66" cy="46" r="1.8" fill="#111"/></svg>`;
+  if (id === 'coruja') return `<svg viewBox="0 0 100 100" ${X}><path d="M16 14 L34 26 H66 L84 14 L90 52 C90 78 72 94 50 94 C28 94 10 78 10 52Z" fill="#a9825a" stroke="#4d3520" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="34" cy="48" r="15" fill="#f4ead2" stroke="#4d3520" stroke-width="2.5"/><circle cx="66" cy="48" r="15" fill="#f4ead2" stroke="#4d3520" stroke-width="2.5"/>
+<circle cx="34" cy="48" r="7" fill="#1c1208"/><circle cx="66" cy="48" r="7" fill="#1c1208"/><circle cx="36" cy="46" r="2" fill="#fff"/><circle cx="68" cy="46" r="2" fill="#fff"/>
+<path d="M44 58 L50 74 L56 58Z" fill="#f3bf4b" stroke="#a8610c" stroke-width="2"/></svg>`;
+  if (id === 'urso') return `<svg viewBox="0 0 100 100" ${X}><circle cx="20" cy="22" r="13" fill="#7a4a28" stroke="#3a2210" stroke-width="3"/><circle cx="80" cy="22" r="13" fill="#7a4a28" stroke="#3a2210" stroke-width="3"/>
+<ellipse cx="50" cy="56" rx="38" ry="36" fill="#8d5a32" stroke="#3a2210" stroke-width="3"/><ellipse cx="50" cy="68" rx="18" ry="14" fill="#e3c398"/>
+<ellipse cx="50" cy="62" rx="7" ry="5" fill="#222"/><circle cx="34" cy="46" r="4" fill="#111"/><circle cx="66" cy="46" r="4" fill="#111"/><path d="M50 67 V74 M42 76 Q50 82 58 76" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 100 100" ${X}><path d="M10 6 L36 30 H64 L90 6 L92 46 C92 72 74 92 50 94 C26 92 8 72 8 46Z" fill="#f08a3c" stroke="#7a3a10" stroke-width="3" stroke-linejoin="round"/>
+<path d="M22 60 C34 54 66 54 78 60 C72 84 28 84 22 60Z" fill="#fff4e6"/><ellipse cx="50" cy="72" rx="6" ry="4.5" fill="#222"/>
+<ellipse cx="34" cy="46" rx="4.5" ry="5" fill="#111"/><ellipse cx="66" cy="46" rx="4.5" ry="5" fill="#111"/><circle cx="35.5" cy="44" r="1.5" fill="#fff"/><circle cx="67.5" cy="44" r="1.5" fill="#fff"/></svg>`;
+}

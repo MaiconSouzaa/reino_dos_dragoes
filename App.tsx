@@ -15,7 +15,7 @@ import Dragons from './src/screens/Dragons';
 import Pets from './src/screens/Pets';
 import Cards from './src/screens/Cards';
 import Daily from './src/screens/Daily';
-import { AttackModal, InfoModal, RaidModal } from './src/screens/Modals';
+import { AttackModal, InfoModal, InvasionModal, RaidModal } from './src/screens/Modals';
 
 const KEY = 'reino_dos_dragoes_v1';
 const TABS = [
@@ -76,7 +76,7 @@ export default function App() {
           title: 'Bem-vindo ao Reino dos Dragões!',
           body: 'Gire os rolos para ganhar moedas, atacar rivais e saquear tesouros. Use as moedas para melhorar sua vila, junte fragmentos para libertar dragões e volte todo dia: missões, roleta e baús renovam sozinhos.',
         });
-      } else if (ev) setModal({ type: 'info', title: 'Enquanto você estava fora', body: ev });
+      } else if (ev) setModal({ type: 'invasion', body: ev });
     })();
   }, []);
 
@@ -142,6 +142,7 @@ export default function App() {
         </View>
         {modal?.type === 'attack' && <AttackModal />}
         {modal?.type === 'raid' && <RaidModal />}
+        {modal?.type === 'invasion' && <InvasionModal body={modal.body} />}
         {modal?.type === 'info' && <InfoModal title={modal.title} body={modal.body} />}
       </SafeAreaView>
     </GameCtx.Provider>

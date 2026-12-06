@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
 import { BN, cost, era, fmt, upgrade, world } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
+import VillageScene from '../Art';
 
 export default function Village() {
   const { g, run, toast, openModal } = useCtx();
@@ -18,18 +19,18 @@ export default function Village() {
 
   return (
     <ScrollView contentContainerStyle={st.wrap}>
-      <View style={[st.banner, { backgroundColor: w.c }]}>
+      <View style={{ gap: 6 }}>
         <Text style={st.bt}>{w.n}</Text>
-        <Text style={st.bs}>Era {era(g)} · melhore as 5 construções para avançar</Text>
-        <Bar v={total} max={25} color="#fff" />
+        <Mute>Era {era(g)} · melhore as 5 construções para avançar ({total}/25)</Mute>
       </View>
+      <VillageScene world={g.lvl % 5} levels={g.b} onPick={(i) => g.b[i] < 5 && g.coins >= cost(g, i) ? up(i) : toast(g.b[i] >= 5 ? 'Já está no máximo!' : 'Moedas insuficientes.')} />
+      <Mute>Toque em um prédio para melhorar. O canteiro de obras vira casa, e depois ganha bandeira e brilho dourado.</Mute>
       {BN.map((n, i) => (
         <Panel key={n} style={st.item}>
-          <Text style={{ fontSize: 40 }}>{w.e[i]}</Text>
           <View style={{ flex: 1, gap: 6 }}>
             <H>{n}</H>
             <Bar v={g.b[i]} max={5} color={C.gold} />
-            <Mute>Nível {g.b[i]}/5</Mute>
+            <Mute>{g.b[i] === 0 ? 'Em obras' : `Nível ${g.b[i]}/5`}</Mute>
           </View>
           {g.b[i] >= 5 ? (
             <Text style={{ color: C.teal, fontWeight: '800' }}>Máximo</Text>
@@ -44,8 +45,6 @@ export default function Village() {
 
 const st = StyleSheet.create({
   wrap: { padding: 16, gap: 12 },
-  banner: { borderRadius: 16, padding: 14, gap: 8 },
-  bt: { color: '#fff', fontSize: 22, fontWeight: '800' },
-  bs: { color: '#ffffffcc', fontSize: 13 },
+  bt: { color: C.ink, fontSize: 22, fontWeight: '800' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });
