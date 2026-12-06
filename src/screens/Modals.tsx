@@ -79,8 +79,9 @@ export function RaidModal() {
     <Shell>
       <H>Saque no tesouro</H>
       <Mute>Cave {left > 0 ? `${left} buraco(s)` : 'mais nada: acabou!'} e leve o que achar.</Mute>
-      <Animated.View style={{ alignItems: 'center', transform: [{ translateY: hop }] }}>
+      <Animated.View style={{ alignItems: 'flex-end', flexDirection: 'row', justifyContent: 'center', transform: [{ translateY: hop }] }}>
         <Pet id={myPet(g.active)} size={64} />
+        {!!g.active2 && <Pet id={g.active2} size={56} />}
       </Animated.View>
       <View style={st.grid}>
         {prizes.map((_, i) => (

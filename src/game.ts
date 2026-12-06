@@ -126,6 +126,7 @@ export type Game = {
   bet: number;
   pets: Record<string, { l: number; x: number }>;
   active: string | null;
+  active2: string | null;
   treats: number;
   cards: Record<string, number>;
   setsClaimed: number[];
@@ -160,7 +161,7 @@ export function newGame(): Game {
   const now = Date.now();
   return {
     coins: 5000, gems: 20, energy: 300, eT: now, lvl: 0, b: [0, 0, 0, 0, 0],
-    shield: 1, bet: 1, pets: { raposa: { l: 1, x: 0 } }, active: 'raposa', treats: 3,
+    shield: 1, bet: 1, pets: { raposa: { l: 1, x: 0 } }, active: 'raposa', active2: null, treats: 3,
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
@@ -184,7 +185,14 @@ export const scale = (g: Game) => 1 + g.lvl * 1.2;
 // Festa do Dragão: sábado e domingo, todas as moedas de giro, ataque e saque valem +50%
 export const eventBoost = () => ([0, 6].includes(new Date().getDay()) ? 1.5 : 1);
 export const dmult = (g: Game) => (1 + 0.1 * g.dragons.length) * eventBoost();
-export const pb = (g: Game, id: string) => (g.active === id ? g.pets[id]?.l ?? 0 : 0);
+export const pb = (g: Game, id: string) => (g.active === id || g.active2 === id ? g.pets[id]?.l ?? 0 : 0);
+// Dois mascotes equipados ao mesmo tempo: cada um dá o seu próprio bônus
+export function equip(g: Game, id: string, slot: 1 | 2) {
+  const other = slot === 1 ? 'active2' : 'active', mine = slot === 1 ? 'active' : 'active2';
+  if (g[other] === id) g[other] = g[mine];
+  g[mine] = id;
+}
+export function unequip2(g: Game) { g.active2 = null; }
 export const world = (g: Game) => WORLDS[g.lvl % WORLDS.length];
 export const era = (g: Game) => Math.floor(g.lvl / 5) + 1;
 

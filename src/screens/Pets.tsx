@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { PETS, buyEgg, feed, petNeed } from '../game';
+import { PETS, buyEgg, equip, feed, petNeed, unequip2 } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 import { Pet } from '../Art';
 
@@ -11,8 +11,21 @@ export default function Pets() {
     <ScrollView contentContainerStyle={st.wrap}>
       <Panel>
         <H>Bichos de estimação</H>
-        <Mute>Só o bicho ativo dá bônus. Alimente com petiscos para subir de nível (máx. 5). Petiscos: {g.treats}</Mute>
+        <Mute>Você pode equipar 2 bichos ao mesmo tempo, e cada um dá o seu bônus. Alimente com petiscos para subir de nível (máx. 5). Petiscos: {g.treats}</Mute>
         <Btn label="Chocar ovo misterioso · 💎 15" kind="teal" disabled={g.gems < 15} onPress={() => toast(run((x) => buyEgg(x)))} />
+      </Panel>
+      <Panel>
+        <H>Equipados</H>
+        <View style={st.row}>
+          {[g.active, g.active2].map((id, i) => (
+            <View key={i} style={{ flex: 1, alignItems: 'center', gap: 4, backgroundColor: C.panel2, borderRadius: 12, padding: 8 }}>
+              <Mute>Slot {i + 1}</Mute>
+              {id ? <Pet id={id} size={50} /> : <Text style={{ fontSize: 36 }}>➕</Text>}
+              <Text style={{ color: C.ink, fontWeight: '800', fontSize: 12 }}>{id ? PETS.find((x) => x.id === id)?.n : 'Vazio'}</Text>
+              {i === 1 && !!g.active2 && <Btn kind="ghost" label="Tirar" onPress={() => run((x) => unequip2(x))} style={{ paddingVertical: 4 }} />}
+            </View>
+          ))}
+        </View>
       </Panel>
       {PETS.map((p) => {
         const o = g.pets[p.id];
@@ -29,8 +42,10 @@ export default function Pets() {
             {o && (
               <View style={st.row}>
                 <Btn label="Alimentar 🍖" kind="ghost" style={{ flex: 1 }} onPress={() => toast(run((x) => feed(x, p.id)))} />
-                <Btn label={g.active === p.id ? 'Ativo' : 'Ativar'} kind={g.active === p.id ? 'teal' : 'ember'} style={{ flex: 1 }}
-                  disabled={g.active === p.id} onPress={() => run((x) => { x.active = p.id; })} />
+                <Btn label={g.active === p.id ? 'Slot 1 ✔' : 'Slot 1'} kind={g.active === p.id ? 'teal' : 'ember'} style={{ flex: 1 }}
+                  disabled={g.active === p.id} onPress={() => run((x) => equip(x, p.id, 1))} />
+                <Btn label={g.active2 === p.id ? 'Slot 2 ✔' : 'Slot 2'} kind={g.active2 === p.id ? 'teal' : 'ember'} style={{ flex: 1 }}
+                  disabled={g.active2 === p.id} onPress={() => run((x) => equip(x, p.id, 2))} />
               </View>
             )}
           </Panel>

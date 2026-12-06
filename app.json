@@ -2,7 +2,7 @@
   "expo": {
     "name": "Reino dos Dragões",
     "slug": "reino-dos-dragoes",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "plugins": [
@@ -20,7 +20,7 @@
     "backgroundColor": "#1a0a2e",
     "android": {
       "package": "com.reinodosdragoes.app",
-      "versionCode": 16,
+      "versionCode": 17,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#2b1250"
