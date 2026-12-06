@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Dimensions, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { dragonSvg, introSvg } from '../art';
-import { play } from '../sfx';
+import { play, startMusic } from '../sfx';
 
 const { width: SW, height: H } = Dimensions.get('window');
 const W = Math.min(SW, 520);
@@ -32,16 +32,19 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
   const hover = useRef(new Animated.Value(0)).current;
   const blink = useRef(new Animated.Value(0)).current;
   const out = useRef(new Animated.Value(1)).current;
+  const bolt = useRef(new Animated.Value(0)).current;
   const [canGo, setCanGo] = useState(false);
   const leaving = useRef(false);
 
   const leave = () => {
     if (leaving.current) return;
     leaving.current = true;
+    startMusic();
     Animated.timing(out, { toValue: 0, duration: 450, useNativeDriver: true }).start(onDone);
   };
 
   useEffect(() => {
+    startMusic();
     const snd = setTimeout(() => play('level'), 700);
     Animated.timing(fly, { toValue: 1, duration: 2100, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     Animated.sequence([Animated.delay(1300), Animated.spring(logo, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true })]).start(() => play('coin'));
@@ -53,8 +56,16 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
       Animated.timing(blink, { toValue: 1, duration: 800, useNativeDriver: true }),
       Animated.timing(blink, { toValue: 0.25, duration: 800, useNativeDriver: true }),
     ])).start();
+    const strike = () => Animated.sequence([
+      Animated.timing(bolt, { toValue: 0.55, duration: 70, useNativeDriver: true }),
+      Animated.timing(bolt, { toValue: 0.1, duration: 80, useNativeDriver: true }),
+      Animated.timing(bolt, { toValue: 0.4, duration: 60, useNativeDriver: true }),
+      Animated.timing(bolt, { toValue: 0, duration: 400, useNativeDriver: true }),
+    ]).start();
+    const lt = setInterval(strike, 2600);
+    const lt0 = setTimeout(strike, 500);
     const t1 = setTimeout(() => setCanGo(true), 2600);
-    return () => { clearTimeout(t1); clearTimeout(snd); };
+    return () => { clearTimeout(t1); clearTimeout(snd); clearInterval(lt); clearTimeout(lt0); };
   }, []);
 
   useEffect(() => {
@@ -81,6 +92,7 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
           <SvgXml xml={dragonSvg('#ff5a1f')} width={DRAGON} height={DRAGON} />
         </Animated.View>
 
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#e9e4ff', opacity: bolt }]} />
         <Animated.View style={[st.title, { opacity: logo, transform: [{ scale: logo.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]}>
           <Text style={st.small}>REINO DOS</Text>
           <Text style={st.big}>DRAGÕES</Text>

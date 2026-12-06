@@ -13,21 +13,53 @@ const lin = (id: string, a: string, b: string, vertical = true) =>
   `<linearGradient id="${id}" x1="0" y1="0" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 
 export function dragonSvg(color = '#ff7a3c') {
-  const dk = shade(color, -0.5), md = shade(color, -0.2), lt = shade(color, 0.4);
-  return `<svg viewBox="0 0 100 100" ${X}><defs>${lin('dh', lt, md)}</defs>
-<path d="M50 6 L57 26 L43 26Z M36 14 L44 30 L30 28Z M64 14 L70 28 L56 30Z" fill="${dk}"/>
-<path d="M30 40 C10 34 4 16 8 2 C24 6 38 18 42 34Z" fill="#f4ead2" stroke="${dk}" stroke-width="2"/>
-<path d="M70 40 C90 34 96 16 92 2 C76 6 62 18 58 34Z" fill="#f4ead2" stroke="${dk}" stroke-width="2"/>
-<path d="M18 52 L8 62 L24 60Z M82 52 L92 62 L76 60Z" fill="${dk}"/>
-<path d="M50 24 C70 24 86 36 86 54 C86 66 76 72 68 80 L58 97 L42 97 L32 80 C24 72 14 66 14 54 C14 36 30 24 50 24Z" fill="url(#dh)" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/>
-<path d="M42 70 L46 86 L50 72 L54 86 L58 70" fill="none" stroke="${dk}" stroke-width="2" stroke-linejoin="round"/>
-<path d="M45 90 L50 82 L55 90" fill="${lt}" stroke="${dk}" stroke-width="1.5"/>
-<path d="M46 94 L48 99 L50 94Z M50 94 L52 99 L54 94Z" fill="#fff"/>
-<circle cx="46" cy="77" r="1.6" fill="${dk}"/><circle cx="54" cy="77" r="1.6" fill="${dk}"/>
-<path d="M20 46 Q34 38 46 52 Q32 60 20 46Z" fill="#ffe56b" stroke="${dk}" stroke-width="2"/>
-<path d="M80 46 Q66 38 54 52 Q68 60 80 46Z" fill="#ffe56b" stroke="${dk}" stroke-width="2"/>
-<path d="M34 41 L36 58 L40 44Z M66 41 L64 58 L60 44Z" fill="#1c0a0a"/>
-<path d="M16 40 L44 50 M84 40 L56 50" stroke="${dk}" stroke-width="3.5" stroke-linecap="round"/>
+  const u = color.slice(1);
+  const dk = shade(color, -0.62), md = shade(color, -0.3), lt = shade(color, 0.32), hl = shade(color, 0.72);
+  const wing = (m: boolean) => {
+    const g = m ? 'transform="translate(100 0) scale(-1 1)"' : '';
+    return `<g ${g}><path d="M36 52 L5 3 Q16 22 2 30 Q15 40 10 58 Q24 62 36 58Z" fill="url(#dw${u})" stroke="${dk}" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M36 52 L5 3 M36 54 L2 30 M36 56 L10 58" stroke="${md}" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+<path d="M20 28 Q24 34 30 38 M14 42 Q22 46 28 50" stroke="${dk}" stroke-width=".8" fill="none" opacity=".6"/>
+<path d="M36 52 L5 3" stroke="${hl}" stroke-width=".8" opacity=".5" fill="none"/></g>`;
+  };
+  const horn = (m: boolean) => {
+    const g = m ? 'transform="translate(100 0) scale(-1 1)"' : '';
+    return `<g ${g}><path d="M42 30 C30 28 22 16 17 1 C30 5 40 13 48 27Z" fill="url(#dn${u})" stroke="${dk}" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M24 12 L32 14 M29 19 L37 20 M34 25 L41 25" stroke="#8a6a3a" stroke-width="1" opacity=".7"/></g>`;
+  };
+  const eye = (m: boolean) => {
+    const g = m ? 'transform="translate(100 0) scale(-1 1)"' : '';
+    return `<g ${g}><path d="M21 49 Q33 39 47 52 Q33 58 21 49Z" fill="url(#de${u})" stroke="${dk}" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="36" cy="50" rx="1.7" ry="5.2" fill="#100404" transform="rotate(22 36 50)"/><circle cx="32.5" cy="47" r="1.3" fill="#fff" opacity=".9"/>
+<path d="M17 42 Q32 36 49 49" fill="none" stroke="${dk}" stroke-width="4" stroke-linecap="round"/></g>`;
+  };
+  let scales = '';
+  for (let y = 30, r = 0; y < 72; y += 5, r++) for (let x = 20 + (r % 2) * 3; x < 80; x += 6) scales += `M${x} ${y} q3 -3 6 0 `;
+  const head = 'M50 24 C70 24 86 36 86 54 C86 66 76 72 68 80 L58 97 L42 97 L32 80 C24 72 14 66 14 54 C14 36 30 24 50 24Z';
+  return `<svg viewBox="0 0 100 100" ${X}><defs>
+<radialGradient id="dh${u}" cx="50%" cy="30%" r="78%"><stop offset="0" stop-color="${hl}"/><stop offset=".3" stop-color="${lt}"/><stop offset=".65" stop-color="${color}"/><stop offset="1" stop-color="${dk}"/></radialGradient>
+<linearGradient id="dw${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${md}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+<linearGradient id="dn${u}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5a3f20"/><stop offset=".5" stop-color="#e9dcb4"/><stop offset="1" stop-color="#fffbe8"/></linearGradient>
+<radialGradient id="de${u}" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#fffbd0"/><stop offset=".45" stop-color="#ffd23a"/><stop offset="1" stop-color="#e8500a"/></radialGradient>
+<linearGradient id="dm${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hl}" stop-opacity=".9"/><stop offset="1" stop-color="${lt}" stop-opacity=".2"/></linearGradient>
+<clipPath id="dc${u}"><path d="${head}"/></clipPath></defs>
+<ellipse cx="50" cy="97" rx="30" ry="3" fill="#000" opacity=".28"/>
+${wing(false)}${wing(true)}
+<path d="M50 3 L57 25 L43 25Z M36 12 L45 29 L31 27Z M64 12 L69 27 L55 29Z" fill="${dk}" stroke="#000" stroke-width=".6" stroke-linejoin="round"/>
+${horn(false)}${horn(true)}
+<path d="M16 54 L6 64 L24 62Z M84 54 L94 64 L76 62Z" fill="${dk}" stroke="#000" stroke-width=".6"/>
+<path d="${head}" fill="url(#dh${u})" stroke="${dk}" stroke-width="2.2" stroke-linejoin="round"/>
+<g clip-path="url(#dc${u})"><path d="${scales}" fill="none" stroke="${dk}" stroke-width=".7" opacity=".35"/>
+<path d="M38 64 C38 58 62 58 62 64 L58 98 L42 98Z" fill="url(#dm${u})"/>
+<ellipse cx="50" cy="34" rx="15" ry="5" fill="#fff" opacity=".22"/>
+<path d="M14 54 C14 36 30 24 50 24" fill="none" stroke="#fff" stroke-width="1.5" opacity=".3"/></g>
+<path d="M40 40 L44 56 L48 42Z M60 40 L56 56 L52 42Z" fill="${md}" opacity=".7"/>
+<ellipse cx="45.5" cy="74" rx="2" ry="2.6" fill="#1a0505"/><ellipse cx="54.5" cy="74" rx="2" ry="2.6" fill="#1a0505"/>
+<ellipse cx="45.5" cy="75" rx="1" ry="1.2" fill="#ff7a1a" opacity=".8"/><ellipse cx="54.5" cy="75" rx="1" ry="1.2" fill="#ff7a1a" opacity=".8"/>
+<path d="M41 86 Q50 92 59 86" fill="#2a0606" stroke="${dk}" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M43 86 L45 95 L47 88Z M57 86 L55 95 L53 88Z M48 89 L49.5 94 L51 89Z" fill="#fffdf0" stroke="#bbb" stroke-width=".4"/>
+${eye(false)}${eye(true)}
+<path d="M30 62 L34 70 L37 62Z M70 62 L66 70 L63 62Z" fill="${md}" stroke="${dk}" stroke-width="1"/>
 </svg>`;
 }
 
@@ -73,15 +105,28 @@ const SCENES: [string, string, string, string, string, string, boolean][] = [
 
 export function sceneSvg(i: number) {
   const [t, b, m1, m2, g, sun, stars] = SCENES[i % SCENES.length];
+  const k = i % SCENES.length;
   const st = stars
-    ? [[40, 20], [90, 45], [150, 15], [210, 38], [260, 22], [60, 70], [120, 62], [370, 18]]
+    ? [[40, 20], [90, 45], [150, 15], [210, 38], [260, 22], [60, 70], [120, 62], [370, 18], [180, 70], [340, 60]]
         .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')
     : '';
-  return `<svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" ${X}><defs>${lin('sk', t, b)}<radialGradient id="sg"><stop offset="0" stop-color="${sun}" stop-opacity=".9"/><stop offset="1" stop-color="${sun}" stop-opacity="0"/></radialGradient></defs>
-<rect width="400" height="180" fill="url(#sk)"/>${st}<circle cx="320" cy="42" r="46" fill="url(#sg)"/><circle cx="320" cy="42" r="17" fill="${sun}"/>
+  const cloud = (x: number, y: number, s2: number) => stars ? '' : `<g opacity=".8" transform="translate(${x} ${y}) scale(${s2})"><ellipse cx="0" cy="0" rx="26" ry="8" fill="#fff"/><ellipse cx="-12" cy="-6" rx="14" ry="8" fill="#fff"/><ellipse cx="10" cy="-8" rx="16" ry="9" fill="#fff"/></g>`;
+  const snow = k === 1 || k === 3 || k === 5 || k === 0
+    ? '<polygon points="170,56 154,76 164,72 172,80 180,72 190,76" fill="#fff" opacity=".9"/><polygon points="300,78 288,94 296,90 302,96 310,90 316,94" fill="#fff" opacity=".85"/><polygon points="60,72 48,88 56,84 62,90 70,84 74,88" fill="#fff" opacity=".8"/>'
+    : '';
+  const lava = k === 2 ? '<path d="M170 56 L176 90 L164 110Z M300 78 L304 110 L292 120Z" fill="#ff7a1a" opacity=".85"/><circle cx="170" cy="50" r="8" fill="#ff7a1a" opacity=".35"/>' : '';
+  const tree = (x: number, h: number) => k === 2 || k === 4
+    ? `<path d="M${x} 164 V${164 - h * 0.6}" stroke="${m2}" stroke-width="2"/>`
+    : `<polygon points="${x},${164 - h} ${x - h * 0.28},${164} ${x + h * 0.28},164" fill="${m2}"/><polygon points="${x},${164 - h * 0.78} ${x - h * 0.34},${164 - h * 0.2} ${x + h * 0.34},${164 - h * 0.2}" fill="${shade(m2, -0.2)}"/>`;
+  const trees = [14, 40, 88, 130, 168, 215, 255, 300, 350, 386].map((x, j) => tree(x, 14 + (j % 3) * 6)).join('');
+  return `<svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" ${X}><defs>${lin('sk', t, b)}<radialGradient id="sg"><stop offset="0" stop-color="${sun}" stop-opacity=".9"/><stop offset="1" stop-color="${sun}" stop-opacity="0"/></radialGradient>${lin('mist', b, b)}<linearGradient id="mi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}" stop-opacity="0"/><stop offset="1" stop-color="${b}" stop-opacity=".55"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(g, 0.15)}"/><stop offset="1" stop-color="${shade(g, -0.4)}"/></linearGradient></defs>
+<rect width="400" height="180" fill="url(#sk)"/>${st}<circle cx="320" cy="42" r="46" fill="url(#sg)"/><circle cx="320" cy="42" r="17" fill="${sun}"/>${cloud(70, 34, 1)}${cloud(220, 22, 0.8)}${cloud(350, 80, 0.6)}
 <polygon points="0,132 60,72 110,116 170,56 240,122 300,78 360,120 400,96 400,180 0,180" fill="${m1}"/>
-<polygon points="0,152 70,108 130,142 200,102 270,146 340,112 400,142 400,180 0,180" fill="${m2}"/>
-<rect y="164" width="400" height="16" fill="${g}"/></svg>`;
+<polygon points="60,72 110,116 84,124 56,100" fill="#000" opacity=".16"/><polygon points="170,56 240,122 196,126 160,84" fill="#000" opacity=".18"/><polygon points="300,78 360,120 326,124 292,100" fill="#000" opacity=".16"/>${snow}${lava}
+<rect y="100" width="400" height="56" fill="url(#mi)"/>
+<polygon points="0,152 70,108 130,142 200,102 270,146 340,112 400,142 400,180 0,180" fill="${m2}"/><polygon points="70,108 130,142 96,150 62,130" fill="#000" opacity=".2"/><polygon points="200,102 270,146 224,152 190,124" fill="#000" opacity=".2"/>
+${trees}
+<rect y="160" width="400" height="20" fill="url(#gr)"/><path d="M0 162 Q60 156 130 162 T260 162 T400 160" fill="none" stroke="${shade(g, 0.3)}" stroke-width="2" opacity=".6"/></svg>`;
 }
 
 // ---------- Construções (crescem com o nível) ----------
@@ -97,6 +142,7 @@ const WALLS: [string, string, string][] = [
 
 export function buildingSvg(kind: number, world: number, level: number) {
   const [wall, roof, det] = WALLS[world % WALLS.length];
+  const uid = `${kind}${world}`;
   const wd = shade(wall, -0.3), rd = shade(roof, -0.35);
   const gold = level >= 5;
   const flag = level >= 3 ? `<path d="M50 4 V24" stroke="#4a2410" stroke-width="2"/><path d="M50 4 L66 10 L50 16Z" fill="${gold ? '#f3bf4b' : '#e5595b'}"/>` : '';
@@ -143,24 +189,75 @@ ${level >= 4 ? `<rect x="20" y="62" width="14" height="30" fill="${wall}" stroke
 <rect x="34" y="62" width="32" height="30" fill="${det}" stroke="${wd}" stroke-width="2"/><path d="M34 62 L66 92 M66 62 L34 92" stroke="${wd}" stroke-width="2.5"/>
 <circle cx="50" cy="42" r="5" fill="#f4ead2" stroke="${wd}" stroke-width="1.5"/>`;
   }
-  return `<svg viewBox="0 0 100 100" ${X}><ellipse cx="54" cy="95" rx="44" ry="6" fill="#000" opacity=".3"/>${glow}${body}${flag}</svg>`;
+  const WR: Record<number, number[]> = { 0: [22, 48, 56, 44], 1: [16, 52, 68, 40], 3: [34, 36, 32, 56], 4: [14, 50, 72, 42] };
+  const RR: Record<number, string> = { 0: 'M14 52 L50 20 L86 52Z', 1: 'M10 54 L22 32 H78 L90 54Z', 3: 'M30 40 L50 6 L70 40Z', 4: 'M8 52 L50 22 L92 52Z' };
+  let tex = '';
+  if (WR[kind]) {
+    const [wx, wy, ww, wh] = WR[kind];
+    let ln = '';
+    for (let y = wy + 6, r = 0; y < wy + wh; y += 6, r++) {
+      ln += `M${wx} ${y} H${wx + ww} `;
+      for (let x = wx + 5 + (r % 2) * 6; x < wx + ww; x += 12) ln += `M${x} ${y - 6} V${y} `;
+    }
+    tex += `<path d="${ln}" stroke="${wd}" stroke-width=".8" opacity=".42" fill="none"/><rect x="${wx}" y="${wy}" width="${ww}" height="8" fill="#000" opacity=".12"/>`;
+    let rl = '';
+    for (let y = 6; y < 60; y += 4) { rl += `M0 ${y} H100 `; for (let x = 4 + ((y / 4) % 2) * 3; x < 100; x += 6) rl += `M${x} ${y} v4 `; }
+    tex += `<clipPath id="rc${uid}"><path d="${RR[kind]}"/></clipPath><g clip-path="url(#rc${uid})"><path d="${rl}" stroke="${rd}" stroke-width=".9" opacity=".5" fill="none"/><path d="${RR[kind]}" fill="url(#rs${uid})"/></g>`;
+  }
+  const lights = level >= 2 && WR[kind] ? `<circle cx="${WR[kind][0] + 12}" cy="${WR[kind][1] + 16}" r="14" fill="#ffd36a" opacity=".07"/><circle cx="${WR[kind][0] + WR[kind][2] - 12}" cy="${WR[kind][1] + 16}" r="14" fill="#ffd36a" opacity=".07"/>` : '';
+  const defs = `<defs><linearGradient id="wg${uid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(wall, 0.18)}"/><stop offset=".55" stop-color="${wall}"/><stop offset="1" stop-color="${shade(wall, -0.22)}"/></linearGradient><linearGradient id="rg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(roof, 0.22)}"/><stop offset="1" stop-color="${shade(roof, -0.25)}"/></linearGradient><linearGradient id="rs${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>`;
+  const final = (defs + `<ellipse cx="54" cy="95" rx="44" ry="6" fill="#000" opacity=".3"/>${glow}${body}${tex}${lights}${flag}`)
+    .split(`fill="${wall}"`).join(`fill="url(#wg${uid})"`).split(`fill="${roof}"`).join(`fill="url(#rg${uid})"`);
+  return `<svg viewBox="0 0 100 100" ${X}>${final}</svg>`;
 }
 
 // ---------- Bichos ----------
+const petEye = (x: number, y: number, r: number, iris: string, id: string) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.12}" fill="#fff" stroke="#1a1208" stroke-width="1.2"/>
+<circle cx="${x}" cy="${y + 0.5}" r="${r * 0.78}" fill="url(#${id})"/><ellipse cx="${x}" cy="${y + 0.5}" rx="${r * 0.3}" ry="${r * 0.55}" fill="#050505"/>
+<circle cx="${x - r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.24}" fill="#fff"/><circle cx="${x + r * 0.28}" cy="${y + r * 0.3}" r="${r * 0.1}" fill="#fff" opacity=".7"/>`;
+const irisG = (id: string, a: string, b: string) => `<radialGradient id="${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+const furG = (id: string, a: string, b: string, c: string) => `<radialGradient id="${id}" cx="50%" cy="32%" r="78%"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+const tufts = (pts: number[][], col: string) => pts.map(([x, y, dx, dy]) => `<path d="M${x} ${y} l${dx} ${dy}" stroke="${col}" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>`).join('');
+const whisk = (c = '#fff') => `<path d="M30 70 L8 64 M30 74 L8 76 M70 70 L92 64 M70 74 L92 76" stroke="${c}" stroke-width="1" opacity=".85" stroke-linecap="round"/>`;
+
 export function petSvg(id: string) {
-  if (id === 'lobo') return `<svg viewBox="0 0 100 100" ${X}><path d="M14 8 L38 30 H62 L86 8 L90 44 C90 70 74 90 50 92 C26 90 10 70 10 44Z" fill="#8c98a4" stroke="#3a4450" stroke-width="3" stroke-linejoin="round"/>
-<path d="M34 62 C34 82 66 82 66 62 C66 52 34 52 34 62Z" fill="#dfe6ec"/><ellipse cx="50" cy="66" rx="7" ry="5" fill="#222"/>
-<ellipse cx="34" cy="46" rx="5" ry="4" fill="#ffd34a"/><ellipse cx="66" cy="46" rx="5" ry="4" fill="#ffd34a"/><circle cx="34" cy="46" r="1.8" fill="#111"/><circle cx="66" cy="46" r="1.8" fill="#111"/></svg>`;
-  if (id === 'coruja') return `<svg viewBox="0 0 100 100" ${X}><path d="M16 14 L34 26 H66 L84 14 L90 52 C90 78 72 94 50 94 C28 94 10 78 10 52Z" fill="#a9825a" stroke="#4d3520" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="34" cy="48" r="15" fill="#f4ead2" stroke="#4d3520" stroke-width="2.5"/><circle cx="66" cy="48" r="15" fill="#f4ead2" stroke="#4d3520" stroke-width="2.5"/>
-<circle cx="34" cy="48" r="7" fill="#1c1208"/><circle cx="66" cy="48" r="7" fill="#1c1208"/><circle cx="36" cy="46" r="2" fill="#fff"/><circle cx="68" cy="46" r="2" fill="#fff"/>
-<path d="M44 58 L50 74 L56 58Z" fill="#f3bf4b" stroke="#a8610c" stroke-width="2"/></svg>`;
-  if (id === 'urso') return `<svg viewBox="0 0 100 100" ${X}><circle cx="20" cy="22" r="13" fill="#7a4a28" stroke="#3a2210" stroke-width="3"/><circle cx="80" cy="22" r="13" fill="#7a4a28" stroke="#3a2210" stroke-width="3"/>
-<ellipse cx="50" cy="56" rx="38" ry="36" fill="#8d5a32" stroke="#3a2210" stroke-width="3"/><ellipse cx="50" cy="68" rx="18" ry="14" fill="#e3c398"/>
-<ellipse cx="50" cy="62" rx="7" ry="5" fill="#222"/><circle cx="34" cy="46" r="4" fill="#111"/><circle cx="66" cy="46" r="4" fill="#111"/><path d="M50 67 V74 M42 76 Q50 82 58 76" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
-  return `<svg viewBox="0 0 100 100" ${X}><path d="M10 6 L36 30 H64 L90 6 L92 46 C92 72 74 92 50 94 C26 92 8 72 8 46Z" fill="#f08a3c" stroke="#7a3a10" stroke-width="3" stroke-linejoin="round"/>
-<path d="M22 60 C34 54 66 54 78 60 C72 84 28 84 22 60Z" fill="#fff4e6"/><ellipse cx="50" cy="72" rx="6" ry="4.5" fill="#222"/>
-<ellipse cx="34" cy="46" rx="4.5" ry="5" fill="#111"/><ellipse cx="66" cy="46" rx="4.5" ry="5" fill="#111"/><circle cx="35.5" cy="44" r="1.5" fill="#fff"/><circle cx="67.5" cy="44" r="1.5" fill="#fff"/></svg>`;
+  const sh = `<ellipse cx="50" cy="96" rx="32" ry="3.5" fill="#000" opacity=".28"/>`;
+  const nose = (y: number, c = '#111') => `<ellipse cx="50" cy="${y}" rx="6.5" ry="4.6" fill="${c}" stroke="#000" stroke-width="1"/><ellipse cx="48" cy="${y - 1.6}" rx="2.4" ry="1.2" fill="#fff" opacity=".6"/>`;
+  if (id === 'lobo') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('lf', '#d8e0e8', '#8c98a4', '#3d4752')}${furG('lm', '#ffffff', '#e6edf3', '#aeb9c4')}${irisG('li', '#fff3a8', '#e0a000')}</defs>${sh}
+<path d="M12 6 L40 30 H60 L88 6 L92 44 C92 72 74 92 50 94 C26 92 8 72 8 44Z" fill="url(#lf)" stroke="#262d35" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M17 14 L34 30 L18 40Z M83 14 L66 30 L82 40Z" fill="#3a2f35"/>
+<path d="M30 60 C30 88 70 88 70 60 C70 48 30 48 30 60Z" fill="url(#lm)"/>
+${tufts([[12, 52, 8, 6], [10, 62, 9, 5], [88, 52, -8, 6], [90, 62, -9, 5], [40, 34, 2, 8], [60, 34, -2, 8]], '#2a323a')}
+<path d="M24 44 Q34 36 44 46 M76 44 Q66 36 56 46" stroke="#262d35" stroke-width="3" fill="none" stroke-linecap="round"/>
+${petEye(33, 47, 5.2, 'li', 'li')}${petEye(67, 47, 5.2, 'li', 'li')}${nose(65)}
+<path d="M50 70 V76 M42 79 Q50 84 58 79" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>${whisk('#e8eef4')}</svg>`;
+  if (id === 'coruja') {
+    let f = '';
+    for (let y = 60, r = 0; y < 90; y += 6, r++) for (let x = 24 + (r % 2) * 4; x < 78; x += 8) f += `M${x} ${y} q4 4 8 0 `;
+    return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('cf', '#e0bf8f', '#a9825a', '#4d3520')}${irisG('ci', '#fff7b0', '#e8a200')}<radialGradient id="cd" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#fff9ec"/><stop offset="1" stop-color="#d9c29a"/></radialGradient></defs>${sh}
+<path d="M14 10 L36 26 H64 L86 10 L92 52 C92 78 74 94 50 94 C26 94 8 78 8 52Z" fill="url(#cf)" stroke="#3a2813" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="${f}" fill="none" stroke="#4d3520" stroke-width="1.1" opacity=".45"/>
+<circle cx="33" cy="47" r="17" fill="url(#cd)" stroke="#4d3520" stroke-width="2"/><circle cx="67" cy="47" r="17" fill="url(#cd)" stroke="#4d3520" stroke-width="2"/>
+<circle cx="33" cy="47" r="11" fill="url(#ci)" stroke="#6a4a10" stroke-width="1.2"/><circle cx="67" cy="47" r="11" fill="url(#ci)" stroke="#6a4a10" stroke-width="1.2"/>
+<circle cx="33" cy="47" r="5.5" fill="#050505"/><circle cx="67" cy="47" r="5.5" fill="#050505"/><circle cx="30" cy="43.5" r="2.4" fill="#fff"/><circle cx="64" cy="43.5" r="2.4" fill="#fff"/>
+<path d="M43 56 L50 78 L57 56 Q50 52 43 56Z" fill="#f6c24a" stroke="#8a5a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M46 60 L50 70" stroke="#fff" opacity=".5" stroke-width="1.5"/></svg>`;
+  }
+  if (id === 'urso') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('uf', '#c18a58', '#8d5a32', '#3d2410')}${furG('um', '#f3dcb8', '#dcb98a', '#a98355')}${irisG('ui', '#a86a2a', '#2a1608')}</defs>${sh}
+<circle cx="20" cy="22" r="14" fill="url(#uf)" stroke="#2e1a0c" stroke-width="2.2"/><circle cx="80" cy="22" r="14" fill="url(#uf)" stroke="#2e1a0c" stroke-width="2.2"/><circle cx="20" cy="23" r="7" fill="#c89a72"/><circle cx="80" cy="23" r="7" fill="#c89a72"/>
+<ellipse cx="50" cy="56" rx="39" ry="37" fill="url(#uf)" stroke="#2e1a0c" stroke-width="2.2"/>
+${tufts([[14, 56, 6, 6], [86, 56, -6, 6], [22, 36, 5, 5], [78, 36, -5, 5], [50, 22, 0, 7]], '#2e1a0c')}
+<ellipse cx="50" cy="68" rx="19" ry="15" fill="url(#um)" stroke="#8a6238" stroke-width="1.2"/>
+${petEye(34, 46, 4.4, 'ui', 'ui')}${petEye(66, 46, 4.4, 'ui', 'ui')}${nose(61)}
+<path d="M50 66 V73 M42 75 Q50 81 58 75" stroke="#2a1608" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('rf', '#ffc27a', '#f08a3c', '#a8481a')}${furG('rm', '#ffffff', '#fff0dc', '#e2c8a8')}${irisG('ri', '#ffd96a', '#a8601a')}</defs>${sh}
+<path d="M8 4 L38 30 H62 L92 4 L94 46 C94 72 76 92 50 94 C24 92 6 72 6 46Z" fill="url(#rf)" stroke="#6a2f0c" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M14 12 L32 30 L15 40Z M86 12 L68 30 L85 40Z" fill="#2a1208"/>
+<path d="M18 62 C30 52 70 52 82 62 C74 88 26 88 18 62Z" fill="url(#rm)"/>
+${tufts([[8, 54, 8, 5], [92, 54, -8, 5], [10, 66, 8, 4], [90, 66, -8, 4], [50, 32, 0, 8]], '#8a3a10')}
+<path d="M23 44 Q34 37 44 46 M77 44 Q66 37 56 46" stroke="#4a1e08" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+${petEye(34, 47, 4.8, 'ri', 'ri')}${petEye(66, 47, 4.8, 'ri', 'ri')}${nose(69)}
+<path d="M50 74 V78 M44 80 Q50 84 56 80" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round"/>${whisk()}</svg>`;
 }
 
 export const crosshairSvg = `<svg viewBox="0 0 100 100" ${X}><circle cx="50" cy="50" r="30" fill="#ff3b30" fill-opacity=".18" stroke="#fff" stroke-width="6"/><circle cx="50" cy="50" r="30" fill="none" stroke="#ff3b30" stroke-width="2.5"/><path d="M50 6 V34 M50 66 V94 M6 50 H34 M66 50 H94" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ff3b30"/></svg>`;
@@ -173,23 +270,33 @@ export function bossSvg(i: number) {
   return `<svg viewBox="0 0 100 100" ${X}><defs><radialGradient id="lg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#d6a8ff" stop-opacity=".9"/><stop offset="1" stop-color="#d6a8ff" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="52" r="48" fill="url(#lg)"/><path d="M30 28 L38 10 L50 22 L62 10 L70 28Z" fill="#f3bf4b" stroke="#a8610c" stroke-width="2.5"/><path d="M50 26 C74 26 84 44 80 62 C78 72 70 76 68 84 H32 C30 76 22 72 20 62 C16 44 26 26 50 26Z" fill="#f4efe4" stroke="#4a4560" stroke-width="3"/><ellipse cx="38" cy="54" rx="9" ry="11" fill="#2a1f3d"/><ellipse cx="62" cy="54" rx="9" ry="11" fill="#2a1f3d"/><circle cx="38" cy="56" r="3" fill="#b06cff"/><circle cx="62" cy="56" r="3" fill="#b06cff"/><path d="M46 68 L50 62 L54 68Z" fill="#2a1f3d"/><path d="M38 84 V92 M46 84 V92 M54 84 V92 M62 84 V92" stroke="#4a4560" stroke-width="3"/></svg>`;
 }
 
-// Arte de abertura (retrato 400x800): céu noturno, lua, montanhas e castelo
+// Arte de abertura (retrato 400x800): tempestade, lua de sangue, vulcão e castelo sombrio
 export function introSvg() {
-  const stars = Array.from({ length: 46 }, (_, i) => {
-    const x = (i * 83) % 400, y = (i * 137) % 430, r = 0.8 + (i % 3) * 0.6;
-    return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${0.5 + (i % 4) * 0.12}"/>`;
+  const stars = Array.from({ length: 40 }, (_, i) => {
+    const x = (i * 83) % 400, y = (i * 137) % 360, r = 0.7 + (i % 3) * 0.5;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd9c9" opacity="${0.35 + (i % 4) * 0.12}"/>`;
   }).join('');
-  const win = [[196, 560], [214, 560], [196, 580], [214, 580], [60, 612], [338, 604]]
-    .map(([x, y]) => `<rect x="${x}" y="${y}" width="6" height="9" rx="1.5" fill="#ffd36a"/>`).join('');
+  const clouds = [[40, 120, 1.4], [330, 90, 1.2], [200, 200, 1.8], [90, 300, 1.3], [330, 280, 1.5]]
+    .map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})" opacity=".55"><ellipse rx="60" ry="14" fill="#2a0f2e"/><ellipse cx="-24" cy="-8" rx="30" ry="14" fill="#34123a"/><ellipse cx="22" cy="-10" rx="34" ry="15" fill="#2a0f2e"/></g>`).join('');
+  const tower = (x: number, y: number, w: number, h: number) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#ic)"/><polygon points="${x - 4},${y + 2} ${x + w / 2},${y - w * 1.3} ${x + w + 4},${y + 2}" fill="#0b0414"/><rect x="${x + w / 2 - 3}" y="${y + 16}" width="6" height="11" rx="2" fill="#ffb347"/><rect x="${x + w / 2 - 3}" y="${y + 40}" width="6" height="11" rx="2" fill="#ff8a2a" opacity=".85"/>`;
   return `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" ${X}><defs>
-<linearGradient id="is" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12062b"/><stop offset=".55" stop-color="#4a1d6e"/><stop offset=".82" stop-color="#d9583a"/><stop offset="1" stop-color="#ffb35c"/></linearGradient>
-<radialGradient id="im"><stop offset="0" stop-color="#fff6d6"/><stop offset=".55" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+<linearGradient id="is" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07030f"/><stop offset=".45" stop-color="#2b0f3a"/><stop offset=".78" stop-color="#8a2430"/><stop offset="1" stop-color="#ff7a2a"/></linearGradient>
+<radialGradient id="im"><stop offset="0" stop-color="#ffb08a"/><stop offset=".5" stop-color="#e8483b" stop-opacity=".4"/><stop offset="1" stop-color="#e8483b" stop-opacity="0"/></radialGradient>
+<radialGradient id="iv"><stop offset="0" stop-color="#ffcf6a"/><stop offset=".4" stop-color="#ff5a1a" stop-opacity=".6"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient>
+<linearGradient id="ic" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1538"/><stop offset="1" stop-color="#0d0618"/></linearGradient>
+<linearGradient id="ifog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a14a4a" stop-opacity="0"/><stop offset="1" stop-color="#3a1020" stop-opacity=".85"/></linearGradient></defs>
 <rect width="400" height="800" fill="url(#is)"/>${stars}
-<circle cx="300" cy="150" r="90" fill="url(#im)"/><circle cx="300" cy="150" r="34" fill="#fff4cf"/><circle cx="289" cy="141" r="6" fill="#efe0b0"/><circle cx="312" cy="160" r="4" fill="#efe0b0"/>
-<polygon points="0,560 70,470 120,530 190,440 260,520 330,455 400,520 400,800 0,800" fill="#2c1346"/>
-<polygon points="0,610 90,540 150,590 230,520 310,590 370,545 400,570 400,800 0,800" fill="#1d0c33"/>
-<g fill="#120726"><rect x="176" y="540" width="62" height="90"/><polygon points="170,544 207,498 244,544"/><rect x="146" y="574" width="26" height="56"/><polygon points="142,578 159,548 176,578"/><rect x="242" y="580" width="24" height="50"/><polygon points="238,584 254,556 270,584"/><rect x="40" y="600" width="40" height="40"/><polygon points="36,604 60,576 84,604"/><rect x="320" y="592" width="36" height="48"/><polygon points="316,596 338,566 360,596"/></g>${win}
-<rect y="630" width="400" height="170" fill="#0d0520"/></svg>`;
+<circle cx="290" cy="170" r="110" fill="url(#im)"/><circle cx="290" cy="170" r="42" fill="#ff8f6a"/><circle cx="290" cy="170" r="42" fill="#7a0f1a" opacity=".25"/><circle cx="277" cy="160" r="8" fill="#c9503a" opacity=".6"/><circle cx="302" cy="182" r="6" fill="#c9503a" opacity=".6"/>
+${clouds}
+<polygon points="0,560 60,470 110,530 170,420 235,520 300,450 360,515 400,480 400,800 0,800" fill="#26102c"/>
+<polygon points="150,470 170,420 195,470 175,500" fill="#ff5a1a" opacity=".8"/><circle cx="170" cy="415" r="46" fill="url(#iv)"/>
+<polygon points="0,620 90,560 160,610 240,545 320,610 400,570 400,800 0,800" fill="#170a22"/>
+<g><rect x="150" y="560" width="110" height="80" fill="url(#ic)"/>${tower(134, 540, 26, 100)}${tower(190, 500, 30, 140)}${tower(252, 548, 24, 92)}
+<path d="M150 560 H260 V570 H150Z" fill="#0b0414"/><path d="M158 560 v-8 h8 v8 M176 560 v-8 h8 v8 M232 560 v-8 h8 v8 M250 560 v-8 h8 v8" fill="#0b0414"/></g>
+<rect y="640" width="400" height="160" fill="#0a0414"/>
+<path d="M0 650 Q60 630 120 648 T240 646 T400 640 V800 H0Z" fill="#12061c"/>
+<rect y="560" width="400" height="140" fill="url(#ifog)"/></svg>`;
 }
 
 // Ícones do aplicativo (1024x1024): "full" para o ícone comum, "fg" para a camada do ícone adaptável
@@ -217,3 +324,9 @@ export function spinBtnSvg() {
 <circle cx="100" cy="106" r="92" fill="#5a0f0a"/><circle cx="100" cy="100" r="92" fill="#ffd0c4"/><circle cx="100" cy="100" r="84" fill="url(#sb1)"/>
 <path d="M34 78 C48 38 92 22 132 32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45"/><ellipse cx="100" cy="164" rx="46" ry="9" fill="#7a140c" opacity=".35"/></svg>`;
 }
+
+// Chamas para invasões (prédio incendiado)
+export const fireSvg = `<svg viewBox="0 0 100 100" ${X}><defs><linearGradient id="fg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b0a"/><stop offset=".55" stop-color="#ff9a1a"/><stop offset="1" stop-color="#fff2a0"/></linearGradient></defs>
+<path d="M50 4 C58 24 76 32 74 56 C73 74 62 86 50 88 C38 86 27 74 26 56 C25 42 36 36 40 22 C44 30 46 32 50 4Z" fill="url(#fg1)"/>
+<path d="M50 40 C55 52 64 56 62 68 C61 78 55 82 50 82 C45 82 39 78 38 68 C37 58 46 52 50 40Z" fill="#fff6c0" opacity=".9"/>
+<path d="M18 90 C14 76 22 66 26 58 C28 68 32 72 30 82Z M82 90 C86 76 78 66 74 58 C72 68 68 72 70 82Z" fill="#ff6a1a" opacity=".9"/></svg>`;

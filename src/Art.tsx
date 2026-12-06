@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { buildingSvg, crosshairSvg, iconSvg, petSvg, sceneSvg } from './art';
+import { buildingSvg, crosshairSvg, fireSvg, iconSvg, petSvg, sceneSvg } from './art';
 
 export function Icon({ name, size = 40, color }: { name: string; size?: number; color?: string }) {
   return <SvgXml xml={iconSvg(name, color)} width={size} height={size} />;
@@ -15,7 +15,22 @@ export function Pet({ id, size = 44 }: { id: string; size?: number }) {
   return <SvgXml xml={petSvg(id)} width={size} height={size} />;
 }
 
-export type Strike = { key: number; target: number; pet: string; from: 'left' | 'right'; onDone?: () => void };
+export type Strike = { key: number; target: number; pet: string; from: 'left' | 'right'; fire?: boolean; onDone?: () => void };
+
+function Flame({ size }: { size: number }) {
+  const f = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(f, { toValue: 1, duration: 260, useNativeDriver: true }),
+      Animated.timing(f, { toValue: 0, duration: 340, useNativeDriver: true }),
+    ])).start();
+  }, []);
+  return (
+    <Animated.View pointerEvents="none" style={{ opacity: f.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }), transform: [{ translateY: f.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }, { scaleY: f.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.12] }) }] }}>
+      <SvgXml xml={fireSvg} width={size} height={size} />
+    </Animated.View>
+  );
+}
 export type Label = { price: string; stars: number; ok: boolean; maxed: boolean };
 
 // A vila desenhada como cenário. Com "labels" mostra preço, estrelas e martelo em cada prédio.
@@ -35,6 +50,7 @@ export default function VillageScene({
   const [hit, setHit] = useState(-1);
   const [puff, setPuff] = useState(false);
   const [running, setRunning] = useState<Strike | null>(null);
+  const [burned, setBurned] = useState<number[]>([]);
   const stagger = labels ? height * 0.17 : 6;
   const sway = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -61,6 +77,7 @@ export default function VillageScene({
     Animated.timing(run, { toValue: to, duration: 900, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() => {
       bounce.stop(); hop.setValue(0);
       setHit(s.target); setPuff(true);
+      if (s.fire) setBurned((b) => (b.includes(s.target) ? b : [...b, s.target]));
       Animated.sequence([
         Animated.timing(shake, { toValue: 7, duration: 60, useNativeDriver: true }),
         Animated.timing(shake, { toValue: -7, duration: 60, useNativeDriver: true }),
@@ -87,8 +104,16 @@ export default function VillageScene({
           style={{ position: 'absolute', left: i * slot + (slot - sz) / 2, bottom: 12 + (i % 2) * stagger, width: sz, height: sz }}
         >
           <Animated.View style={hit === i ? { transform: [{ translateX: shake }] } : undefined}>
-            <SvgXml xml={buildingSvg(i, world, lv)} width={sz} height={sz} />
+            <View style={burned.includes(i) ? { opacity: 0.72 } : undefined}>
+              <SvgXml xml={buildingSvg(i, world, lv)} width={sz} height={sz} />
+            </View>
           </Animated.View>
+          {burned.includes(i) && (
+            <View pointerEvents="none" style={{ position: 'absolute', left: sz * 0.12, bottom: sz * 0.12, width: sz * 0.76 }}>
+              <Flame size={sz * 0.76} />
+              <Text style={{ position: 'absolute', top: -sz * 0.35, alignSelf: 'center', fontSize: sz * 0.36, opacity: 0.55 }}>💨</Text>
+            </View>
+          )}
           {labels && labels[i] && (
             <View style={{ position: 'absolute', top: -46, left: -8, right: -8, alignItems: 'center' }} pointerEvents="none">
               <View style={{ backgroundColor: '#f4e3c3', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: '#b88a52', alignItems: 'center' }}>
@@ -110,7 +135,7 @@ export default function VillageScene({
       ))}
       {running && (
         <Animated.View style={{ position: 'absolute', bottom: 16, left: 0, transform: [{ translateX: run }, { translateY: hop }, { scaleX: running.from === 'left' ? 1 : -1 }] }}>
-          <Pet id={running.pet} size={46} />
+          <Pet id={running.pet} size={running.fire ? 58 : 46} />
         </Animated.View>
       )}
     </View>

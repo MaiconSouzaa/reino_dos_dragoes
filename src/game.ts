@@ -1,6 +1,8 @@
 // Regras e dados do Reino dos Dragões. Tudo aqui é lógica pura, sem tela.
 
 export const MAX_ENERGY = 50;
+// A energia máxima cresce 5 a cada vila concluída (limite 250)
+export const maxEnergy = (g: { lvl: number }) => Math.min(250, MAX_ENERGY + 5 * g.lvl);
 export const REGEN_MS = 120000; // 1 energia a cada 2 minutos
 
 export const SYM = {
@@ -164,10 +166,11 @@ export function dayKey(off = 0) {
 // Devolve a energia que voltou com o tempo (também funciona com o app fechado)
 export function tick(g: Game) {
   const now = Date.now();
-  if (g.energy >= MAX_ENERGY) { g.eT = now; return; }
+  const me = maxEnergy(g);
+  if (g.energy >= me) { g.eT = now; return; }
   const reg = REGEN_MS * (1 - 0.1 * pb(g, 'coruja'));
-  while (g.energy < MAX_ENERGY && now - g.eT >= reg) { g.energy++; g.eT += reg; }
-  if (g.energy >= MAX_ENERGY) g.eT = now;
+  while (g.energy < me && now - g.eT >= reg) { g.energy++; g.eT += reg; }
+  if (g.energy >= me) g.eT = now;
 }
 export const nextEnergyIn = (g: Game) => REGEN_MS * (1 - 0.1 * pb(g, 'coruja')) - (Date.now() - g.eT);
 
@@ -288,7 +291,7 @@ export function upgrade(g: Game, i: number): string | null {
   if (g.coins < c) return 'Moedas insuficientes.';
   g.coins -= c; g.b[i]++; mission(g, 'build', 1);
   if (g.b.every((x) => x >= 5)) {
-    g.lvl++; g.b = [0, 0, 0, 0, 0]; g.gems += 8; g.coins += Math.round(2000 * scale(g));
+    g.lvl++; g.b = [0, 0, 0, 0, 0]; g.gems += 8; g.energy = Math.max(g.energy, maxEnergy(g)); g.coins += Math.round(2000 * scale(g));
     return `Vila completa! Bem-vindo a ${world(g).n}. +8 gemas e um bônus de moedas.`;
   }
   return 'Construção melhorada!';

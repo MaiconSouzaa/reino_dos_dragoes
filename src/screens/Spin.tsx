@@ -4,7 +4,7 @@ import { SvgXml } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useCtx } from '../ctx';
 import {
-  SYM, Sym, spinStart, spinFinish, world, era, MAX_ENERGY, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost,
+  SYM, Sym, spinStart, spinFinish, world, era, maxEnergy, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost,
   liveInvasion, WORLDS, wheelReady, patrolAmount, streakInfo, daily, DAILY,
 } from '../game';
 import { Bar, C, Mute } from '../ui';
@@ -161,8 +161,8 @@ export default function Spin() {
           <Text style={st.msg}>{msg}</Text>
           <View style={st.betBar}><Text style={st.betT}>{g.bet > 1 ? `APOSTA x${g.bet}` : 'APOSTA x1'}</Text></View>
           <View style={st.energyBar}>
-            <View style={{ width: `${Math.min(100, (g.energy / MAX_ENERGY) * 100)}%`, height: '100%', backgroundColor: '#22d3ee' }} />
-            <Text style={st.energyT}>{g.energy}/{MAX_ENERGY}{g.energy < MAX_ENERGY ? ` · +1 em ${clock(nextEnergyIn(g))}` : ''}</Text>
+            <View style={{ width: `${Math.min(100, (g.energy / maxEnergy(g)) * 100)}%`, height: '100%', backgroundColor: '#22d3ee' }} />
+            <Text style={st.energyT}>{g.energy}/{maxEnergy(g)}{g.energy < maxEnergy(g) ? ` · +1 em ${clock(nextEnergyIn(g))}` : ''}</Text>
           </View>
         </View>
 

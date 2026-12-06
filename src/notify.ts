@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { Game, MAX_ENERGY, REGEN_MS, nextEnergyIn, pb } from './game';
+import { Game, maxEnergy, REGEN_MS, nextEnergyIn, pb } from './game';
 
 // Avisos locais (sem servidor). Qualquer falha é ignorada: o jogo nunca depende deles.
 export async function askPermission() {
@@ -34,9 +34,9 @@ export async function plan(g: Game) {
     const now = Date.now();
     const items: { at: number; title: string; body: string }[] = [];
 
-    if (g.energy < MAX_ENERGY) {
+    if (g.energy < maxEnergy(g)) {
       const reg = REGEN_MS * (1 - 0.1 * pb(g, 'coruja'));
-      items.push({ at: now + nextEnergyIn(g) + (MAX_ENERGY - g.energy - 1) * reg, title: 'Energia cheia!', body: 'Seus giros estão te esperando no Reino dos Dragões.' });
+      items.push({ at: now + nextEnergyIn(g) + (maxEnergy(g) - g.energy - 1) * reg, title: 'Energia cheia!', body: 'Seus giros estão te esperando no Reino dos Dragões.' });
     }
     if (g.wheelT > now) items.push({ at: g.wheelT, title: 'Roleta da sorte pronta', body: 'Gire de graça e ganhe um prêmio.' });
     if (g.chestT > now) items.push({ at: g.chestT, title: 'Baú de cartas aberto', body: 'Pegue suas cartas grátis.' });

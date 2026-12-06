@@ -3,7 +3,8 @@ import { Animated, Modal as RNModal, Pressable, StyleSheet, Text, View } from 'r
 import { useCtx } from '../ctx';
 import { makeAttack, resolveAttack, makeRaid, applyPrize, raidDone, world, BN, Prize, PETS, WORLDS } from '../game';
 import { Btn, C, H, Mute } from '../ui';
-import VillageScene, { Pet, Strike } from '../Art';
+import VillageScene, { Icon, Pet, Strike } from '../Art';
+const Dragon = ({ size }: { size: number }) => <Icon name="dragon" size={size} color="#8a1f1f" />;
 import { play } from '../sfx';
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -97,15 +98,38 @@ export function RaidModal() {
 // Invasão: enquanto o jogador estava fora, um bicho rival entrou na vila dele
 export function InvasionModal({ body }: { body: string }) {
   const { g, closeModal } = useCtx();
-  const [strike] = useState<Strike>(() => ({
-    key: 1, target: Math.floor(Math.random() * 5),
-    pet: PETS[Math.floor(Math.random() * PETS.length)].id, from: 'right',
-  }));
-  React.useEffect(() => { play('alarm'); }, []);
+  const [strike, setStrike] = useState<Strike | null>(null);
+  const fly = useRef(new Animated.Value(0)).current;
+  const flash = useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    play('alarm');
+    Animated.loop(Animated.sequence([
+      Animated.timing(flash, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.timing(flash, { toValue: 0, duration: 500, useNativeDriver: true }),
+    ])).start();
+    Animated.timing(fly, { toValue: 1, duration: 3600, useNativeDriver: true }).start();
+    const targets = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, 3);
+    const launch = (n: number) => {
+      if (n >= targets.length) return;
+      setStrike({
+        key: Date.now() + n, target: targets[n], fire: true,
+        pet: PETS[Math.floor(Math.random() * PETS.length)].id, from: n % 2 ? 'left' : 'right',
+        onDone: () => { play('hit'); setTimeout(() => launch(n + 1), 250); },
+      });
+    };
+    const t = setTimeout(() => launch(0), 900);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <Shell>
       <H>Invasão na sua vila!</H>
-      <VillageScene world={g.lvl % WORLDS.length} levels={g.b} strike={strike} />
+      <View>
+        <VillageScene world={g.lvl % WORLDS.length} levels={g.b} strike={strike} />
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#ff1a00', borderRadius: 16, opacity: flash.interpolate({ inputRange: [0, 1], outputRange: [0, 0.16] }) }]} />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 6, left: 0, transform: [{ translateX: fly.interpolate({ inputRange: [0, 1], outputRange: [360, -90] }) }, { translateY: fly.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 14, 0] }) }, { rotate: '-8deg' }] }}>
+          <Dragon size={64} />
+        </Animated.View>
+      </View>
       <Text style={{ color: C.ink, fontSize: 15, lineHeight: 21 }}>{body}</Text>
       <Btn label="Entendi" onPress={closeModal} />
     </Shell>

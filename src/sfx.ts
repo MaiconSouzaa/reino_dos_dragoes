@@ -12,7 +12,26 @@ const SRC = {
 };
 const cache: Record<string, any> = {};
 let muted = false;
-export const setMuted = (m: boolean) => { muted = m; };
+let music: any = null;
+let wantMusic = false;
+export const setMuted = (m: boolean) => {
+  muted = m;
+  try { if (music) { if (m) music.pause(); else if (wantMusic) music.play(); } } catch (e) {}
+};
+
+// Música de fundo (tema épico de dragões) em repetição
+export function startMusic() {
+  wantMusic = true;
+  if (muted) return;
+  try {
+    if (!music) {
+      music = createAudioPlayer(require('../assets/music/tema.wav'));
+      music.loop = true;
+      music.volume = 0.35;
+    }
+    music.play();
+  } catch (e) {}
+}
 
 export function play(name: keyof typeof SRC) {
   if (muted) return;
