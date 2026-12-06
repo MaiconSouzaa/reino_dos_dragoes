@@ -20,6 +20,7 @@ export const WORLDS = [
   { n: 'Vulcão Rubro', c: '#b8452f', e: ['🏯', '⚒️', '🌋', '🔥', '🦎'] },
   { n: 'Reino das Nuvens', c: '#7b72c9', e: ['🕌', '☁️', '🌈', '🏛️', '🦅'] },
   { n: 'Cripta Sombria', c: '#4b4358', e: ['⚰️', '🕸️', '🌑', '💀', '🦇'] },
+  { n: 'Ilha de Cristal', c: '#1fa89a', e: ['🏡', '💎', '🌉', '🏝️', '🐢'] },
 ];
 export const BN = ['Casa', 'Oficina', 'Ponte', 'Torre', 'Estábulo'];
 const BASE = [900, 1600, 2600, 4200, 6400];
@@ -37,6 +38,7 @@ export const DRAGONS = [
   { id: 'verdia', n: 'Verdia', el: 'Floresta', col: '#6fd36a', f: 12, k: 10, c: 24000 },
   { id: 'tempestra', n: 'Tempestra', el: 'Tempestade', col: '#b9a6ff', f: 16, k: 14, c: 60000 },
   { id: 'nyx', n: 'Nyx', el: 'Sombra', col: '#c06bd1', f: 22, k: 20, c: 140000 },
+  { id: 'solara', n: 'Solara', el: 'Sol', col: '#ffd24a', f: 28, k: 26, c: 300000 },
 ];
 
 export const SETS = ['Montanhas', 'Bestiário', 'Dragões'];
@@ -53,6 +55,7 @@ export const CARDS = [
   { id: 'd2', n: 'Glacius', e: '❄️', s: 2 },
   { id: 'd3', n: 'Verdia', e: '🌿', s: 2 },
   { id: 'd4', n: 'Nyx', e: '🌙', s: 2 },
+  { id: 'd5', n: 'Solara', e: '☀️', s: 2 },
 ];
 
 export const DAILY = [
@@ -150,7 +153,7 @@ export const scale = (g: Game) => 1 + g.lvl * 1.2;
 export const eventBoost = () => ([0, 6].includes(new Date().getDay()) ? 1.5 : 1);
 export const dmult = (g: Game) => (1 + 0.1 * g.dragons.length) * eventBoost();
 export const pb = (g: Game, id: string) => (g.active === id ? g.pets[id]?.l ?? 0 : 0);
-export const world = (g: Game) => WORLDS[g.lvl % 5];
+export const world = (g: Game) => WORLDS[g.lvl % WORLDS.length];
 export const era = (g: Game) => Math.floor(g.lvl / 5) + 1;
 
 export function dayKey(off = 0) {
@@ -449,9 +452,9 @@ export const ACH: { id: string; t: string; n: number; gems: number; f: (g: Game)
   { id: 'v5', t: 'Complete 5 vilas', n: 5, gems: 30, f: (g) => g.lvl },
   { id: 'd1', t: 'Liberte 1 dragão', n: 1, gems: 10, f: (g) => g.dragons.length },
   { id: 'd3', t: 'Liberte 3 dragões', n: 3, gems: 20, f: (g) => g.dragons.length },
-  { id: 'd5', t: 'Liberte os 5 dragões', n: 5, gems: 40, f: (g) => g.dragons.length },
+  { id: 'd5', t: 'Liberte todos os dragões', n: DRAGONS.length, gems: 40, f: (g) => g.dragons.length },
   { id: 'c6', t: 'Ache 6 cartas diferentes', n: 6, gems: 8, f: distinct },
-  { id: 'c12', t: 'Ache as 12 cartas', n: 12, gems: 20, f: distinct },
+  { id: 'c12', t: 'Ache todas as cartas', n: CARDS.length, gems: 20, f: distinct },
 ];
 export function claimAch(g: Game, id: string): string {
   const a = ACH.find((x) => x.id === id);

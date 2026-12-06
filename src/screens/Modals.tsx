@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Animated, Modal as RNModal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { makeAttack, resolveAttack, makeRaid, applyPrize, raidDone, world, BN, Prize, PETS } from '../game';
+import { makeAttack, resolveAttack, makeRaid, applyPrize, raidDone, world, BN, Prize, PETS, WORLDS } from '../game';
 import { Btn, C, H, Mute } from '../ui';
 import VillageScene, { Pet, Strike } from '../Art';
 import { play } from '../sfx';
@@ -24,7 +24,7 @@ export function AttackModal() {
   const [strike, setStrike] = useState<Strike | null>(null);
   const busy = useRef(false);
   const rivalLevels = useState(() => [0, 1, 2, 3, 4].map(() => 1 + Math.floor(Math.random() * 5)))[0];
-  const rivalWorld = (g.lvl + 1) % 5;
+  const rivalWorld = (g.lvl + 1) % WORLDS.length;
 
   const hit = (i: number) => {
     if (busy.current || res) return;
@@ -105,7 +105,7 @@ export function InvasionModal({ body }: { body: string }) {
   return (
     <Shell>
       <H>Invasão na sua vila!</H>
-      <VillageScene world={g.lvl % 5} levels={g.b} strike={strike} />
+      <VillageScene world={g.lvl % WORLDS.length} levels={g.b} strike={strike} />
       <Text style={{ color: C.ink, fontSize: 15, lineHeight: 21 }}>{body}</Text>
       <Btn label="Entendi" onPress={closeModal} />
     </Shell>

@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { useCtx } from '../ctx';
 import {
   SYM, Sym, spinStart, spinFinish, world, era, MAX_ENERGY, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost,
-  liveInvasion, wheelReady, patrolAmount, streakInfo, daily, DAILY,
+  liveInvasion, WORLDS, wheelReady, patrolAmount, streakInfo, daily, DAILY,
 } from '../game';
 import { Bar, C, Mute } from '../ui';
 import { Icon, Scene } from '../Art';
@@ -80,7 +80,7 @@ export default function Spin() {
       </View>
 
       <View style={st.banner}>
-        <Scene world={g.lvl % 5} height={110} />
+        <Scene world={g.lvl % WORLDS.length} height={110} />
         <View style={st.bannerText}>
           <Text style={st.bt}>{w.n}</Text>
           <Text style={st.bs}>Era {era(g)} · construções {g.b.reduce((a, b) => a + b, 0)}/25</Text>

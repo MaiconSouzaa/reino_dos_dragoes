@@ -6,12 +6,12 @@ Jogo de celular (Android e iPhone) feito em React Native com Expo (SDK 58).
 
 - **Giro** de 3 rolos (moedas, espadas, martelos, escudos, energia, ovos, dragões), apostas x1 a x5, com vibração
 - **Energia** que volta sozinha (1 a cada 2 min), mesmo com o app fechado
-- **Vilas**: 5 construções por vila, 5 mundos (Vale Verde, Pico Gelado, Vulcão Rubro, Reino das Nuvens, Cripta Sombria) e eras infinitas
+- **Vilas**: 5 construções por vila, 6 mundos (Vale Verde, Pico Gelado, Vulcão Rubro, Reino das Nuvens, Cripta Sombria, Ilha de Cristal) e eras infinitas
 - **Ataque** a vilas rivais (com escudos) e **saque** no tesouro
 - **Rivais atacam você** quando fica um tempo fora; escudos protegem
 - **Bichos** (4) com bônus diferentes, que sobem de nível com petiscos
-- **Cartas**: 12 cartas em 3 coleções, baú grátis a cada 6 h
-- **Dragões**: 5 dragões presos. Cada resgate pede fragmentos de ovo, vitórias contra guardiões e uma chave de moedas. Dragão livre dá +10% de moedas e sai em patrulha juntando tesouro por até 8 h
+- **Cartas**: 13 cartas em 3 coleções, baú grátis a cada 6 h
+- **Dragões**: 6 dragões presos. Cada resgate pede fragmentos de ovo, vitórias contra guardiões e uma chave de moedas. Dragão livre dá +10% de moedas e sai em patrulha juntando tesouro por até 8 h
 - **Rotina diária**: bônus de login de 7 dias, 5 missões por dia, roleta grátis a cada 8 h, bolinhas de aviso nas abas
 - **Festa do Dragão**: todo sábado e domingo, moedas +50%
 

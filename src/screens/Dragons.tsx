@@ -43,7 +43,7 @@ export default function Dragons() {
           }} />
         </Panel>
       ) : (
-        <Panel><H>Todos os dragões estão livres!</H><Mute>Você salvou os cinco. Continue juntando patrulhas e cartas raras.</Mute></Panel>
+        <Panel><H>Todos os dragões estão livres!</H><Mute>Você salvou todos. Continue juntando patrulhas e cartas raras.</Mute></Panel>
       )}
 
       <Panel>

@@ -68,10 +68,11 @@ const SCENES: [string, string, string, string, string, string, boolean][] = [
   ['#7a1f16', '#ff9a4d', '#5a1f1a', '#3a1512', '#2a0f0d', '#ffd27a', false],
   ['#7a6fd6', '#ffd6f0', '#b3a6ee', '#9488dc', '#cfc6f5', '#fff6c9', false],
   ['#150f21', '#4b4358', '#2a2336', '#1c1726', '#120e1b', '#d9d9ff', true],
+  ['#2fd0c0', '#e6fff9', '#2aa89a', '#1b7f78', '#bff5ee', '#fff2b0', false],
 ];
 
 export function sceneSvg(i: number) {
-  const [t, b, m1, m2, g, sun, stars] = SCENES[i % 5];
+  const [t, b, m1, m2, g, sun, stars] = SCENES[i % SCENES.length];
   const st = stars
     ? [[40, 20], [90, 45], [150, 15], [210, 38], [260, 22], [60, 70], [120, 62], [370, 18]]
         .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')
@@ -91,10 +92,11 @@ const WALLS: [string, string, string][] = [
   ['#8a3a2a', '#2a1512', '#ff9a4d'],
   ['#f1e6ff', '#8a78d8', '#d6a8ff'],
   ['#5e5470', '#2a2336', '#9a8fb5'],
+  ['#d8f7f2', '#1f9e9a', '#7fe6dc'],
 ];
 
 export function buildingSvg(kind: number, world: number, level: number) {
-  const [wall, roof, det] = WALLS[world % 5];
+  const [wall, roof, det] = WALLS[world % WALLS.length];
   const wd = shade(wall, -0.3), rd = shade(roof, -0.35);
   const gold = level >= 5;
   const flag = level >= 3 ? `<path d="M50 4 V24" stroke="#4a2410" stroke-width="2"/><path d="M50 4 L66 10 L50 16Z" fill="${gold ? '#f3bf4b' : '#e5595b'}"/>` : '';

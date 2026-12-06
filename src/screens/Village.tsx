@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { BN, cost, era, fmt, upgrade, world } from '../game';
+import { BN, WORLDS, cost, era, fmt, upgrade, world } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 import VillageScene from '../Art';
 import { play } from '../sfx';
@@ -31,7 +31,7 @@ export default function Village() {
         <Text style={st.progN}>{total}/25</Text>
         <Text style={st.progT}>🎁</Text>
       </View>
-      <VillageScene height={330} world={g.lvl % 5} levels={g.b}
+      <VillageScene height={330} world={g.lvl % WORLDS.length} levels={g.b}
         labels={g.b.map((l, i) => ({ price: fmt(cost(g, i)), stars: l, ok: l < 5 && g.coins >= cost(g, i), maxed: l >= 5 }))}
         onPick={(i) => g.b[i] < 5 && g.coins >= cost(g, i) ? up(i) : toast(g.b[i] >= 5 ? 'Já está no máximo!' : 'Moedas insuficientes.')} />
       <Mute>Toque em um prédio para melhorar. O canteiro de obras vira casa, e depois ganha bandeira e brilho dourado.</Mute>
