@@ -148,7 +148,7 @@ export default function Spin() {
             <View style={{ flex: 1 }}><Bar v={g.meter} max={METER_MAX} color="#3cc4b0" /></View>
             <Text style={st.meterT}>{Math.min(g.meter, METER_MAX)}/{METER_MAX}</Text>
           </View>
-          <View style={st.reels}>
+          <View style={[st.reels, { transform: [{ perspective: 900 }, { rotateX: '6deg' }] }]}>
             {reels.map((r, i) => (
               <View key={i} style={st.reel}>
                 <Animated.View style={{ transform: [{ scale: pops[i] }] }}>
@@ -156,6 +156,7 @@ export default function Spin() {
                 </Animated.View>
               </View>
             ))}
+            <View style={st.glass} pointerEvents="none" />
           </View>
           <Text style={st.msg}>{msg}</Text>
           <View style={st.betBar}><Text style={st.betT}>{g.bet > 1 ? `APOSTA x${g.bet}` : 'APOSTA x1'}</Text></View>
@@ -208,13 +209,14 @@ const st = StyleSheet.create({
   bs: { color: '#ffffffdd', fontSize: 12, textShadowColor: '#000a', textShadowRadius: 4 },
   event: { backgroundColor: C.ember, borderRadius: 12, padding: 10 },
   eventT: { color: '#1a0f08', fontWeight: '800', textAlign: 'center' },
-  cab: { backgroundColor: '#7a4a22', borderRadius: 22, padding: 10, gap: 8, borderWidth: 3, borderColor: '#4a2a10' },
+  cab: { backgroundColor: '#7a4a22', borderRadius: 22, padding: 10, gap: 8, borderWidth: 3, borderColor: '#4a2a10', borderBottomWidth: 9, borderBottomColor: '#2c170a', elevation: 10, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 8 } },
   roof: { backgroundColor: '#8a4fb0', borderRadius: 12, paddingVertical: 8, alignItems: 'center', borderWidth: 2, borderColor: '#5a2a80' },
   roofT: { color: '#fff', fontWeight: '900', fontSize: 20, letterSpacing: 2 },
   meterRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#0f2a36', borderRadius: 10, padding: 6 },
   meterT: { color: '#fff', fontWeight: '800', fontSize: 12 },
   reels: { flexDirection: 'row', gap: 8, justifyContent: 'center', backgroundColor: '#3a2210', borderRadius: 14, padding: 8 },
   reel: { flex: 1, height: 96, borderRadius: 10, backgroundColor: '#f4ead2', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#c9b48a' },
+  glass: { position: 'absolute', left: 8, right: 8, top: 8, height: 38, borderRadius: 10, backgroundColor: '#ffffff', opacity: 0.12 },
   msg: { color: '#fff3d6', textAlign: 'center', fontSize: 14, fontWeight: '800', minHeight: 20 },
   betBar: { alignSelf: 'center', backgroundColor: '#6a46c9', borderRadius: 10, paddingHorizontal: 18, paddingVertical: 4, borderWidth: 2, borderColor: '#c9b8ff' },
   betT: { color: '#fff', fontWeight: '900', fontSize: 13, letterSpacing: 1 },

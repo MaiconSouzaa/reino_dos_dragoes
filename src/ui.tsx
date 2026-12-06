@@ -17,7 +17,7 @@ export function Btn({ label, onPress, disabled, kind = 'ember', style }: {
       disabled={disabled}
       style={({ pressed }) => [
         s.btn,
-        { backgroundColor: bg, borderColor: kind === 'ghost' ? C.line : bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 },
+        { backgroundColor: bg, borderColor: kind === 'ghost' ? C.line : bg, borderBottomColor: kind === 'ember' ? '#b8481a' : kind === 'teal' ? '#1f8a7a' : '#12202a', borderBottomWidth: pressed ? 1 : 5, marginTop: pressed ? 4 : 0, opacity: disabled ? 0.4 : 1 },
         style,
       ]}
     >
@@ -47,7 +47,7 @@ export const Mute = ({ children, style }: { children: React.ReactNode; style?: a
 const s = StyleSheet.create({
   btn: { borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center', borderWidth: 1 },
   btnT: { color: '#1a0f08', fontWeight: '800', fontSize: 15 },
-  panel: { backgroundColor: C.panel, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: C.line, gap: 8 },
+  panel: { backgroundColor: C.panel, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: C.line, borderTopColor: '#3a5a6c', borderBottomWidth: 3, borderBottomColor: '#0a141b', gap: 8, elevation: 4, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
   bar: { height: 10, backgroundColor: C.panel2, borderRadius: 6, overflow: 'hidden' },
   h: { color: C.ink, fontSize: 20, fontWeight: '800' },
 });

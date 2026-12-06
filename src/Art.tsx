@@ -36,6 +36,13 @@ export default function VillageScene({
   const [puff, setPuff] = useState(false);
   const [running, setRunning] = useState<Strike | null>(null);
   const stagger = labels ? height * 0.17 : 6;
+  const sway = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(sway, { toValue: 1, duration: 5200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(sway, { toValue: 0, duration: 5200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ])).start();
+  }, []);
 
   useEffect(() => {
     if (!strike || !w) return;
@@ -71,7 +78,7 @@ export default function VillageScene({
 
   return (
     <View style={{ height, borderRadius: 16, overflow: 'hidden' }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
-      <View style={{ position: 'absolute', left: 0, right: 0, top: 0 }}><Scene world={world} height={height} /></View>
+      <Animated.View style={{ position: 'absolute', left: -14, right: -14, top: 0, transform: [{ translateX: sway.interpolate({ inputRange: [0, 1], outputRange: [-9, 9] }) }, { scale: 1.06 }] }}><Scene world={world} height={height} /></Animated.View>
       {w > 0 && levels.map((lv, i) => (
         <Pressable
           key={i}

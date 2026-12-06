@@ -111,35 +111,39 @@ export function buildingSvg(kind: number, world: number, level: number) {
   }
   let body = '';
   if (kind === 0) {
-    body = `<rect x="22" y="48" width="56" height="44" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
+    body = `<polygon points="78,48 90,42 90,86 78,92" fill="${wd}" stroke="${wd}" stroke-width="1.5" stroke-linejoin="round"/><polygon points="50,20 62,14 98,46 86,52" fill="${rd}"/><rect x="22" y="48" width="4" height="44" fill="#fff" opacity=".22"/>
+<rect x="22" y="48" width="56" height="44" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
 <path d="M14 52 L50 20 L86 52Z" fill="${roof}" stroke="${rd}" stroke-width="2.5" stroke-linejoin="round"/>
 <rect x="43" y="66" width="14" height="26" rx="7" fill="${det}" stroke="${wd}" stroke-width="2"/>${win(28, 58)}${win(62, 58)}
 ${level >= 4 ? `<rect x="62" y="22" width="9" height="18" fill="${wd}"/>` : ''}`;
   } else if (kind === 1) {
-    body = `<rect x="16" y="52" width="68" height="40" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
+    body = `<polygon points="84,52 94,46 94,86 84,92" fill="${wd}" stroke="${wd}" stroke-width="1.5" stroke-linejoin="round"/><polygon points="78,32 88,27 98,50 90,54" fill="${rd}"/><rect x="16" y="52" width="4" height="40" fill="#fff" opacity=".22"/>
+<rect x="16" y="52" width="68" height="40" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
 <path d="M10 54 L22 32 H78 L90 54Z" fill="${roof}" stroke="${rd}" stroke-width="2.5" stroke-linejoin="round"/>
 <rect x="64" y="12" width="12" height="24" fill="${wd}" stroke="${rd}" stroke-width="2"/><circle cx="70" cy="8" r="${3 + level}" fill="#ffffff" opacity=".55"/>
 <rect x="24" y="62" width="26" height="30" fill="#3a2a22" stroke="${wd}" stroke-width="2"/><path d="M58 86 H78 L74 78 H62Z" fill="#6d7a86" stroke="#2f3a44" stroke-width="2"/>
 ${level >= 3 ? `<circle cx="37" cy="76" r="5" fill="#ff9a4d"/>` : ''}`;
   } else if (kind === 2) {
-    body = `<rect x="0" y="80" width="100" height="20" fill="#3a8fd6" opacity=".85"/>
+    body = `<rect x="0" y="80" width="100" height="20" fill="#3a8fd6" opacity=".85"/><polygon points="6,76 94,76 94,84 6,84" fill="${wd}"/><rect x="6" y="52" width="88" height="3" fill="#fff" opacity=".3"/>
 <path d="M6 76 H94 V62 H80 C80 40 20 40 20 62 H6Z" fill="${wall}" stroke="${wd}" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M30 62 C30 50 70 50 70 62" fill="none" stroke="${wd}" stroke-width="2.5"/>
 <rect x="6" y="52" width="88" height="10" rx="3" fill="${det}" stroke="${wd}" stroke-width="2"/>
 <path d="M14 52 V40 M34 52 V40 M66 52 V40 M86 52 V40" stroke="${wd}" stroke-width="4" stroke-linecap="round"/>`;
   } else if (kind === 3) {
-    body = `<rect x="34" y="36" width="32" height="56" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
+    body = `<polygon points="66,36 76,31 76,86 66,92" fill="${wd}" stroke="${wd}" stroke-width="1.5" stroke-linejoin="round"/><polygon points="50,6 57,3 80,35 70,40" fill="${rd}"/><rect x="34" y="36" width="4" height="56" fill="#fff" opacity=".22"/>
+<rect x="34" y="36" width="32" height="56" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
 <path d="M30 40 L50 6 L70 40Z" fill="${roof}" stroke="${rd}" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M28 36 H72 V44 H28Z" fill="${wd}"/><rect x="44" y="52" width="12" height="16" rx="6" fill="${level >= 2 ? '#ffe27a' : '#3a4a58'}" stroke="${wd}" stroke-width="2"/>
 <rect x="43" y="74" width="14" height="18" rx="7" fill="${det}" stroke="${wd}" stroke-width="2"/>
 ${level >= 4 ? `<rect x="20" y="62" width="14" height="30" fill="${wall}" stroke="${wd}" stroke-width="2.5"/><rect x="66" y="62" width="14" height="30" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>` : ''}`;
   } else {
-    body = `<rect x="14" y="50" width="72" height="42" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
+    body = `<polygon points="86,50 96,44 96,86 86,92" fill="${wd}" stroke="${wd}" stroke-width="1.5" stroke-linejoin="round"/><polygon points="50,22 58,17 98,47 92,52" fill="${rd}"/><rect x="14" y="50" width="4" height="42" fill="#fff" opacity=".22"/>
+<rect x="14" y="50" width="72" height="42" fill="${wall}" stroke="${wd}" stroke-width="2.5"/>
 <path d="M8 52 L50 22 L92 52Z" fill="${roof}" stroke="${rd}" stroke-width="2.5" stroke-linejoin="round"/>
 <rect x="34" y="62" width="32" height="30" fill="${det}" stroke="${wd}" stroke-width="2"/><path d="M34 62 L66 92 M66 62 L34 92" stroke="${wd}" stroke-width="2.5"/>
 <circle cx="50" cy="42" r="5" fill="#f4ead2" stroke="${wd}" stroke-width="1.5"/>`;
   }
-  return `<svg viewBox="0 0 100 100" ${X}>${glow}${body}${flag}</svg>`;
+  return `<svg viewBox="0 0 100 100" ${X}><ellipse cx="54" cy="95" rx="44" ry="6" fill="#000" opacity=".3"/>${glow}${body}${flag}</svg>`;
 }
 
 // ---------- Bichos ----------
