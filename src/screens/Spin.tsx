@@ -178,7 +178,7 @@ export default function Spin() {
         </View>
 
         <Pressable onPress={onSpin} disabled={spinning} style={({ pressed }) => [st.spinBtn, pressed && { transform: [{ scale: 0.95 }] }, spinning && { opacity: 0.65 }]}>
-          <SvgXml xml={spinBtnSvg()} width={190} height={190} style={StyleSheet.absoluteFill} />
+          <SvgXml xml={spinBtnSvg()} width={124} height={124} style={StyleSheet.absoluteFill} />
           <Text style={st.spinT}>{spinning ? '...' : 'GIRAR'}</Text>
           <Text style={st.spinS}>-{g.bet} ⚡</Text>
         </Pressable>
@@ -225,9 +225,9 @@ const st = StyleSheet.create({
   bets: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
   betChip: { paddingHorizontal: 18, paddingVertical: 7, borderRadius: 12, backgroundColor: C.panel, borderWidth: 2, borderColor: C.line },
   betChipT: { color: C.ink, fontWeight: '900' },
-  spinBtn: { alignSelf: 'center', width: 190, height: 190, alignItems: 'center', justifyContent: 'center' },
-  spinT: { color: '#fff', fontSize: 36, fontWeight: '900', letterSpacing: 2, textShadowColor: '#7a1a12', textShadowRadius: 5 },
-  spinS: { color: '#ffe0da', fontWeight: '800' },
+  spinBtn: { alignSelf: 'center', width: 124, height: 124, alignItems: 'center', justifyContent: 'center' },
+  spinT: { color: '#fff', fontSize: 24, fontWeight: '900', letterSpacing: 2, textShadowColor: '#7a1a12', textShadowRadius: 5 },
+  spinS: { color: '#ffe0da', fontWeight: '800', fontSize: 12 },
   row: { flexDirection: 'row', gap: 10 },
   half: { flex: 1, backgroundColor: C.panel, borderRadius: 14, borderWidth: 1, borderColor: C.line, padding: 12, gap: 2 },
   big: { color: C.gold, fontSize: 20, fontWeight: '800' },

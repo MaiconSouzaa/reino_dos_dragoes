@@ -11,7 +11,7 @@ import { C } from './src/ui';
 import { Icon } from './src/Art';
 import { SvgXml } from 'react-native-svg';
 import { bgSvg } from './src/art';
-import { FloatText } from './src/fx';
+import { FloatText, FlyingDragons } from './src/fx';
 import { askPermission, clearPlan, plan } from './src/notify';
 import Spin from './src/screens/Spin';
 import Village from './src/screens/Village';
@@ -135,6 +135,14 @@ function GameApp({ onReady }: { onReady: () => void }) {
   }, [g?.coins]);
 
   useEffect(() => { if (g) setMuted(g.mute); }, [g?.mute]);
+  // Tela cheia: esconde a barra de botões do Android (volta ao deslizar da borda)
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const hide = () => { try { const NB = require('expo-navigation-bar'); NB.setVisibilityAsync('hidden'); NB.setBehaviorAsync?.('overlay-swipe'); } catch (e) {} };
+    hide();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') hide(); });
+    return () => sub.remove();
+  }, []);
   useEffect(() => { if (g) onReady(); }, [!!g]);
 
   if (!g) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
@@ -154,7 +162,7 @@ function GameApp({ onReady }: { onReady: () => void }) {
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>
       <SafeAreaView style={st.root}>
         <SvgXml xml={bgSvg()} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill} pointerEvents="none" />
-        <StatusBar style="light" />
+        <StatusBar style="light" hidden />
         <View style={st.head}>
           <Animated.View style={[st.chip, { transform: [{ scale: pop }] }]}><Icon name="coin" size={22} /><Text style={st.res}>{fmt(g.coins)}</Text></Animated.View>
           <View style={st.chip}><Icon name="gem" size={22} /><Text style={st.res}>{g.gems}</Text></View>
@@ -163,6 +171,7 @@ function GameApp({ onReady }: { onReady: () => void }) {
           {float && <View style={st.floatBox} pointerEvents="none"><FloatText key={float.k} text={float.t} /></View>}
         </View>
         <View style={{ flex: 1 }}><Screen /></View>
+        <FlyingDragons />
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.nav} contentContainerStyle={{ paddingBottom: 16, paddingTop: 6 }}>
           {TABS.map((t) => (

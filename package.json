@@ -16,6 +16,7 @@
     "expo-haptics": "*",
     "expo-notifications": "*",
     "expo-status-bar": "*",
+    "expo-navigation-bar": "*",
     "react": "*",
     "react-native-svg": "*",
     "react-native": "*",

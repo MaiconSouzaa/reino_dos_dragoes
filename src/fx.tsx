@@ -68,3 +68,40 @@ const st = StyleSheet.create({
   banner: { position: 'absolute', alignSelf: 'center', top: '34%', backgroundColor: '#e5483b', paddingHorizontal: 22, paddingVertical: 10, borderRadius: 12, borderWidth: 3, borderColor: '#ffe27a', elevation: 10, zIndex: 20 },
   bannerT: { color: '#fff', fontSize: 24, fontWeight: '900', letterSpacing: 1, textShadowColor: '#7a1a12', textShadowRadius: 4 },
 });
+
+// Dragões sobrevoando a tela, de um lado ao outro, em alturas e velocidades diferentes
+const FLY = [
+  { c: '#ff5a1f', size: 46, top: 0.16, dur: 11000, delay: 0, dir: 1 },
+  { c: '#5cc8ff', size: 34, top: 0.36, dur: 15000, delay: 4000, dir: -1 },
+  { c: '#c06bd1', size: 40, top: 0.55, dur: 13000, delay: 8000, dir: 1 },
+];
+function Flyer({ c, size, top, dur, delay, dir }: typeof FLY[number]) {
+  const x = useRef(new Animated.Value(0)).current;
+  const flap = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(flap, { toValue: 1, duration: 260, useNativeDriver: true }),
+      Animated.timing(flap, { toValue: 0, duration: 260, useNativeDriver: true }),
+    ])).start();
+    const go = () => { x.setValue(0); Animated.timing(x, { toValue: 1, duration: dur, easing: Easing.linear, useNativeDriver: true }).start(go); };
+    const t = setTimeout(go, delay);
+    return () => clearTimeout(t);
+  }, []);
+  const from = dir > 0 ? -size - 10 : W + 10, to = dir > 0 ? W + 10 : -size - 10;
+  return (
+    <Animated.View pointerEvents="none" style={{
+      position: 'absolute', top: H * top, left: 0, opacity: 0.9,
+      transform: [
+        { translateX: x.interpolate({ inputRange: [0, 1], outputRange: [from, to] }) },
+        { translateY: x.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, -18, 0, 18, 0] }) },
+        { rotate: dir > 0 ? '8deg' : '-8deg' },
+        { scaleY: flap.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88] }) },
+      ],
+    }}>
+      <Icon name="dragon" size={size} color={c} />
+    </Animated.View>
+  );
+}
+export function FlyingDragons() {
+  return <>{FLY.map((f, i) => <Flyer key={i} {...f} />)}</>;
+}
