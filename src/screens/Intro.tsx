@@ -4,7 +4,8 @@ import { SvgXml } from 'react-native-svg';
 import { dragonSvg, introSvg } from '../art';
 import { play } from '../sfx';
 
-const { width: W, height: H } = Dimensions.get('window');
+const { width: SW, height: H } = Dimensions.get('window');
+const W = Math.min(SW, 520);
 const DRAGON = Math.min(W * 0.62, 260);
 
 function Spark({ i }: { i: number }) {

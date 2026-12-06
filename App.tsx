@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Animated, Pressable, ScrollView, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Animated, Platform, Pressable, ScrollView, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -192,9 +192,11 @@ export default function App() {
   const [intro, setIntro] = useState(true);
   const [ready, setReady] = useState(false);
   return (
-    <View style={{ flex: 1, backgroundColor: '#1a0a2e' }}>
-      <GameApp onReady={() => setReady(true)} />
-      {intro && <Intro ready={ready} onDone={() => setIntro(false)} />}
+    <View style={{ flex: 1, backgroundColor: '#0b0418', alignItems: 'center' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 520 : undefined, backgroundColor: '#1a0a2e' }}>
+        <GameApp onReady={() => setReady(true)} />
+        {intro && <Intro ready={ready} onDone={() => setIntro(false)} />}
+      </View>
     </View>
   );
 }

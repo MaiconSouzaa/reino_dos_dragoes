@@ -1,12 +1,13 @@
 {
   "name": "reino-dos-dragoes",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
-    "ios": "expo start --ios"
+    "ios": "expo start --ios",
+    "web": "expo start --web"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "*",
@@ -18,7 +19,10 @@
     "react": "*",
     "react-native-svg": "*",
     "react-native": "*",
-    "expo-splash-screen": "*"
+    "expo-splash-screen": "*",
+    "react-dom": "*",
+    "react-native-web": "*",
+    "@expo/metro-runtime": "*"
   },
   "devDependencies": {
     "@babel/core": "^7.25.0",

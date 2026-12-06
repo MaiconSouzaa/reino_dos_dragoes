@@ -2,7 +2,7 @@
   "expo": {
     "name": "Reino dos Dragões",
     "slug": "reino-dos-dragoes",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "plugins": [
@@ -20,7 +20,7 @@
     "backgroundColor": "#1a0a2e",
     "android": {
       "package": "com.reinodosdragoes.app",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#2b1250"
@@ -30,6 +30,16 @@
       "bundleIdentifier": "com.reinodosdragoes.app",
       "supportsTablet": false
     },
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png",
+      "name": "Reino dos Dragões",
+      "backgroundColor": "#1a0a2e"
+    },
+    "experiments": {
+      "baseUrl": "/reino_dos_dragoes"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
 import { ACH, DAILY, STREAK, claimAch, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
 import { play } from '../sfx';
@@ -80,6 +80,10 @@ export default function Daily() {
         <H>Ajustes</H>
         <Btn label={g.mute ? 'Som desligado (tocar para ligar)' : 'Som ligado (tocar para desligar)'} kind="ghost"
           onPress={() => run((x) => { x.mute = !x.mute; })} />
+        {Platform.OS === 'web' && (
+          <Btn label="Baixar o app para Android" kind="teal"
+            onPress={() => Linking.openURL('https://github.com/MaiconSouzaa/reino_dos_dragoes/releases/latest').catch(() => {})} />
+        )}
         <Mute>Os avisos de energia, roleta e baú chegam mesmo com o jogo fechado, se você permitiu as notificações do celular.</Mute>
       </Panel>
     </ScrollView>
