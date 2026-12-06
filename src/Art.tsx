@@ -92,3 +92,17 @@ export default function VillageScene({
     </View>
   );
 }
+
+const CARD_PET: Record<string, string> = { b1: 'raposa', b2: 'lobo', b3: 'coruja', b4: 'urso' };
+const CARD_DRAGON: Record<string, string> = { d1: '#ff7a3c', d2: '#5cc8ff', d3: '#6fd36a', d4: '#c06bd1' };
+const CARD_WORLD: Record<string, number> = { m1: 1, m2: 2, m3: 3, m4: 4 };
+
+export function CardArt({ id, size = 56 }: { id: string; size?: number }) {
+  if (CARD_PET[id]) return <Pet id={CARD_PET[id]} size={size} />;
+  if (CARD_DRAGON[id]) return <Icon name="dragon" size={size} color={CARD_DRAGON[id]} />;
+  return (
+    <View style={{ width: size, height: size * 0.78, borderRadius: 8, overflow: 'hidden' }}>
+      <Scene world={CARD_WORLD[id] ?? 0} height={size * 0.78} />
+    </View>
+  );
+}

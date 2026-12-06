@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
 import { CARDS, SETS, claimSet, clock, openChest, setDone } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
+import { CardArt } from '../Art';
 
 export default function Cards() {
   const { g, run, toast, openModal } = useCtx();
@@ -32,7 +33,7 @@ export default function Cards() {
                 const n = g.cards[c.id] || 0;
                 return (
                   <View key={c.id} style={[st.card, n === 0 && { opacity: 0.35 }]}>
-                    <Text style={{ fontSize: 34 }}>{n ? c.e : '❔'}</Text>
+                    {n ? <CardArt id={c.id} size={52} /> : <Text style={{ fontSize: 34 }}>❔</Text>}
                     <Text style={st.cn}>{n ? c.n : '???'}</Text>
                     {n > 1 && <Text style={st.cx}>x{n}</Text>}
                   </View>

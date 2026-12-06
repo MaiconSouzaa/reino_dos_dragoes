@@ -370,3 +370,13 @@ export function awayEvent(g: Game): string {
   g.coins -= lost;
   return `${rival} atacou sua vila e levou ${fmt(lost)} moedas. Junte escudos para se proteger!`;
 }
+
+// Invasão enquanto o jogador está jogando: o escudo protege; sem escudo, perde um pouco de moedas
+export function liveInvasion(g: Game): string {
+  if (g.coins < 1000) return '';
+  const rival = RIVALS[Math.floor(Math.random() * RIVALS.length)];
+  if (g.shield > 0) { g.shield--; return `${rival} invadiu sua vila, mas um escudo bloqueou! Escudos restantes: ${g.shield}.`; }
+  const lost = Math.min(Math.round(g.coins * 0.06), Math.round(1200 * scale(g)));
+  g.coins -= lost;
+  return `${rival} invadiu sua vila e levou ${fmt(lost)} moedas! Ganhe escudos nos giros para se proteger.`;
+}

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useCtx } from '../ctx';
 import {
-  SYM, Sym, spinStart, spinFinish, world, era, MAX_ENERGY, nextEnergyIn, clock, currentDragon, eventBoost,
+  SYM, Sym, spinStart, spinFinish, world, era, MAX_ENERGY, nextEnergyIn, clock, currentDragon, eventBoost, liveInvasion,
 } from '../game';
 
 // Vibração é um extra: se o aparelho não suportar, o jogo segue normal
@@ -48,6 +48,10 @@ export default function Spin() {
     setMsg(r.text);
     setSpinning(false);
     if (r.next) openModal({ type: r.next });
+    else if (Math.random() < 0.04) {
+      const inv = run((x) => liveInvasion(x));
+      if (inv) setTimeout(() => openModal({ type: 'invasion', body: inv }), 600);
+    }
   };
 
   return (
