@@ -117,6 +117,8 @@ export type Game = {
   stats: { attacks: number };
   ach: string[];
   mute: boolean;
+  dealDay: string;
+  rankWk: string;
 };
 
 export function newGame(): Game {
@@ -127,7 +129,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false,
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '',
   };
 }
 
@@ -462,4 +464,50 @@ export function comeback(g: Game): string {
   if (Date.now() - g.last < 6 * 36e5) return '';
   g.energy += 10;
   return 'Bem-vindo de volta! Ganhou +10 de energia.';
+}
+
+// ---------- Loja (só com gemas do jogo, sem dinheiro real) ----------
+export const SHOP: { id: string; t: string; ic: string; gems: number; r: any }[] = [
+  { id: 'en', t: '+15 de energia', ic: 'bolt', gems: 3, r: { energy: 15 } },
+  { id: 'sh', t: 'Escudo extra', ic: 'shield', gems: 5, r: { shield: 1 } },
+  { id: 'tr', t: '5 petiscos', ic: 'e:🍖', gems: 4, r: { treats: 5 } },
+  { id: 'fr', t: '3 fragmentos de ovo', ic: 'egg', gems: 12, r: { frag: 3 } },
+  { id: 'ca', t: '1 carta aleatória', ic: 'e:🃏', gems: 6, r: { chest: 1 } },
+  { id: 'co', t: 'Saco de moedas', ic: 'coin', gems: 10, r: { coins: 6000, sc: true } },
+];
+export const dealIndex = () => {
+  let h = 0;
+  for (const c of dayKey()) h = (h * 31 + c.charCodeAt(0)) % 997;
+  return h % SHOP.length;
+};
+export const dealPrice = (gems: number) => Math.max(1, Math.ceil(gems * 0.6));
+export function buy(g: Game, id: string, deal = false): string {
+  const it = SHOP.find((x) => x.id === id);
+  if (!it) return '';
+  if (deal && g.dealDay === dayKey()) return 'A oferta de hoje já foi comprada.';
+  const price = deal ? dealPrice(it.gems) : it.gems;
+  if (g.gems < price) return 'Gemas insuficientes.';
+  g.gems -= price;
+  if (deal) g.dealDay = dayKey();
+  return 'Comprado: ' + grant(g, it.r);
+}
+
+// ---------- Ranking contra os rivais do reino (simulado, sem servidor) ----------
+const BOTS = ['Brutus', 'Lyra', 'Kael', 'Mira', 'Thorn', 'Zara', 'Orin', 'Nala', 'Drogo'];
+const seeded = (s: string) => { let h = 7; for (const c of s) h = (h * 131 + c.charCodeAt(0)) % 100003; return h / 100003; };
+export const score = (g: Game) =>
+  g.lvl * 25 + g.b.reduce((a, b) => a + b, 0) + g.dragons.length * 40 + distinct(g) * 3 + Math.floor(g.stats.attacks / 5);
+export function ranking(g: Game) {
+  const wk = weekKey(), dow = (new Date().getDay() + 6) % 7;
+  const bots = BOTS.map((n, i) => ({ n, s: Math.round((10 + i * 30 + seeded(n + wk) * 30) * (1 + 0.05 * dow)), me: false }));
+  return [...bots, { n: 'Você', s: score(g), me: true }].sort((a, b) => b.s - a.s || (a.me ? -1 : 1));
+}
+export const RANK_PRIZE = [20, 10, 5];
+export function claimRank(g: Game): string {
+  const wk = weekKey();
+  if (g.rankWk === wk) return 'O prêmio desta semana já foi pego.';
+  const pos = ranking(g).findIndex((x) => x.me);
+  if (pos > 2) return 'Chegue ao top 3 para ganhar o prêmio.';
+  g.rankWk = wk; g.gems += RANK_PRIZE[pos];
+  return `Top ${pos + 1} da semana! +${RANK_PRIZE[pos]} gemas.`;
 }

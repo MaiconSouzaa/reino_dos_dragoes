@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Animated, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Animated, Pressable, ScrollView, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -17,6 +17,9 @@ import Pets from './src/screens/Pets';
 import Cards from './src/screens/Cards';
 import Daily from './src/screens/Daily';
 import Tower from './src/screens/Tower';
+import Shop from './src/screens/Shop';
+import Rank from './src/screens/Rank';
+import Intro from './src/screens/Intro';
 import { setMuted } from './src/sfx';
 import { AttackModal, InfoModal, InvasionModal, RaidModal } from './src/screens/Modals';
 
@@ -28,10 +31,12 @@ const TABS = [
   { id: 'pets', label: 'Bichos', icon: '🦊' },
   { id: 'tower', label: 'Torre', icon: '🗼' },
   { id: 'cards', label: 'Cartas', icon: '🃏' },
+  { id: 'shop', label: 'Loja', icon: '🛒' },
+  { id: 'rank', label: 'Ranking', icon: '🏅' },
   { id: 'daily', label: 'Missões', icon: '📅' },
 ] as const;
 
-export default function App() {
+function GameApp({ onReady }: { onReady: () => void }) {
   const [g, setG] = useState<Game | null>(null);
   const gRef = useRef<Game | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -124,6 +129,7 @@ export default function App() {
   }, [g?.coins]);
 
   useEffect(() => { if (g) setMuted(g.mute); }, [g?.mute]);
+  useEffect(() => { if (g) onReady(); }, [!!g]);
 
   if (!g) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
 
@@ -136,7 +142,7 @@ export default function App() {
     daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
-  const Screen = { spin: Spin, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>
@@ -150,7 +156,7 @@ export default function App() {
         </View>
         <View style={{ flex: 1 }}><Screen /></View>
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
-        <View style={st.nav}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.nav} contentContainerStyle={{ paddingBottom: 16, paddingTop: 6 }}>
           {TABS.map((t) => (
             <Pressable key={t.id} style={st.tab} onPress={() => setTab(t.id)}>
               <Text style={{ fontSize: 22, opacity: tab === t.id ? 1 : 0.55 }}>{t.icon}</Text>
@@ -158,7 +164,7 @@ export default function App() {
               {badge[t.id] && tab !== t.id && <View style={st.dot} />}
             </Pressable>
           ))}
-        </View>
+        </ScrollView>
         {modal?.type === 'attack' && <AttackModal />}
         {modal?.type === 'raid' && <RaidModal />}
         {modal?.type === 'invasion' && <InvasionModal body={modal.body} />}
@@ -173,10 +179,22 @@ const st = StyleSheet.create({
   head: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 12, paddingTop: 36, backgroundColor: C.panel, borderBottomWidth: 1, borderBottomColor: C.line },
   res: { color: C.ink, fontSize: 16, fontWeight: '800' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  nav: { flexDirection: 'row', backgroundColor: C.panel, borderTopWidth: 1, borderTopColor: C.line, paddingBottom: 16, paddingTop: 6 },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
+  nav: { flexGrow: 0, backgroundColor: C.panel, borderTopWidth: 1, borderTopColor: C.line },
+  tab: { width: 68, alignItems: 'center', gap: 2 },
   tl: { color: C.mute, fontSize: 10, fontWeight: '700' },
   dot: { position: 'absolute', top: 0, right: '22%', width: 9, height: 9, borderRadius: 5, backgroundColor: C.ember },
   toast: { position: 'absolute', left: 16, right: 16, bottom: 96, backgroundColor: '#000d', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: C.line },
   toastT: { color: C.ink, fontWeight: '700', textAlign: 'center' },
 });
+
+// A abertura fica por cima enquanto o jogo carrega o progresso salvo
+export default function App() {
+  const [intro, setIntro] = useState(true);
+  const [ready, setReady] = useState(false);
+  return (
+    <View style={{ flex: 1, backgroundColor: '#1a0a2e' }}>
+      <GameApp onReady={() => setReady(true)} />
+      {intro && <Intro ready={ready} onDone={() => setIntro(false)} />}
+    </View>
+  );
+}

@@ -2,12 +2,34 @@
   "expo": {
     "name": "Reino dos Dragões",
     "slug": "reino-dos-dragoes",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "plugins": ["expo-notifications"],
-    "backgroundColor": "#0f1a20",
-    "android": { "package": "com.reinodosdragoes.app", "versionCode": 6 },
-    "ios": { "bundleIdentifier": "com.reinodosdragoes.app", "supportsTablet": false }
+    "plugins": [
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 240,
+          "resizeMode": "contain",
+          "backgroundColor": "#1a0a2e"
+        }
+      ]
+    ],
+    "backgroundColor": "#1a0a2e",
+    "android": {
+      "package": "com.reinodosdragoes.app",
+      "versionCode": 7,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#2b1250"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.reinodosdragoes.app",
+      "supportsTablet": false
+    },
+    "icon": "./assets/icon.png"
   }
 }

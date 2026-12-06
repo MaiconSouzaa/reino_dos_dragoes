@@ -166,3 +166,35 @@ export function bossSvg(i: number) {
   if (i === 3) return dragonSvg('#2fb1a6');
   return `<svg viewBox="0 0 100 100" ${X}><defs><radialGradient id="lg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#d6a8ff" stop-opacity=".9"/><stop offset="1" stop-color="#d6a8ff" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="52" r="48" fill="url(#lg)"/><path d="M30 28 L38 10 L50 22 L62 10 L70 28Z" fill="#f3bf4b" stroke="#a8610c" stroke-width="2.5"/><path d="M50 26 C74 26 84 44 80 62 C78 72 70 76 68 84 H32 C30 76 22 72 20 62 C16 44 26 26 50 26Z" fill="#f4efe4" stroke="#4a4560" stroke-width="3"/><ellipse cx="38" cy="54" rx="9" ry="11" fill="#2a1f3d"/><ellipse cx="62" cy="54" rx="9" ry="11" fill="#2a1f3d"/><circle cx="38" cy="56" r="3" fill="#b06cff"/><circle cx="62" cy="56" r="3" fill="#b06cff"/><path d="M46 68 L50 62 L54 68Z" fill="#2a1f3d"/><path d="M38 84 V92 M46 84 V92 M54 84 V92 M62 84 V92" stroke="#4a4560" stroke-width="3"/></svg>`;
 }
+
+// Arte de abertura (retrato 400x800): céu noturno, lua, montanhas e castelo
+export function introSvg() {
+  const stars = Array.from({ length: 46 }, (_, i) => {
+    const x = (i * 83) % 400, y = (i * 137) % 430, r = 0.8 + (i % 3) * 0.6;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${0.5 + (i % 4) * 0.12}"/>`;
+  }).join('');
+  const win = [[196, 560], [214, 560], [196, 580], [214, 580], [60, 612], [338, 604]]
+    .map(([x, y]) => `<rect x="${x}" y="${y}" width="6" height="9" rx="1.5" fill="#ffd36a"/>`).join('');
+  return `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" ${X}><defs>
+<linearGradient id="is" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12062b"/><stop offset=".55" stop-color="#4a1d6e"/><stop offset=".82" stop-color="#d9583a"/><stop offset="1" stop-color="#ffb35c"/></linearGradient>
+<radialGradient id="im"><stop offset="0" stop-color="#fff6d6"/><stop offset=".55" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="800" fill="url(#is)"/>${stars}
+<circle cx="300" cy="150" r="90" fill="url(#im)"/><circle cx="300" cy="150" r="34" fill="#fff4cf"/><circle cx="289" cy="141" r="6" fill="#efe0b0"/><circle cx="312" cy="160" r="4" fill="#efe0b0"/>
+<polygon points="0,560 70,470 120,530 190,440 260,520 330,455 400,520 400,800 0,800" fill="#2c1346"/>
+<polygon points="0,610 90,540 150,590 230,520 310,590 370,545 400,570 400,800 0,800" fill="#1d0c33"/>
+<g fill="#120726"><rect x="176" y="540" width="62" height="90"/><polygon points="170,544 207,498 244,544"/><rect x="146" y="574" width="26" height="56"/><polygon points="142,578 159,548 176,578"/><rect x="242" y="580" width="24" height="50"/><polygon points="238,584 254,556 270,584"/><rect x="40" y="600" width="40" height="40"/><polygon points="36,604 60,576 84,604"/><rect x="320" y="592" width="36" height="48"/><polygon points="316,596 338,566 360,596"/></g>${win}
+<rect y="630" width="400" height="170" fill="#0d0520"/></svg>`;
+}
+
+// Ícones do aplicativo (1024x1024): "full" para o ícone comum, "fg" para a camada do ícone adaptável
+export function appIconSvg(kind: 'full' | 'fg') {
+  const bg = kind === 'full'
+    ? `<defs><linearGradient id="ab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1250"/><stop offset=".6" stop-color="#6a2a78"/><stop offset="1" stop-color="#e8683a"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#ab)"/>`
+    : '';
+  const stars = kind === 'full'
+    ? [[140, 150], [880, 200], [220, 360], [820, 380], [500, 90], [110, 640], [930, 650]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff" opacity=".8"/>`).join('')
+    : '';
+  const glow = `<defs><radialGradient id="ag"><stop offset="0" stop-color="#ffb35c" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient></defs><circle cx="512" cy="520" r="330" fill="url(#ag)"/>`;
+  const d = dragonSvg('#ff4d12').replace('<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">', '<g transform="translate(212 212) scale(6)">').replace('</svg>', '</g>');
+  return `<svg viewBox="0 0 1024 1024" ${X}>${bg}${stars}${glow}${d}</svg>`;
+}
