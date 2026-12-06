@@ -113,6 +113,10 @@ export type Game = {
   welcome: boolean;
   meter: number;
   revenge: string;
+  tower: { wk: string; floor: number; dmg: number };
+  stats: { attacks: number };
+  ach: string[];
+  mute: boolean;
 };
 
 export function newGame(): Game {
@@ -123,6 +127,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false,
   };
 }
 
@@ -230,7 +235,7 @@ function spinResolve(g: Game, o: SpinOut): { text: string; next?: 'attack' | 'ra
     case 'shield': g.shield = Math.min(3, g.shield + 1); return { text: 'Escudo novo! Sua vila está mais segura.' };
     case 'bolt': { const n = 8 * g.bet; g.energy += n; return { text: `Raio de energia! +${n}` }; }
     case 'egg': return { text: 'Fragmentos de ovo: ' + grant(g, { frag: 2 }) };
-    case 'dragon': { const n = Math.round(3000 * m * urso); g.coins += n; g.gems += 3; g.dq.f += 3; mission(g, 'frag', 3); return { text: `JACKPOT DE DRAGÕES! +${fmt(n)} moedas, 3 gemas, 3 fragmentos` }; }
+    case 'dragon': { const n = Math.round(3000 * m * urso); g.coins += n; g.gems += 3; g.dq.f += 3; mission(g, 'frag', 3); return { text: `JACKPOT DE DRAGÕES! +${fmt(n)} moedas, 3 gemas, 3 fragmentos` + towerHit(g, 2) }; }
     default: {
       const n = Math.round(120 * m * urso); g.coins += n;
       let extra = '';
@@ -251,8 +256,8 @@ export function resolveAttack(g: Game, a: Attack): string {
   if (a.shielded) return `O escudo de ${a.rival} bloqueou! Sem prêmio desta vez.`;
   let n = Math.round(700 * scale(g) * g.bet * (1 + 0.12 * pb(g, 'lobo')) * dmult(g));
   const rev = !!g.revenge; if (rev) { n *= 2; g.revenge = ''; }
-  g.coins += n; g.dq.k++; mission(g, 'attack', 1);
-  return `${rev ? 'VINGANÇA! ' : ''}Vila de ${a.rival} atacada! +${fmt(n)} moedas`;
+  g.coins += n; g.dq.k++; mission(g, 'attack', 1); g.stats.attacks++;
+  return `${rev ? 'VINGANÇA! ' : ''}Vila de ${a.rival} atacada! +${fmt(n)} moedas` + towerHit(g, 1);
 }
 
 export type Prize = { c?: number; g?: number };
@@ -395,4 +400,66 @@ export function liveInvasion(g: Game): string {
   const lost = Math.min(Math.round(g.coins * 0.06), Math.round(1200 * scale(g)));
   g.coins -= lost; g.revenge = rival;
   return `${rival} invadiu sua vila e levou ${fmt(lost)} moedas! Vingança liberada: seu próximo ataque contra ele rende o dobro.`;
+}
+
+// ---------- Torre dos Chefes (reinicia toda segunda-feira) ----------
+export const BOSSES = [
+  { n: 'Gosma Real', hp: 5, r: { coins: 3000, sc: true } },
+  { n: 'Goblin Ladrão', hp: 8, r: { gems: 5, treats: 2 } },
+  { n: 'Golem de Pedra', hp: 12, r: { coins: 12000, sc: true, chest: 1 } },
+  { n: 'Serpe das Brumas', hp: 16, r: { gems: 10, frag: 2, chest: 2 } },
+  { n: 'Rei Lich', hp: 20, r: { gems: 30, frag: 5, chest: 3, coins: 40000, sc: true } },
+];
+export const weekKey = () => dayKey(-((new Date().getDay() + 6) % 7));
+export function tower(g: Game) {
+  const k = weekKey();
+  if (g.tower.wk !== k) g.tower = { wk: k, floor: 0, dmg: 0 };
+  return g.tower;
+}
+export function towerHit(g: Game, n = 1): string {
+  const t = tower(g);
+  if (t.floor >= BOSSES.length) return '';
+  t.dmg += n;
+  let out = '';
+  while (t.floor < BOSSES.length && t.dmg >= BOSSES[t.floor].hp) {
+    const b = BOSSES[t.floor];
+    t.dmg -= b.hp;
+    out += ` · ${b.n} derrotado! ${grant(g, b.r)}`;
+    t.floor++;
+  }
+  if (t.floor >= BOSSES.length) t.dmg = 0;
+  return out;
+}
+
+// ---------- Conquistas ----------
+const distinct = (g: Game) => Object.keys(g.cards).filter((k) => g.cards[k] > 0).length;
+export const ACH: { id: string; t: string; n: number; gems: number; f: (g: Game) => number }[] = [
+  { id: 's100', t: 'Gire 100 vezes', n: 100, gems: 5, f: (g) => g.spins },
+  { id: 's500', t: 'Gire 500 vezes', n: 500, gems: 10, f: (g) => g.spins },
+  { id: 's2000', t: 'Gire 2.000 vezes', n: 2000, gems: 25, f: (g) => g.spins },
+  { id: 'a10', t: 'Ataque 10 vilas', n: 10, gems: 5, f: (g) => g.stats.attacks },
+  { id: 'a50', t: 'Ataque 50 vilas', n: 50, gems: 10, f: (g) => g.stats.attacks },
+  { id: 'a200', t: 'Ataque 200 vilas', n: 200, gems: 25, f: (g) => g.stats.attacks },
+  { id: 'v1', t: 'Complete 1 vila', n: 1, gems: 8, f: (g) => g.lvl },
+  { id: 'v3', t: 'Complete 3 vilas', n: 3, gems: 15, f: (g) => g.lvl },
+  { id: 'v5', t: 'Complete 5 vilas', n: 5, gems: 30, f: (g) => g.lvl },
+  { id: 'd1', t: 'Liberte 1 dragão', n: 1, gems: 10, f: (g) => g.dragons.length },
+  { id: 'd3', t: 'Liberte 3 dragões', n: 3, gems: 20, f: (g) => g.dragons.length },
+  { id: 'd5', t: 'Liberte os 5 dragões', n: 5, gems: 40, f: (g) => g.dragons.length },
+  { id: 'c6', t: 'Ache 6 cartas diferentes', n: 6, gems: 8, f: distinct },
+  { id: 'c12', t: 'Ache as 12 cartas', n: 12, gems: 20, f: distinct },
+];
+export function claimAch(g: Game, id: string): string {
+  const a = ACH.find((x) => x.id === id);
+  if (!a || g.ach.includes(id) || a.f(g) < a.n) return '';
+  g.ach.push(id); g.gems += a.gems;
+  return `Conquista "${a.t}": +${a.gems} gemas!`;
+}
+export const achReady = (g: Game) => ACH.some((a) => !g.ach.includes(a.id) && a.f(g) >= a.n);
+
+// Presente para quem volta depois de mais de 6 horas (chamar antes de awayEvent)
+export function comeback(g: Game): string {
+  if (Date.now() - g.last < 6 * 36e5) return '';
+  g.energy += 10;
+  return 'Bem-vindo de volta! Ganhou +10 de energia.';
 }

@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { GameCtx, Modal } from './src/ctx';
 import {
-  Game, awayEvent, canRescue, clone, cost, daily, DAILY, fmt, newGame, patrolAmount, streakInfo, tick, wheelReady,
+  Game, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, newGame, patrolAmount, streakInfo, tick, wheelReady,
 } from './src/game';
 import { C } from './src/ui';
 import { Icon } from './src/Art';
@@ -16,6 +16,8 @@ import Dragons from './src/screens/Dragons';
 import Pets from './src/screens/Pets';
 import Cards from './src/screens/Cards';
 import Daily from './src/screens/Daily';
+import Tower from './src/screens/Tower';
+import { setMuted } from './src/sfx';
 import { AttackModal, InfoModal, InvasionModal, RaidModal } from './src/screens/Modals';
 
 const KEY = 'reino_dos_dragoes_v1';
@@ -24,6 +26,7 @@ const TABS = [
   { id: 'village', label: 'Vila', icon: '🏰' },
   { id: 'dragons', label: 'Dragões', icon: '🐉' },
   { id: 'pets', label: 'Bichos', icon: '🦊' },
+  { id: 'tower', label: 'Torre', icon: '🗼' },
   { id: 'cards', label: 'Cartas', icon: '🃏' },
   { id: 'daily', label: 'Missões', icon: '📅' },
 ] as const;
@@ -68,8 +71,10 @@ export default function App() {
       } catch (e) {}
       tick(s);
       daily(s);
+      const cb = comeback(s);
       const ev = awayEvent(s);
       commit(s);
+      if (cb) setTimeout(() => toast(cb), 1500);
       if (s.welcome) {
         run((x) => { x.welcome = false; });
         setModal({
@@ -118,6 +123,8 @@ export default function App() {
     lastCoins.current = g.coins;
   }, [g?.coins]);
 
+  useEffect(() => { if (g) setMuted(g.mute); }, [g?.mute]);
+
   if (!g) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
 
   const badge: Record<string, boolean> = {
@@ -125,10 +132,11 @@ export default function App() {
     dragons: canRescue(g) || patrolAmount(g) > 500,
     pets: g.treats > 0,
     cards: Date.now() >= g.chestT,
-    daily: !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
+    tower: tower(clone(g)).floor < BOSSES.length,
+    daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
-  const Screen = { spin: Spin, village: Village, dragons: Dragons, pets: Pets, cards: Cards, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>

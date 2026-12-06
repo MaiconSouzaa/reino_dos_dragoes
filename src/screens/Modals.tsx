@@ -4,6 +4,7 @@ import { useCtx } from '../ctx';
 import { makeAttack, resolveAttack, makeRaid, applyPrize, raidDone, world, BN, Prize, PETS } from '../game';
 import { Btn, C, H, Mute } from '../ui';
 import VillageScene, { Pet, Strike } from '../Art';
+import { play } from '../sfx';
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -30,7 +31,7 @@ export function AttackModal() {
     busy.current = true;
     setStrike({
       key: Date.now(), target: i, pet: myPet(g.active), from: 'left',
-      onDone: () => setRes(run((x) => resolveAttack(x, a))),
+      onDone: () => { play('hit'); setRes(run((x) => resolveAttack(x, a))); },
     });
   };
 
@@ -100,6 +101,7 @@ export function InvasionModal({ body }: { body: string }) {
     key: 1, target: Math.floor(Math.random() * 5),
     pet: PETS[Math.floor(Math.random() * PETS.length)].id, from: 'right',
   }));
+  React.useEffect(() => { play('alarm'); }, []);
   return (
     <Shell>
       <H>Invasão na sua vila!</H>

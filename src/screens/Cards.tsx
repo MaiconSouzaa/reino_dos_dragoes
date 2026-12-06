@@ -4,6 +4,7 @@ import { useCtx } from '../ctx';
 import { CARDS, SETS, claimSet, clock, openChest, setDone } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { CardArt } from '../Art';
+import { play } from '../sfx';
 
 export default function Cards() {
   const { g, run, toast, openModal } = useCtx();
@@ -12,6 +13,7 @@ export default function Cards() {
   const chest = (free: boolean) => {
     const got = run((x) => openChest(x, free));
     if (!got) { toast(free ? 'O baú grátis ainda está fechado.' : 'Precisa de 8 gemas.'); return; }
+    play('coin');
     openModal({ type: 'info', title: 'Baú aberto!', body: 'Você ganhou: ' + got.join(', ') });
   };
 

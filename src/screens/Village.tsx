@@ -4,6 +4,7 @@ import { useCtx } from '../ctx';
 import { BN, cost, era, fmt, upgrade, world } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 import VillageScene from '../Art';
+import { play } from '../sfx';
 
 export default function Village() {
   const { g, run, toast, openModal } = useCtx();
@@ -13,6 +14,7 @@ export default function Village() {
   const up = (i: number) => {
     const msg = run((x) => upgrade(x, i));
     if (!msg) return;
+    play('level');
     if (msg.startsWith('Vila completa')) openModal({ type: 'info', title: 'Nova vila!', body: msg });
     else toast(msg);
   };

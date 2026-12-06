@@ -8,6 +8,7 @@ import {
 } from '../game';
 import { Bar, C, Mute } from '../ui';
 import { Icon, Scene } from '../Art';
+import { play } from '../sfx';
 
 const KEYS = Object.keys(SYM) as Sym[];
 const STOP = [700, 1100, 1500];
@@ -47,6 +48,7 @@ export default function Spin() {
     const out = run((x) => spinStart(x));
     if (!out) { toast('Sem energia! Espere um pouco ou abra a roleta e os baús.'); return; }
     setSpinning(true);
+    play('spin');
     const t0 = Date.now();
     await new Promise<void>((res) => {
       const iv = setInterval(() => {
@@ -57,6 +59,7 @@ export default function Spin() {
     });
     setReels(out.syms);
     buzz(out.kind !== 'none');
+    play(out.kind === 'dragon' ? 'jackpot' : out.kind === 'none' ? 'coin' : 'win');
     const r = run((x) => spinFinish(x, out));
     setMsg(r.text);
     setSpinning(false);

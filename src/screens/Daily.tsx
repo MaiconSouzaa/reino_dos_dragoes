@@ -1,7 +1,8 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { DAILY, STREAK, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
+import { ACH, DAILY, STREAK, claimAch, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
+import { play } from '../sfx';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 
 export default function Daily() {
@@ -27,13 +28,13 @@ export default function Daily() {
             );
           })}
         </View>
-        <Btn label={si.claimed ? 'Volte amanhã' : 'Resgatar bônus de hoje'} disabled={si.claimed} onPress={() => toast(run((x) => claimStreak(x)))} />
+        <Btn label={si.claimed ? 'Volte amanhã' : 'Resgatar bônus de hoje'} disabled={si.claimed} onPress={() => { toast(run((x) => claimStreak(x))); play('coin'); }} />
       </Panel>
 
       <Panel>
         <H>Roleta da sorte</H>
         <Mute>Um giro grátis a cada 8 horas.</Mute>
-        <Btn label={wheelReady(g) ? 'Girar a roleta' : `Disponível em ${clock(wait)}`} kind="teal" disabled={!wheelReady(g)} onPress={() => toast(run((x) => spinWheel(x)))} />
+        <Btn label={wheelReady(g) ? 'Girar a roleta' : `Disponível em ${clock(wait)}`} kind="teal" disabled={!wheelReady(g)} onPress={() => { toast(run((x) => spinWheel(x))); play('coin'); }} />
       </Panel>
 
       <Panel>
@@ -50,11 +51,36 @@ export default function Daily() {
                 <Mute>{p}/{m.n}</Mute>
               </View>
               <Btn label={claimed ? 'Feito' : 'Pegar'} kind="teal" disabled={!ok || claimed} style={{ paddingHorizontal: 14 }}
-                onPress={() => toast(run((x) => claimMission(x, m.id)))} />
+                onPress={() => { toast(run((x) => claimMission(x, m.id))); play('coin'); }} />
             </View>
           );
         })}
         <Mute>As missões renovam todo dia à meia-noite.</Mute>
+      </Panel>
+
+      <Panel>
+        <H>Conquistas</H>
+        {ACH.map((a) => {
+          const v = Math.min(a.f(g), a.n); const got = g.ach.includes(a.id); const ok = v >= a.n;
+          return (
+            <View key={a.id} style={st.m}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={{ color: got ? C.mute : C.ink, fontWeight: '800' }}>{a.t}</Text>
+                <Bar v={v} max={a.n} color={C.teal} />
+                <Mute>{v}/{a.n} · prêmio: {a.gems} gemas</Mute>
+              </View>
+              <Btn label={got ? 'Feito' : 'Pegar'} kind="teal" disabled={!ok || got} style={{ paddingHorizontal: 14 }}
+                onPress={() => { toast(run((x) => claimAch(x, a.id))); play('coin'); }} />
+            </View>
+          );
+        })}
+      </Panel>
+
+      <Panel>
+        <H>Ajustes</H>
+        <Btn label={g.mute ? 'Som desligado (tocar para ligar)' : 'Som ligado (tocar para desligar)'} kind="ghost"
+          onPress={() => run((x) => { x.mute = !x.mute; })} />
+        <Mute>Os avisos de energia, roleta e baú chegam mesmo com o jogo fechado, se você permitiu as notificações do celular.</Mute>
       </Panel>
     </ScrollView>
   );
