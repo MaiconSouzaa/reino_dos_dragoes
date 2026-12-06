@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useCtx } from '../ctx';
 import {
@@ -8,6 +9,8 @@ import {
 } from '../game';
 import { Bar, C, Mute } from '../ui';
 import { Icon, Scene } from '../Art';
+import { spinBtnSvg } from '../art';
+import { Banner, CoinRain } from '../fx';
 import { play } from '../sfx';
 
 const KEYS = Object.keys(SYM) as Sym[];
@@ -37,104 +40,159 @@ export default function Spin() {
   const [reels, setReels] = useState<Sym[]>(['coin', 'sword', 'hammer']);
   const [spinning, setSpinning] = useState(false);
   const [msg, setMsg] = useState('Gire e conquiste o reino!');
+  const [auto, setAuto] = useState(false);
+  const [rain, setRain] = useState(0);
+  const [rainN, setRainN] = useState(18);
+  const [banner, setBanner] = useState<{ k: number; t: string } | null>(null);
+  const pops = useRef([0, 1, 2].map(() => new Animated.Value(1))).current;
+  const autoRef = useRef(false);
+  const spinRef = useRef<() => void>(() => {});
+  const alive = useRef(true);
   const w = world(g);
   const d = currentDragon(g);
   const now = Date.now();
   const dd = daily(g);
   const missionReady = DAILY.some((m) => (dd.p[m.id] || 0) >= m.n && !dd.c[m.id]);
 
+  useEffect(() => () => { alive.current = false; autoRef.current = false; }, []);
+
+  const stopAuto = () => { autoRef.current = false; setAuto(false); };
+  const toggleAuto = () => {
+    if (autoRef.current) { stopAuto(); return; }
+    autoRef.current = true; setAuto(true);
+    if (!spinning) spinRef.current();
+  };
+
+  const celebrate = (text: string, n: number) => {
+    setBanner({ k: Date.now(), t: text });
+    setRainN(n); setRain(Date.now());
+    setTimeout(() => alive.current && setRain(0), 2600);
+    setTimeout(() => alive.current && setBanner(null), 1700);
+  };
+
   const onSpin = async () => {
     if (spinning) return;
     const out = run((x) => spinStart(x));
-    if (!out) { toast('Sem energia! Espere um pouco ou abra a roleta e os baús.'); return; }
+    if (!out) {
+      if (autoRef.current) stopAuto();
+      toast('Sem energia! Espere um pouco ou abra a roleta e os baús.');
+      return;
+    }
     setSpinning(true);
     play('spin');
     const t0 = Date.now();
+    const stopped = [false, false, false];
     await new Promise<void>((res) => {
       const iv = setInterval(() => {
         const el = Date.now() - t0;
         setReels((prev) => prev.map((_, i) => (el >= STOP[i] ? out.syms[i] : KEYS[Math.floor(Math.random() * KEYS.length)])));
+        stopped.forEach((s, i) => {
+          if (!s && el >= STOP[i]) {
+            stopped[i] = true;
+            Animated.sequence([
+              Animated.timing(pops[i], { toValue: 1.28, duration: 90, useNativeDriver: true }),
+              Animated.spring(pops[i], { toValue: 1, friction: 4, useNativeDriver: true }),
+            ]).start();
+          }
+        });
         if (el >= STOP[2]) { clearInterval(iv); res(); }
       }, 80);
     });
+    if (!alive.current) return;
     setReels(out.syms);
     buzz(out.kind !== 'none');
     play(out.kind === 'dragon' ? 'jackpot' : out.kind === 'none' ? 'coin' : 'win');
+    if (out.kind === 'dragon') celebrate('JACKPOT DE DRAGÕES!', 26);
+    else if (out.kind === 'coin') celebrate('CHUVA DE MOEDAS!', 18);
+    else if (out.kind !== 'none') celebrate('TRÊS IGUAIS!', 0);
     const r = run((x) => spinFinish(x, out));
     setMsg(r.text);
     setSpinning(false);
-    if (r.next) openModal({ type: r.next });
+    let keepGoing = autoRef.current;
+    if (r.next) { openModal({ type: r.next }); keepGoing = false; }
     else if (Math.random() < 0.04) {
       const inv = run((x) => liveInvasion(x));
-      if (inv) setTimeout(() => openModal({ type: 'invasion', body: inv }), 600);
+      if (inv) { setTimeout(() => openModal({ type: 'invasion', body: inv }), 600); keepGoing = false; }
     }
+    if (!keepGoing && autoRef.current) stopAuto();
+    if (keepGoing) setTimeout(() => alive.current && autoRef.current && spinRef.current(), out.kind === 'none' ? 450 : 1500);
   };
+  spinRef.current = onSpin;
 
   return (
-    <ScrollView contentContainerStyle={st.wrap}>
-      <View style={st.sides}>
-        <SideBtn icon="🎡" label={wheelReady(g) ? 'Pronta!' : clock(g.wheelT - now)} hot={wheelReady(g)} onPress={() => goTab('daily')} />
-        <SideBtn icon="🎁" label={now >= g.chestT ? 'Grátis!' : clock(g.chestT - now)} hot={now >= g.chestT} onPress={() => goTab('cards')} />
-        <SideBtn icon="📅" label={!streakInfo(g).claimed || missionReady ? 'Pegar!' : 'Missões'} hot={!streakInfo(g).claimed || missionReady} onPress={() => goTab('daily')} />
-        <SideBtn icon="🐲" label={patrolAmount(g) > 500 ? 'Coletar!' : 'Dragões'} hot={patrolAmount(g) > 500} onPress={() => goTab('dragons')} />
-      </View>
-
-      <View style={st.banner}>
-        <Scene world={g.lvl % WORLDS.length} height={110} />
-        <View style={st.bannerText}>
-          <Text style={st.bt}>{w.n}</Text>
-          <Text style={st.bs}>Era {era(g)} · construções {g.b.reduce((a, b) => a + b, 0)}/25</Text>
+    <View style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={st.wrap}>
+        <View style={st.sides}>
+          <SideBtn icon="🎡" label={wheelReady(g) ? 'Pronta!' : clock(g.wheelT - now)} hot={wheelReady(g)} onPress={() => goTab('daily')} />
+          <SideBtn icon="🎁" label={now >= g.chestT ? 'Grátis!' : clock(g.chestT - now)} hot={now >= g.chestT} onPress={() => goTab('cards')} />
+          <SideBtn icon="📅" label={!streakInfo(g).claimed || missionReady ? 'Pegar!' : 'Missões'} hot={!streakInfo(g).claimed || missionReady} onPress={() => goTab('daily')} />
+          <SideBtn icon="🐲" label={patrolAmount(g) > 500 ? 'Coletar!' : 'Dragões'} hot={patrolAmount(g) > 500} onPress={() => goTab('dragons')} />
         </View>
-      </View>
 
-      {eventBoost() > 1 && (
-        <View style={st.event}><Text style={st.eventT}>🐲 Festa do Dragão! Moedas +50% no fim de semana</Text></View>
-      )}
-
-      {/* Caça-níquel */}
-      <View style={st.cab}>
-        <View style={st.roof}><Text style={st.roofT}>NINHO DO DRAGÃO</Text></View>
-        <View style={st.meterRow}>
-          <Icon name="egg" size={22} />
-          <View style={{ flex: 1 }}><Bar v={g.meter} max={METER_MAX} color="#3cc4b0" /></View>
-          <Text style={st.meterT}>{Math.min(g.meter, METER_MAX)}/{METER_MAX}</Text>
+        <View style={st.banner}>
+          <Scene world={g.lvl % WORLDS.length} height={110} />
+          <View style={st.bannerText}>
+            <Text style={st.bt}>{w.n}</Text>
+            <Text style={st.bs}>Era {era(g)} · construções {g.b.reduce((a, b) => a + b, 0)}/25</Text>
+          </View>
         </View>
-        <View style={st.reels}>
-          {reels.map((r, i) => (
-            <View key={i} style={st.reel}><Icon name={r} size={66} color={DRAGON_COLORS[i]} /></View>
+
+        {eventBoost() > 1 && (
+          <View style={st.event}><Text style={st.eventT}>🐲 Festa do Dragão! Moedas +50% no fim de semana</Text></View>
+        )}
+
+        <View style={st.cab}>
+          <View style={st.roof}><Text style={st.roofT}>NINHO DO DRAGÃO</Text></View>
+          <View style={st.meterRow}>
+            <Icon name="egg" size={22} />
+            <View style={{ flex: 1 }}><Bar v={g.meter} max={METER_MAX} color="#3cc4b0" /></View>
+            <Text style={st.meterT}>{Math.min(g.meter, METER_MAX)}/{METER_MAX}</Text>
+          </View>
+          <View style={st.reels}>
+            {reels.map((r, i) => (
+              <View key={i} style={st.reel}>
+                <Animated.View style={{ transform: [{ scale: pops[i] }] }}>
+                  <Icon name={r} size={66} color={DRAGON_COLORS[i]} />
+                </Animated.View>
+              </View>
+            ))}
+          </View>
+          <Text style={st.msg}>{msg}</Text>
+          <View style={st.betBar}><Text style={st.betT}>{g.bet > 1 ? `APOSTA x${g.bet}` : 'APOSTA x1'}</Text></View>
+          <View style={st.energyBar}>
+            <View style={{ width: `${Math.min(100, (g.energy / MAX_ENERGY) * 100)}%`, height: '100%', backgroundColor: '#22d3ee' }} />
+            <Text style={st.energyT}>{g.energy}/{MAX_ENERGY}{g.energy < MAX_ENERGY ? ` · +1 em ${clock(nextEnergyIn(g))}` : ''}</Text>
+          </View>
+        </View>
+
+        <View style={st.bets}>
+          {[1, 2, 3, 5].map((b) => (
+            <Pressable key={b} onPress={() => run((x) => { x.bet = b; })} style={[st.betChip, g.bet === b && { backgroundColor: C.teal, borderColor: '#fff' }]}>
+              <Text style={[st.betChipT, g.bet === b && { color: '#06201c' }]}>x{b}</Text>
+            </Pressable>
           ))}
-        </View>
-        <Text style={st.msg}>{msg}</Text>
-        <View style={st.betBar}>
-          <Text style={st.betT}>{g.bet > 1 ? `APOSTA x${g.bet}` : 'APOSTA x1'}</Text>
-        </View>
-        <View style={st.energyBar}>
-          <View style={{ width: `${Math.min(100, (g.energy / MAX_ENERGY) * 100)}%`, height: '100%', backgroundColor: '#22d3ee' }} />
-          <Text style={st.energyT}>{g.energy}/{MAX_ENERGY}{g.energy < MAX_ENERGY ? ` · +1 em ${clock(nextEnergyIn(g))}` : ''}</Text>
-        </View>
-      </View>
-
-      <View style={st.bets}>
-        {[1, 2, 3, 5].map((b) => (
-          <Pressable key={b} onPress={() => run((x) => { x.bet = b; })} style={[st.betChip, g.bet === b && { backgroundColor: C.teal, borderColor: '#fff' }]}>
-            <Text style={[st.betChipT, g.bet === b && { color: '#06201c' }]}>x{b}</Text>
+          <Pressable onPress={toggleAuto} style={[st.betChip, auto && { backgroundColor: C.ember, borderColor: '#fff' }]}>
+            <Text style={[st.betChipT, auto && { color: '#1a0f08' }]}>{auto ? 'PARAR' : 'AUTO'}</Text>
           </Pressable>
-        ))}
-      </View>
-
-      <Pressable onPress={onSpin} disabled={spinning} style={({ pressed }) => [st.spinBtn, pressed && { transform: [{ scale: 0.96 }] }, spinning && { opacity: 0.6 }]}>
-        <Text style={st.spinT}>{spinning ? '...' : 'GIRAR'}</Text>
-        <Text style={st.spinS}>-{g.bet} ⚡</Text>
-      </Pressable>
-
-      <View style={st.row}>
-        <View style={st.half}><Text style={st.big}>{'🛡️'.repeat(g.shield) || '—'}</Text><Mute>Escudos ({g.shield}/3)</Mute></View>
-        <View style={st.half}>
-          <Text style={st.big}>🥚 {d ? `${Math.min(g.dq.f, d.f)}/${d.f}` : '—'}</Text>
-          <Mute>{d ? `Resgate de ${d.n}` : 'Todos livres!'}</Mute>
         </View>
-      </View>
-    </ScrollView>
+
+        <Pressable onPress={onSpin} disabled={spinning} style={({ pressed }) => [st.spinBtn, pressed && { transform: [{ scale: 0.95 }] }, spinning && { opacity: 0.65 }]}>
+          <SvgXml xml={spinBtnSvg()} width={190} height={190} style={StyleSheet.absoluteFill} />
+          <Text style={st.spinT}>{spinning ? '...' : 'GIRAR'}</Text>
+          <Text style={st.spinS}>-{g.bet} ⚡</Text>
+        </Pressable>
+
+        <View style={st.row}>
+          <View style={st.half}><Text style={st.big}>{'🛡️'.repeat(g.shield) || '—'}</Text><Mute>Escudos ({g.shield}/3)</Mute></View>
+          <View style={st.half}>
+            <Text style={st.big}>🥚 {d ? `${Math.min(g.dq.f, d.f)}/${d.f}` : '—'}</Text>
+            <Mute>{d ? `Resgate de ${d.n}` : 'Todos livres!'}</Mute>
+          </View>
+        </View>
+      </ScrollView>
+      {rain > 0 && rainN > 0 && <View style={StyleSheet.absoluteFill} pointerEvents="none"><CoinRain key={rain} count={rainN} /></View>}
+      {banner && <Banner key={banner.k} text={banner.t} />}
+    </View>
   );
 }
 
@@ -162,11 +220,11 @@ const st = StyleSheet.create({
   betT: { color: '#fff', fontWeight: '900', fontSize: 13, letterSpacing: 1 },
   energyBar: { height: 26, backgroundColor: '#0b3a46', borderRadius: 13, overflow: 'hidden', borderWidth: 2, borderColor: '#9fe9f5', justifyContent: 'center' },
   energyT: { position: 'absolute', alignSelf: 'center', color: '#fff', fontWeight: '900', fontSize: 12, textShadowColor: '#000', textShadowRadius: 3 },
-  bets: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
-  betChip: { paddingHorizontal: 22, paddingVertical: 7, borderRadius: 12, backgroundColor: C.panel, borderWidth: 2, borderColor: C.line },
+  bets: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
+  betChip: { paddingHorizontal: 18, paddingVertical: 7, borderRadius: 12, backgroundColor: C.panel, borderWidth: 2, borderColor: C.line },
   betChipT: { color: C.ink, fontWeight: '900' },
-  spinBtn: { alignSelf: 'center', width: 170, height: 170, borderRadius: 85, backgroundColor: '#e5483b', borderWidth: 6, borderColor: '#ffb4a8', alignItems: 'center', justifyContent: 'center', elevation: 8 },
-  spinT: { color: '#fff', fontSize: 34, fontWeight: '900', letterSpacing: 2, textShadowColor: '#7a1a12', textShadowRadius: 4 },
+  spinBtn: { alignSelf: 'center', width: 190, height: 190, alignItems: 'center', justifyContent: 'center' },
+  spinT: { color: '#fff', fontSize: 36, fontWeight: '900', letterSpacing: 2, textShadowColor: '#7a1a12', textShadowRadius: 5 },
   spinS: { color: '#ffe0da', fontWeight: '800' },
   row: { flexDirection: 'row', gap: 10 },
   half: { flex: 1, backgroundColor: C.panel, borderRadius: 14, borderWidth: 1, borderColor: C.line, padding: 12, gap: 2 },

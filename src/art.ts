@@ -200,3 +200,16 @@ export function appIconSvg(kind: 'full' | 'fg') {
   const d = dragonSvg('#ff4d12').replace('<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">', '<g transform="translate(212 212) scale(6)">').replace('</svg>', '</g>');
   return `<svg viewBox="0 0 1024 1024" ${X}>${bg}${stars}${glow}${d}</svg>`;
 }
+
+// Fundo do jogo: degradê noturno com estrelas discretas
+export function bgSvg() {
+  const st = Array.from({ length: 36 }, (_, i) => `<circle cx="${(i * 97) % 400}" cy="${(i * 211) % 800}" r="${0.7 + (i % 3) * 0.5}" fill="#fff" opacity="${0.15 + (i % 4) * 0.06}"/>`).join('');
+  return `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" ${X}><defs><linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f33"/><stop offset=".5" stop-color="#12202e"/><stop offset="1" stop-color="#0d1a1f"/></linearGradient></defs><rect width="400" height="800" fill="url(#bgg)"/>${st}</svg>`;
+}
+
+// Botão redondo de girar, com brilho
+export function spinBtnSvg() {
+  return `<svg viewBox="0 0 200 200" ${X}><defs><radialGradient id="sb1" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ff8a6b"/><stop offset=".55" stop-color="#e5483b"/><stop offset="1" stop-color="#9c1d14"/></radialGradient></defs>
+<circle cx="100" cy="106" r="92" fill="#5a0f0a"/><circle cx="100" cy="100" r="92" fill="#ffd0c4"/><circle cx="100" cy="100" r="84" fill="url(#sb1)"/>
+<path d="M34 78 C48 38 92 22 132 32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45"/><ellipse cx="100" cy="164" rx="46" ry="9" fill="#7a140c" opacity=".35"/></svg>`;
+}

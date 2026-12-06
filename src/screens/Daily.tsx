@@ -77,6 +77,17 @@ export default function Daily() {
       </Panel>
 
       <Panel>
+        <H>Como jogar</H>
+        <Mute>1. Toque em GIRAR. Cada giro gasta energia, que volta sozinha com o tempo.</Mute>
+        <Mute>2. Três espadas deixam você atacar uma vila. Três martelos abrem um saque de tesouro.</Mute>
+        <Mute>3. Use as moedas na aba Vila para melhorar as 5 construções e abrir um mundo novo.</Mute>
+        <Mute>4. Junte fragmentos de ovo, vença ataques e forje a chave para libertar os dragões.</Mute>
+        <Mute>5. Escudos protegem sua vila de invasões. Se perder moedas, a vingança paga o dobro.</Mute>
+        <Mute>6. O botão AUTO gira sozinho até a energia acabar ou algo importante acontecer.</Mute>
+        <Mute>7. Volte todo dia: bônus de login, missões, roleta, baú e a Torre dos Chefes renovam.</Mute>
+      </Panel>
+
+      <Panel>
         <H>Ajustes</H>
         <Btn label={g.mute ? 'Som desligado (tocar para ligar)' : 'Som ligado (tocar para desligar)'} kind="ghost"
           onPress={() => run((x) => { x.mute = !x.mute; })} />

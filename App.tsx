@@ -9,6 +9,9 @@ import {
 } from './src/game';
 import { C } from './src/ui';
 import { Icon } from './src/Art';
+import { SvgXml } from 'react-native-svg';
+import { bgSvg } from './src/art';
+import { FloatText } from './src/fx';
 import { askPermission, clearPlan, plan } from './src/notify';
 import Spin from './src/screens/Spin';
 import Village from './src/screens/Village';
@@ -116,10 +119,13 @@ function GameApp({ onReady }: { onReady: () => void }) {
 
   // O contador de moedas dá um pulinho sempre que o jogador ganha moedas
   const pop = useRef(new Animated.Value(1)).current;
+  const [float, setFloat] = useState<{ k: number; t: string } | null>(null);
+  useEffect(() => { if (!float) return; const t = setTimeout(() => setFloat(null), 1200); return () => clearTimeout(t); }, [float?.k]);
   const lastCoins = useRef(0);
   useEffect(() => {
     if (!g) return;
     if (g.coins > lastCoins.current && lastCoins.current > 0) {
+      setFloat({ k: Date.now(), t: '+' + fmt(g.coins - lastCoins.current) });
       Animated.sequence([
         Animated.timing(pop, { toValue: 1.3, duration: 120, useNativeDriver: true }),
         Animated.timing(pop, { toValue: 1, duration: 160, useNativeDriver: true }),
@@ -147,18 +153,20 @@ function GameApp({ onReady }: { onReady: () => void }) {
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>
       <SafeAreaView style={st.root}>
+        <SvgXml xml={bgSvg()} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill} pointerEvents="none" />
         <StatusBar style="light" />
         <View style={st.head}>
           <Animated.View style={[st.chip, { transform: [{ scale: pop }] }]}><Icon name="coin" size={22} /><Text style={st.res}>{fmt(g.coins)}</Text></Animated.View>
           <View style={st.chip}><Icon name="gem" size={22} /><Text style={st.res}>{g.gems}</Text></View>
           <View style={st.chip}><Icon name="bolt" size={22} /><Text style={st.res}>{g.energy}</Text></View>
           <View style={st.chip}><Icon name="shield" size={22} /><Text style={st.res}>{g.shield}</Text></View>
+          {float && <View style={st.floatBox} pointerEvents="none"><FloatText key={float.k} text={float.t} /></View>}
         </View>
         <View style={{ flex: 1 }}><Screen /></View>
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.nav} contentContainerStyle={{ paddingBottom: 16, paddingTop: 6 }}>
           {TABS.map((t) => (
-            <Pressable key={t.id} style={st.tab} onPress={() => setTab(t.id)}>
+            <Pressable key={t.id} style={[st.tab, tab === t.id && st.tabOn]} onPress={() => setTab(t.id)}>
               <Text style={{ fontSize: 22, opacity: tab === t.id ? 1 : 0.55 }}>{t.icon}</Text>
               <Text style={[st.tl, tab === t.id && { color: C.gold }]}>{t.label}</Text>
               {badge[t.id] && tab !== t.id && <View style={st.dot} />}
@@ -175,12 +183,14 @@ function GameApp({ onReady }: { onReady: () => void }) {
 }
 
 const st = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.bg },
-  head: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 12, paddingTop: 36, backgroundColor: C.panel, borderBottomWidth: 1, borderBottomColor: C.line },
+  root: { flex: 1, backgroundColor: 'transparent' },
+  head: { flexDirection: 'row', justifyContent: 'space-around', paddingBottom: 10, paddingTop: 36, backgroundColor: '#0e1822ee', borderBottomWidth: 1, borderBottomColor: C.line },
+  floatBox: { position: 'absolute', left: 16, top: 74 },
   res: { color: C.ink, fontSize: 16, fontWeight: '800' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  nav: { flexGrow: 0, backgroundColor: C.panel, borderTopWidth: 1, borderTopColor: C.line },
-  tab: { width: 68, alignItems: 'center', gap: 2 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#08121a', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: C.line },
+  nav: { flexGrow: 0, backgroundColor: '#0e1822ee', borderTopWidth: 1, borderTopColor: C.line },
+  tab: { width: 68, alignItems: 'center', gap: 2, paddingVertical: 4, borderRadius: 12 },
+  tabOn: { backgroundColor: '#1e3240' },
   tl: { color: C.mute, fontSize: 10, fontWeight: '700' },
   dot: { position: 'absolute', top: 0, right: '22%', width: 9, height: 9, borderRadius: 5, backgroundColor: C.ember },
   toast: { position: 'absolute', left: 16, right: 16, bottom: 96, backgroundColor: '#000d', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: C.line },
