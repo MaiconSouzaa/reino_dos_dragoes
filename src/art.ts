@@ -156,3 +156,5 @@ export function petSvg(id: string) {
 <path d="M22 60 C34 54 66 54 78 60 C72 84 28 84 22 60Z" fill="#fff4e6"/><ellipse cx="50" cy="72" rx="6" ry="4.5" fill="#222"/>
 <ellipse cx="34" cy="46" rx="4.5" ry="5" fill="#111"/><ellipse cx="66" cy="46" rx="4.5" ry="5" fill="#111"/><circle cx="35.5" cy="44" r="1.5" fill="#fff"/><circle cx="67.5" cy="44" r="1.5" fill="#fff"/></svg>`;
 }
+
+export const crosshairSvg = `<svg viewBox="0 0 100 100" ${X}><circle cx="50" cy="50" r="30" fill="#ff3b30" fill-opacity=".18" stroke="#fff" stroke-width="6"/><circle cx="50" cy="50" r="30" fill="none" stroke="#ff3b30" stroke-width="2.5"/><path d="M50 6 V34 M50 66 V94 M6 50 H34 M66 50 H94" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ff3b30"/></svg>`;

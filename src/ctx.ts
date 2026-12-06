@@ -11,6 +11,7 @@ export type Ctx = {
   toast: (msg: string) => void;
   openModal: (m: Modal) => void;
   closeModal: () => void;
+  goTab: (t: string) => void;
 };
 
 export const GameCtx = createContext<Ctx>(null as any);

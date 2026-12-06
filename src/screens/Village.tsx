@@ -23,7 +23,15 @@ export default function Village() {
         <Text style={st.bt}>{w.n}</Text>
         <Mute>Era {era(g)} · melhore as 5 construções para avançar ({total}/25)</Mute>
       </View>
-      <VillageScene world={g.lvl % 5} levels={g.b} onPick={(i) => g.b[i] < 5 && g.coins >= cost(g, i) ? up(i) : toast(g.b[i] >= 5 ? 'Já está no máximo!' : 'Moedas insuficientes.')} />
+      <View style={st.prog}>
+        <Text style={st.progT}>🔨</Text>
+        <View style={{ flex: 1 }}><Bar v={total} max={25} color="#4cc24a" /></View>
+        <Text style={st.progN}>{total}/25</Text>
+        <Text style={st.progT}>🎁</Text>
+      </View>
+      <VillageScene height={330} world={g.lvl % 5} levels={g.b}
+        labels={g.b.map((l, i) => ({ price: fmt(cost(g, i)), stars: l, ok: l < 5 && g.coins >= cost(g, i), maxed: l >= 5 }))}
+        onPick={(i) => g.b[i] < 5 && g.coins >= cost(g, i) ? up(i) : toast(g.b[i] >= 5 ? 'Já está no máximo!' : 'Moedas insuficientes.')} />
       <Mute>Toque em um prédio para melhorar. O canteiro de obras vira casa, e depois ganha bandeira e brilho dourado.</Mute>
       {BN.map((n, i) => (
         <Panel key={n} style={st.item}>
@@ -46,5 +54,8 @@ export default function Village() {
 const st = StyleSheet.create({
   wrap: { padding: 16, gap: 12 },
   bt: { color: C.ink, fontSize: 22, fontWeight: '800' },
+  prog: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.panel, borderRadius: 14, padding: 8, borderWidth: 1, borderColor: C.line },
+  progT: { fontSize: 22 },
+  progN: { color: C.ink, fontWeight: '800' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

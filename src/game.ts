@@ -111,6 +111,8 @@ export type Game = {
   last: number;
   spins: number;
   welcome: boolean;
+  meter: number;
+  revenge: string;
 };
 
 export function newGame(): Game {
@@ -120,7 +122,7 @@ export function newGame(): Game {
     shield: 1, bet: 1, pets: { raposa: { l: 1, x: 0 } }, active: 'raposa', treats: 3,
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
-    wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true,
+    wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
   };
 }
 
@@ -191,6 +193,7 @@ export function spinStart(g: Game): SpinOut | null {
   if (g.energy < g.bet) return null;
   g.energy -= g.bet;
   g.spins++;
+  g.meter += g.bet;
   mission(g, 'spin', 1);
   const r = Math.random() * 100;
   const table: [number, SpinOut['kind']][] = [
@@ -206,7 +209,18 @@ export function spinStart(g: Game): SpinOut | null {
   return { syms, kind };
 }
 
+export const METER_MAX = 40;
+// Medidor do Ninho: cada giro enche o medidor; ao completar, ganha fragmentos e gemas
 export function spinFinish(g: Game, o: SpinOut): { text: string; next?: 'attack' | 'raid' } {
+  const r = spinResolve(g, o);
+  if (g.meter >= METER_MAX) {
+    g.meter -= METER_MAX; g.dq.f += 2; g.gems += 2; mission(g, 'frag', 2);
+    r.text += ' · Ninho completo! +2 fragmentos e +2 gemas';
+  }
+  return r;
+}
+
+function spinResolve(g: Game, o: SpinOut): { text: string; next?: 'attack' | 'raid' } {
   const m = scale(g) * g.bet * dmult(g);
   const urso = 1 + 0.08 * pb(g, 'urso');
   switch (o.kind) {
@@ -230,13 +244,15 @@ export function spinFinish(g: Game, o: SpinOut): { text: string; next?: 'attack'
 export type Attack = { rival: string; shielded: boolean; picks: number[] };
 export function makeAttack(g: Game): Attack {
   const picks = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, 3);
-  return { rival: RIVALS[Math.floor(Math.random() * RIVALS.length)], shielded: Math.random() < 0.3, picks };
+  const rival = g.revenge || RIVALS[Math.floor(Math.random() * RIVALS.length)];
+  return { rival, shielded: g.revenge ? false : Math.random() < 0.3, picks };
 }
 export function resolveAttack(g: Game, a: Attack): string {
   if (a.shielded) return `O escudo de ${a.rival} bloqueou! Sem prêmio desta vez.`;
-  const n = Math.round(700 * scale(g) * g.bet * (1 + 0.12 * pb(g, 'lobo')) * dmult(g));
+  let n = Math.round(700 * scale(g) * g.bet * (1 + 0.12 * pb(g, 'lobo')) * dmult(g));
+  const rev = !!g.revenge; if (rev) { n *= 2; g.revenge = ''; }
   g.coins += n; g.dq.k++; mission(g, 'attack', 1);
-  return `Vila de ${a.rival} atacada! +${fmt(n)} moedas`;
+  return `${rev ? 'VINGANÇA! ' : ''}Vila de ${a.rival} atacada! +${fmt(n)} moedas`;
 }
 
 export type Prize = { c?: number; g?: number };
@@ -367,8 +383,8 @@ export function awayEvent(g: Game): string {
   const rival = RIVALS[Math.floor(Math.random() * RIVALS.length)];
   if (g.shield > 0) { g.shield--; return `${rival} tentou atacar sua vila enquanto você estava fora, mas um escudo protegeu tudo!`; }
   const lost = Math.min(Math.round(g.coins * 0.08), Math.round(1500 * scale(g)));
-  g.coins -= lost;
-  return `${rival} atacou sua vila e levou ${fmt(lost)} moedas. Junte escudos para se proteger!`;
+  g.coins -= lost; g.revenge = rival;
+  return `${rival} atacou sua vila e levou ${fmt(lost)} moedas. Vingança liberada: seu próximo ataque contra ele rende o dobro!`;
 }
 
 // Invasão enquanto o jogador está jogando: o escudo protege; sem escudo, perde um pouco de moedas
@@ -377,6 +393,6 @@ export function liveInvasion(g: Game): string {
   const rival = RIVALS[Math.floor(Math.random() * RIVALS.length)];
   if (g.shield > 0) { g.shield--; return `${rival} invadiu sua vila, mas um escudo bloqueou! Escudos restantes: ${g.shield}.`; }
   const lost = Math.min(Math.round(g.coins * 0.06), Math.round(1200 * scale(g)));
-  g.coins -= lost;
-  return `${rival} invadiu sua vila e levou ${fmt(lost)} moedas! Ganhe escudos nos giros para se proteger.`;
+  g.coins -= lost; g.revenge = rival;
+  return `${rival} invadiu sua vila e levou ${fmt(lost)} moedas! Vingança liberada: seu próximo ataque contra ele rende o dobro.`;
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { buildingSvg, iconSvg, petSvg, sceneSvg } from './art';
+import { buildingSvg, crosshairSvg, iconSvg, petSvg, sceneSvg } from './art';
 
 export function Icon({ name, size = 40, color }: { name: string; size?: number; color?: string }) {
   return <SvgXml xml={iconSvg(name, color)} width={size} height={size} />;
@@ -16,14 +16,15 @@ export function Pet({ id, size = 44 }: { id: string; size?: number }) {
 }
 
 export type Strike = { key: number; target: number; pet: string; from: 'left' | 'right'; onDone?: () => void };
+export type Label = { price: string; stars: number; ok: boolean; maxed: boolean };
 
-const H = 230;
-
-// A vila desenhada como cenário. Quando chega um "strike", o bicho corre até o prédio e o ataca.
+// A vila desenhada como cenário. Com "labels" mostra preço, estrelas e martelo em cada prédio.
+// Quando chega um "strike", o bicho corre até o prédio e o ataca.
 export default function VillageScene({
-  world, levels, onPick, marks, strike,
+  world, levels, onPick, marks, strike, labels, height = 230,
 }: {
   world: number; levels: number[]; onPick?: (i: number) => void; marks?: number[]; strike?: Strike | null;
+  labels?: Label[]; height?: number;
 }) {
   const [w, setW] = useState(0);
   const slot = w / 5;
@@ -34,6 +35,7 @@ export default function VillageScene({
   const [hit, setHit] = useState(-1);
   const [puff, setPuff] = useState(false);
   const [running, setRunning] = useState<Strike | null>(null);
+  const stagger = labels ? height * 0.17 : 6;
 
   useEffect(() => {
     if (!strike || !w) return;
@@ -68,19 +70,34 @@ export default function VillageScene({
   }, [strike?.key, w]);
 
   return (
-    <View style={{ height: H, borderRadius: 16, overflow: 'hidden' }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
-      <View style={{ position: 'absolute', left: 0, right: 0, top: 0 }}><Scene world={world} height={H} /></View>
+    <View style={{ height, borderRadius: 16, overflow: 'hidden' }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0 }}><Scene world={world} height={height} /></View>
       {w > 0 && levels.map((lv, i) => (
         <Pressable
           key={i}
           disabled={!onPick}
           onPress={() => onPick?.(i)}
-          style={{ position: 'absolute', left: i * slot + (slot - sz) / 2, bottom: 12 + (i % 2) * 6, width: sz, height: sz }}
+          style={{ position: 'absolute', left: i * slot + (slot - sz) / 2, bottom: 12 + (i % 2) * stagger, width: sz, height: sz }}
         >
           <Animated.View style={hit === i ? { transform: [{ translateX: shake }] } : undefined}>
             <SvgXml xml={buildingSvg(i, world, lv)} width={sz} height={sz} />
           </Animated.View>
-          {marks?.includes(i) && !running && <Text style={{ position: 'absolute', top: -14, alignSelf: 'center', fontSize: 22 }}>🎯</Text>}
+          {labels && labels[i] && (
+            <View style={{ position: 'absolute', top: -46, left: -8, right: -8, alignItems: 'center' }} pointerEvents="none">
+              <View style={{ backgroundColor: '#f4e3c3', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: '#b88a52', alignItems: 'center' }}>
+                <Text style={{ color: '#5a3a14', fontWeight: '800', fontSize: 11 }}>{labels[i].maxed ? 'MÁXIMO' : '🪙 ' + labels[i].price}</Text>
+                <Text style={{ color: '#e0a21a', fontSize: 10, letterSpacing: 1 }}>{'★'.repeat(labels[i].stars)}<Text style={{ color: '#9a8a70' }}>{'★'.repeat(5 - labels[i].stars)}</Text></Text>
+              </View>
+              {!labels[i].maxed && (
+                <View style={{ marginTop: 2, width: 26, height: 26, borderRadius: 13, backgroundColor: labels[i].ok ? '#4cc24a' : '#7d8890', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 13 }}>🔨</Text>
+                </View>
+              )}
+            </View>
+          )}
+          {marks?.includes(i) && !running && (
+            <View style={{ position: 'absolute', top: sz * 0.15, alignSelf: 'center' }}><SvgXml xml={crosshairSvg} width={46} height={46} /></View>
+          )}
           {hit === i && puff && <Text style={{ position: 'absolute', top: 4, alignSelf: 'center', fontSize: 38 }}>💥</Text>}
         </Pressable>
       ))}

@@ -120,7 +120,7 @@ export default function App() {
   const Screen = { spin: Spin, village: Village, dragons: Dragons, pets: Pets, cards: Cards, daily: Daily }[tab] as React.ComponentType;
 
   return (
-    <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null) }}>
+    <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>
       <SafeAreaView style={st.root}>
         <StatusBar style="light" />
         <View style={st.head}>

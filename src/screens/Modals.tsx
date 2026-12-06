@@ -36,8 +36,13 @@ export function AttackModal() {
 
   return (
     <Shell>
-      <H>Ataque à vila de {a.rival}</H>
-      <Mute>{res ? '' : 'Toque no prédio 🎯 que seu bicho vai atacar.'}</Mute>
+      <View style={st.head}>
+        <Pet id={PETS[a.rival.length % PETS.length].id} size={38} />
+        <Text style={st.headT}>Vila de {a.rival}</Text>
+        {!!g.revenge && !res && <View style={st.rev}><Text style={st.revT}>VINGANÇA x2</Text></View>}
+      </View>
+      <View style={st.ribbon}><Text style={st.ribbonT}>GANHO X{g.bet}</Text></View>
+      <Mute>{res ? '' : 'Toque em um alvo vermelho para o seu bicho atacar.'}</Mute>
       <VillageScene world={rivalWorld} levels={rivalLevels} marks={a.picks} strike={strike}
         onPick={(i) => (a.picks.includes(i) ? hit(i) : undefined)} />
       {!!res && <Text style={st.res}>{res}</Text>}
@@ -119,6 +124,12 @@ export function InfoModal({ title, body }: { title: string; body: string }) {
 const st = StyleSheet.create({
   dim: { flex: 1, backgroundColor: '#000a', justifyContent: 'center', padding: 14 },
   box: { backgroundColor: C.panel, borderRadius: 18, padding: 14, gap: 12, borderWidth: 1, borderColor: C.line },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  headT: { flex: 1, color: C.ink, fontSize: 18, fontWeight: '900' },
+  rev: { backgroundColor: '#4cc24a', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 2, borderColor: '#d7ffd4' },
+  revT: { color: '#06240a', fontWeight: '900', fontSize: 12 },
+  ribbon: { alignSelf: 'center', backgroundColor: '#e5483b', paddingHorizontal: 26, paddingVertical: 4, borderRadius: 4, borderWidth: 2, borderColor: '#ffb4a8' },
+  ribbonT: { color: '#fff', fontWeight: '900', fontSize: 18, letterSpacing: 1 },
   res: { color: C.gold, fontSize: 16, fontWeight: '800', textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
   hole: { width: '30%', aspectRatio: 1, backgroundColor: C.panel2, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
