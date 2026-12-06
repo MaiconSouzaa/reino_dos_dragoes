@@ -8,6 +8,7 @@ import {
   Game, awayEvent, canRescue, clone, cost, daily, DAILY, fmt, newGame, patrolAmount, streakInfo, tick, wheelReady,
 } from './src/game';
 import { C } from './src/ui';
+import { Icon } from './src/Art';
 import Spin from './src/screens/Spin';
 import Village from './src/screens/Village';
 import Dragons from './src/screens/Dragons';
@@ -123,10 +124,10 @@ export default function App() {
       <SafeAreaView style={st.root}>
         <StatusBar style="light" />
         <View style={st.head}>
-          <Animated.Text style={[st.res, { transform: [{ scale: pop }] }]}>🪙 {fmt(g.coins)}</Animated.Text>
-          <Text style={st.res}>💎 {g.gems}</Text>
-          <Text style={st.res}>⚡ {g.energy}</Text>
-          <Text style={st.res}>🛡️ {g.shield}</Text>
+          <Animated.View style={[st.chip, { transform: [{ scale: pop }] }]}><Icon name="coin" size={22} /><Text style={st.res}>{fmt(g.coins)}</Text></Animated.View>
+          <View style={st.chip}><Icon name="gem" size={22} /><Text style={st.res}>{g.gems}</Text></View>
+          <View style={st.chip}><Icon name="bolt" size={22} /><Text style={st.res}>{g.energy}</Text></View>
+          <View style={st.chip}><Icon name="shield" size={22} /><Text style={st.res}>{g.shield}</Text></View>
         </View>
         <View style={{ flex: 1 }}><Screen /></View>
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
@@ -151,6 +152,7 @@ const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   head: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 12, paddingTop: 36, backgroundColor: C.panel, borderBottomWidth: 1, borderBottomColor: C.line },
   res: { color: C.ink, fontSize: 16, fontWeight: '800' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   nav: { flexDirection: 'row', backgroundColor: C.panel, borderTopWidth: 1, borderTopColor: C.line, paddingBottom: 16, paddingTop: 6 },
   tab: { flex: 1, alignItems: 'center', gap: 2 },
   tl: { color: C.mute, fontSize: 10, fontWeight: '700' },

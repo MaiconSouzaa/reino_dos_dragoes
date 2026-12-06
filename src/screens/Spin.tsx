@@ -14,6 +14,9 @@ const buzz = (win: boolean) => {
   } catch (e) {}
 };
 import { Btn, C, Mute, Panel } from '../ui';
+import { Icon, Scene } from '../Art';
+
+const DRAGON_COLORS = ['#ff7a3c', '#5cc8ff', '#b9a6ff'];
 
 const KEYS = Object.keys(SYM) as Sym[];
 const STOP = [700, 1100, 1500];
@@ -49,9 +52,12 @@ export default function Spin() {
 
   return (
     <ScrollView contentContainerStyle={st.wrap}>
-      <View style={[st.banner, { backgroundColor: w.c }]}>
-        <Text style={st.bt}>{w.n}</Text>
-        <Text style={st.bs}>Era {era(g)} · construções {g.b.reduce((a, b) => a + b, 0)}/25</Text>
+      <View style={[st.banner, { backgroundColor: w.c, overflow: 'hidden', padding: 0 }]}>
+        <Scene world={g.lvl % 5} height={130} />
+        <View style={st.bannerText}>
+          <Text style={st.bt}>{w.n}</Text>
+          <Text style={st.bs}>Era {era(g)} · construções {g.b.reduce((a, b) => a + b, 0)}/25</Text>
+        </View>
       </View>
 
       {eventBoost() > 1 && (
@@ -63,7 +69,7 @@ export default function Spin() {
       <Panel>
         <View style={st.reels}>
           {reels.map((r, i) => (
-            <View key={i} style={st.reel}><Text style={st.sym}>{SYM[r]}</Text></View>
+            <View key={i} style={st.reel}><Icon name={r} size={66} color={DRAGON_COLORS[i]} /></View>
           ))}
         </View>
         <Text style={st.msg}>{msg}</Text>
@@ -92,7 +98,8 @@ export default function Spin() {
 const st = StyleSheet.create({
   wrap: { padding: 16, gap: 12 },
   banner: { borderRadius: 16, padding: 14 },
-  bt: { color: '#fff', fontSize: 22, fontWeight: '800' },
+  bannerText: { position: 'absolute', left: 14, bottom: 10 },
+  bt: { color: '#fff', fontSize: 22, fontWeight: '800', textShadowColor: '#000a', textShadowRadius: 6 },
   bs: { color: '#ffffffcc', fontSize: 13 },
   event: { backgroundColor: C.ember, borderRadius: 12, padding: 10 },
   eventT: { color: '#1a0f08', fontWeight: '800', textAlign: 'center' },

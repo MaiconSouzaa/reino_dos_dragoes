@@ -5,6 +5,7 @@ import {
   DRAGONS, canRescue, collectPatrol, currentDragon, fmt, patrolAmount, payKey, rescue,
 } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
+import { Icon } from '../Art';
 
 export default function Dragons() {
   const { g, run, toast, openModal } = useCtx();
@@ -20,6 +21,7 @@ export default function Dragons() {
 
       {d ? (
         <Panel style={{ borderColor: d.col }}>
+          <View style={{ alignItems: 'center' }}><Icon name="dragon" size={110} color={d.col} /></View>
           <Text style={[st.name, { color: d.col }]}>Missão: libertar {d.n}</Text>
           <Mute>Dragão de {d.el}, preso na jaula do Cume Sombrio.</Mute>
 
@@ -56,7 +58,7 @@ export default function Dragons() {
           const free = g.dragons.includes(x.id);
           return (
             <View key={x.id} style={st.row}>
-              <Text style={{ fontSize: 30, opacity: free ? 1 : 0.3 }}>🐉</Text>
+              <View style={{ opacity: free ? 1 : 0.25 }}><Icon name="dragon" size={46} color={x.col} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: free ? x.col : C.mute, fontWeight: '800', fontSize: 16 }}>{free ? x.n : '???'}</Text>
                 <Mute>{free ? `Dragão de ${x.el}` : 'Preso'}</Mute>

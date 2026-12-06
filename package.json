@@ -14,6 +14,7 @@
     "expo-haptics": "*",
     "expo-status-bar": "*",
     "react": "*",
+    "react-native-svg": "*",
     "react-native": "*"
   },
   "devDependencies": {
