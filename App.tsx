@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { GameCtx, Modal } from './src/ctx';
 import {
-  Game, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, newGame, patrolAmount, streakInfo, tick, wheelReady,
+  Game, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, minaState, newGame, patrolAmount, streakInfo, tick, wheelReady,
 } from './src/game';
 import { C } from './src/ui';
 import { Icon } from './src/Art';
@@ -19,6 +19,7 @@ import Dragons from './src/screens/Dragons';
 import Pets from './src/screens/Pets';
 import Cards from './src/screens/Cards';
 import Daily from './src/screens/Daily';
+import Aventura from './src/screens/Aventura';
 import Tower from './src/screens/Tower';
 import Shop from './src/screens/Shop';
 import Rank from './src/screens/Rank';
@@ -29,6 +30,7 @@ import { AttackModal, InfoModal, InvasionModal, RaidModal } from './src/screens/
 const KEY = 'reino_dos_dragoes_v1';
 const TABS = [
   { id: 'spin', label: 'Giro', icon: '🎰' },
+  { id: 'adv', label: 'Aventura', icon: '🧭' },
   { id: 'village', label: 'Vila', icon: '🏰' },
   { id: 'dragons', label: 'Dragões', icon: '🐉' },
   { id: 'pets', label: 'Bichos', icon: '🦊' },
@@ -152,11 +154,12 @@ function GameApp({ onReady }: { onReady: () => void }) {
     dragons: canRescue(g) || patrolAmount(g) > 500,
     pets: g.treats > 0,
     cards: Date.now() >= g.chestT,
+    adv: g.baus.some((b) => now >= b.t) || minaState(g, now).n >= 5 || g.exp.some((e) => e.k < 0 || now >= e.t),
     tower: tower(clone(g)).floor < BOSSES.length,
     daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
-  const Screen = { spin: Spin, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, adv: Aventura, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>

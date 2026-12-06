@@ -145,10 +145,17 @@ export default function VillageScene({
 const CARD_PET: Record<string, string> = { b1: 'raposa', b2: 'lobo', b3: 'coruja', b4: 'urso', b5: 'tigre', b6: 'leao', b7: 'panda', b8: 'filhote' };
 const CARD_DRAGON: Record<string, string> = { d1: '#ff7a3c', d2: '#5cc8ff', d3: '#6fd36a', d4: '#c06bd1', d5: '#ffd24a' };
 const CARD_WORLD: Record<string, number> = { m1: 1, m2: 2, m3: 3, m4: 4 };
+const CARD_EMOJI: Record<string, { e: string; bg: string }> = {
+  r1: { e: '👑', bg: '#7a5a10' }, r2: { e: '🗡️', bg: '#4a5a6a' }, r3: { e: '🏆', bg: '#8a5a10' }, r4: { e: '🗺️', bg: '#6a4a2a' }, r5: { e: '🔮', bg: '#4a2a7a' }, r6: { e: '📖', bg: '#5a2a2a' },
+  k1: { e: '🌳', bg: '#2a6a3a' }, k2: { e: '🏝️', bg: '#1a7a7a' }, k3: { e: '💀', bg: '#3a2a4a' }, k4: { e: '🏰', bg: '#4a5a8a' }, k5: { e: '🌈', bg: '#5a4aa0' },
+  c1: { e: '🦅', bg: '#a8481a' }, c2: { e: '🐍', bg: '#2a6a2a' }, c3: { e: '🦄', bg: '#8a4a9a' }, c4: { e: '🐙', bg: '#2a4a8a' }, c5: { e: '🗿', bg: '#5a5a5a' },
+};
 
 export function CardArt({ id, size = 56 }: { id: string; size?: number }) {
   if (CARD_PET[id]) return <Pet id={CARD_PET[id]} size={size} />;
   if (CARD_DRAGON[id]) return <Icon name="dragon" size={size} color={CARD_DRAGON[id]} />;
+  const em = CARD_EMOJI[id];
+  if (em) return <View style={{ width: size, height: size * 0.9, borderRadius: 10, backgroundColor: em.bg, borderWidth: 2, borderColor: '#f3bf4b', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: size * 0.55 }}>{em.e}</Text></View>;
   return (
     <View style={{ width: size, height: size * 0.78, borderRadius: 8, overflow: 'hidden' }}>
       <Scene world={CARD_WORLD[id] ?? 0} height={size * 0.78} />

@@ -3,7 +3,7 @@
 export const MAX_ENERGY = 300;
 // A energia máxima cresce 10 a cada vila concluída (limite 600)
 export const maxEnergy = (g: { lvl: number }) => Math.min(600, MAX_ENERGY + 10 * g.lvl);
-export const REGEN_MS = 120000; // 1 energia a cada 2 minutos
+export const REGEN_MS = 60000; // 1 energia por minuto
 
 export const SYM = {
   coin: '🪙',
@@ -47,7 +47,7 @@ export const DRAGONS = [
   { id: 'solara', n: 'Solara', el: 'Sol', col: '#ffd24a', f: 28, k: 26, c: 300000 },
 ];
 
-export const SETS = ['Montanhas', 'Bestiário', 'Dragões'];
+export const SETS = ['Montanhas', 'Bestiário', 'Dragões', 'Relíquias', 'Reinos', 'Míticos'];
 export const CARDS = [
   { id: 'm1', n: 'Pico Gelado', e: '🏔️', s: 0 },
   { id: 'm2', n: 'Vulcão Rubro', e: '🌋', s: 0 },
@@ -66,6 +66,22 @@ export const CARDS = [
   { id: 'd3', n: 'Verdia', e: '🌿', s: 2 },
   { id: 'd4', n: 'Nyx', e: '🌙', s: 2 },
   { id: 'd5', n: 'Solara', e: '☀️', s: 2 },
+  { id: 'r1', n: 'Coroa Real', e: '👑', s: 3 },
+  { id: 'r2', n: 'Espada Lendária', e: '🗡️', s: 3 },
+  { id: 'r3', n: 'Cálice Dourado', e: '🏆', s: 3 },
+  { id: 'r4', n: 'Mapa do Tesouro', e: '🗺️', s: 3 },
+  { id: 'r5', n: 'Cristal Arcano', e: '🔮', s: 3 },
+  { id: 'r6', n: 'Grimório', e: '📖', s: 3 },
+  { id: 'k1', n: 'Vale Verde', e: '🌳', s: 4 },
+  { id: 'k2', n: 'Ilha de Cristal', e: '🏝️', s: 4 },
+  { id: 'k3', n: 'Cripta Sombria', e: '💀', s: 4 },
+  { id: 'k4', n: 'Castelo Real', e: '🏰', s: 4 },
+  { id: 'k5', n: 'Reino das Nuvens', e: '🌈', s: 4 },
+  { id: 'c1', n: 'Fênix', e: '🦅', s: 5 },
+  { id: 'c2', n: 'Hidra', e: '🐍', s: 5 },
+  { id: 'c3', n: 'Unicórnio', e: '🦄', s: 5 },
+  { id: 'c4', n: 'Kraken', e: '🐙', s: 5 },
+  { id: 'c5', n: 'Golem', e: '🗿', s: 5 },
 ];
 
 export const DAILY = [
@@ -134,8 +150,12 @@ export type Game = {
   rankWk: string;
   name: string;
   friends: string[];
+  baus: { k: number; t: number }[];
+  mina: { n: number; t: number };
+  exp: { k: number; t: number }[];
 };
 
+export const MINA_MAX = 15, MINA_MS = 45000;
 export function newGame(): Game {
   const now = Date.now();
   return {
@@ -145,6 +165,8 @@ export function newGame(): Game {
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
     tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [],
+    baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
+    mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
   };
 }
 
@@ -485,6 +507,9 @@ export function comeback(g: Game): string {
 // ---------- Loja (só com gemas do jogo, sem dinheiro real) ----------
 export const SHOP: { id: string; t: string; ic: string; gems: number; r: any }[] = [
   { id: 'en', t: '+15 de energia', ic: 'bolt', gems: 3, r: { energy: 15 } },
+  { id: 'e50', t: '+60 de energia', ic: 'bolt', gems: 10, r: { energy: 60 } },
+  { id: 'e150', t: '+180 de energia', ic: 'bolt', gems: 25, r: { energy: 180 } },
+  { id: 'e300', t: '+400 de energia (pacote grande)', ic: 'bolt', gems: 50, r: { energy: 400 } },
   { id: 'sh', t: 'Escudo extra', ic: 'shield', gems: 5, r: { shield: 1 } },
   { id: 'tr', t: '5 petiscos', ic: 'e:🍖', gems: 4, r: { treats: 5 } },
   { id: 'fr', t: '3 fragmentos de ovo', ic: 'egg', gems: 12, r: { frag: 3 } },
@@ -526,4 +551,83 @@ export function claimRank(g: Game): string {
   if (pos > 2) return 'Chegue ao top 3 para ganhar o prêmio.';
   g.rankWk = wk; g.gems += RANK_PRIZE[pos];
   return `Top ${pos + 1} da semana! +${RANK_PRIZE[pos]} gemas.`;
+}
+
+// ---------- Baús com tempo, mina e expedições: sempre há algo para fazer ----------
+export const BAU = [
+  { n: 'Baú de Madeira', e: '📦', min: 15, cards: 2, en: 20, pet: 0, coins: 1500, gems: 0, price: 0 },
+  { n: 'Baú de Prata', e: '🎁', min: 60, cards: 3, en: 50, pet: 0.06, coins: 5000, gems: 1, price: 10 },
+  { n: 'Baú de Ouro', e: '🧰', min: 180, cards: 4, en: 110, pet: 0.18, coins: 15000, gems: 3, price: 25 },
+  { n: 'Baú Mágico', e: '🔮', min: 360, cards: 6, en: 220, pet: 0.4, coins: 40000, gems: 8, price: 60 },
+];
+const newTier = () => { const r = Math.random(); return r < 0.5 ? 0 : r < 0.8 ? 1 : r < 0.95 ? 2 : 3; };
+function bauRewards(g: Game, k: number): string[] {
+  const b = BAU[k], out: string[] = [];
+  for (let i = 0; i < b.cards; i++) { const c = drawCard(g); out.push(c.e + ' ' + c.n); }
+  g.energy += b.en; out.push('⚡ ' + b.en + ' de energia');
+  const co = Math.round(b.coins * scale(g)); g.coins += co; out.push('🪙 ' + fmt(co));
+  if (b.gems) { g.gems += b.gems; out.push('💎 ' + b.gems); }
+  if (Math.random() < b.pet) {
+    const free = PETS.filter((p) => !g.pets[p.id]);
+    if (free.length) { const p = free[Math.floor(Math.random() * free.length)]; g.pets[p.id] = { l: 1, x: 0 }; out.push('NOVO MASCOTE: ' + p.e + ' ' + p.n + '!'); }
+    else { g.treats += 3; out.push('🍖 3 petiscos'); }
+  }
+  return out;
+}
+export function openBau(g: Game, i: number): string[] | null {
+  const s = g.baus[i];
+  if (!s || Date.now() < s.t) return null;
+  const r = bauRewards(g, s.k);
+  const k = newTier();
+  g.baus[i] = { k, t: Date.now() + BAU[k].min * 6e4 };
+  return r;
+}
+export const speedCost = (g: Game, i: number) => Math.max(1, Math.ceil((g.baus[i].t - Date.now()) / (10 * 6e4)));
+export function speedBau(g: Game, i: number): string {
+  const s = g.baus[i];
+  if (!s || Date.now() >= s.t) return '';
+  const c = speedCost(g, i);
+  if (g.gems < c) return 'Precisa de ' + c + ' gemas.';
+  g.gems -= c; s.t = 0; return 'Baú pronto para abrir!';
+}
+export function buyBau(g: Game, k: number): string[] | null {
+  if (g.gems < BAU[k].price) return null;
+  g.gems -= BAU[k].price; return bauRewards(g, k);
+}
+
+export function minaState(g: Game, now = Date.now()) {
+  const add = Math.floor((now - g.mina.t) / MINA_MS);
+  const n = Math.min(MINA_MAX, g.mina.n + Math.max(0, add));
+  const next = n >= MINA_MAX ? 0 : MINA_MS - ((now - g.mina.t) % MINA_MS);
+  return { n, next };
+}
+export function cavar(g: Game): string | null {
+  const now = Date.now(), m = minaState(g, now);
+  if (m.n < 1) return null;
+  g.mina = { n: m.n - 1, t: m.n >= MINA_MAX ? now : g.mina.t + Math.floor((now - g.mina.t) / MINA_MS) * MINA_MS };
+  const r = Math.random();
+  if (r < 0.5) return 'Moedas: ' + grant(g, { coins: 700, sc: true });
+  if (r < 0.7) { const e = 4 + Math.floor(Math.random() * 5); g.energy += e; return '⚡ ' + e + ' de energia'; }
+  if (r < 0.8) { g.gems += 1; return '💎 1 gema!'; }
+  if (r < 0.9) { const c = drawCard(g); return 'Carta: ' + c.e + ' ' + c.n; }
+  if (r < 0.96) { g.treats += 1; return '🍖 1 petisco'; }
+  return 'Tesouro! ' + grant(g, { coins: 5000, gems: 3, sc: true });
+}
+
+export const EXPS = [
+  { n: 'Patrulha curta', e: '🧭', min: 5, r: { coins: 3000, sc: true, chest: 1 } },
+  { n: 'Caverna profunda', e: '⛏️', min: 30, r: { coins: 12000, sc: true, energy: 40, chest: 2 } },
+  { n: 'Ninho distante', e: '🐲', min: 120, r: { coins: 40000, sc: true, energy: 120, gems: 4, chest: 3 } },
+];
+export function startExp(g: Game, slot: number, k: number): boolean {
+  const s = g.exp[slot];
+  if (!s || s.k !== -1) return false;
+  g.exp[slot] = { k, t: Date.now() + EXPS[k].min * 6e4 }; return true;
+}
+export function collectExp(g: Game, slot: number): string | null {
+  const s = g.exp[slot];
+  if (!s || s.k < 0 || Date.now() < s.t) return null;
+  const r = grant(g, EXPS[s.k].r);
+  g.exp[slot] = { k: -1, t: 0 };
+  return r;
 }
