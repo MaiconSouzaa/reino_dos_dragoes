@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Animated, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -9,6 +9,7 @@ import {
 } from './src/game';
 import { C } from './src/ui';
 import { Icon } from './src/Art';
+import { askPermission, clearPlan, plan } from './src/notify';
 import Spin from './src/screens/Spin';
 import Village from './src/screens/Village';
 import Dragons from './src/screens/Dragons';
@@ -78,6 +79,16 @@ export default function App() {
         });
       } else if (ev) setModal({ type: 'invasion', body: ev });
     })();
+  }, []);
+
+  // Avisos: ao sair do app agenda os lembretes; ao voltar, limpa
+  useEffect(() => {
+    askPermission();
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'background' && gRef.current) plan(gRef.current);
+      if (st === 'active') clearPlan();
+    });
+    return () => sub.remove();
   }, []);
 
   // Relógio: energia volta com o tempo e os contadores andam

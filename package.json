@@ -12,6 +12,7 @@
     "@react-native-async-storage/async-storage": "*",
     "expo": "^58.0.0",
     "expo-haptics": "*",
+    "expo-notifications": "*",
     "expo-status-bar": "*",
     "react": "*",
     "react-native-svg": "*",
