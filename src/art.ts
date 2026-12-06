@@ -222,6 +222,7 @@ const tufts = (pts: number[][], col: string) => pts.map(([x, y, dx, dy]) => `<pa
 const whisk = (c = '#fff') => `<path d="M30 70 L8 64 M30 74 L8 76 M70 70 L92 64 M70 74 L92 76" stroke="${c}" stroke-width="1" opacity=".85" stroke-linecap="round"/>`;
 
 export function petSvg(id: string) {
+  if (id === 'filhote') return dragonSvg('#6fd36a');
   const sh = `<ellipse cx="50" cy="96" rx="32" ry="3.5" fill="#000" opacity=".28"/>`;
   const nose = (y: number, c = '#111') => `<ellipse cx="50" cy="${y}" rx="6.5" ry="4.6" fill="${c}" stroke="#000" stroke-width="1"/><ellipse cx="48" cy="${y - 1.6}" rx="2.4" ry="1.2" fill="#fff" opacity=".6"/>`;
   if (id === 'lobo') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('lf', '#d8e0e8', '#8c98a4', '#3d4752')}${furG('lm', '#ffffff', '#e6edf3', '#aeb9c4')}${irisG('li', '#fff3a8', '#e0a000')}</defs>${sh}
@@ -243,6 +244,31 @@ ${petEye(33, 47, 5.2, 'li', 'li')}${petEye(67, 47, 5.2, 'li', 'li')}${nose(65)}
 <circle cx="33" cy="47" r="5.5" fill="#050505"/><circle cx="67" cy="47" r="5.5" fill="#050505"/><circle cx="30" cy="43.5" r="2.4" fill="#fff"/><circle cx="64" cy="43.5" r="2.4" fill="#fff"/>
 <path d="M43 56 L50 78 L57 56 Q50 52 43 56Z" fill="#f6c24a" stroke="#8a5a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M46 60 L50 70" stroke="#fff" opacity=".5" stroke-width="1.5"/></svg>`;
   }
+  if (id === 'tigre') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('tf', '#ffc27a', '#f2892a', '#a84a10')}${furG('tm', '#ffffff', '#fff0dc', '#d9c0a0')}${irisG('ti', '#d6ff7a', '#4a8a10')}</defs>${sh}
+<circle cx="18" cy="24" r="13" fill="url(#tf)" stroke="#4a1e08" stroke-width="2.2"/><circle cx="82" cy="24" r="13" fill="url(#tf)" stroke="#4a1e08" stroke-width="2.2"/><circle cx="18" cy="25" r="6" fill="#fff0dc"/><circle cx="82" cy="25" r="6" fill="#fff0dc"/>
+<ellipse cx="50" cy="56" rx="40" ry="37" fill="url(#tf)" stroke="#4a1e08" stroke-width="2.2"/>
+<path d="M50 20 V34 M40 22 L43 34 M60 22 L57 34 M12 52 L24 56 M10 64 L22 64 M88 52 L76 56 M90 64 L78 64 M16 76 L28 72 M84 76 L72 72" stroke="#1a0a02" stroke-width="3.2" stroke-linecap="round"/>
+<ellipse cx="50" cy="70" rx="20" ry="15" fill="url(#tm)"/>
+${petEye(34, 46, 5, 'ti', 'ti')}${petEye(66, 46, 5, 'ti', 'ti')}${nose(62, '#e0607a')}
+<path d="M50 67 V74 M42 76 Q50 82 58 76" stroke="#2a1008" stroke-width="2" fill="none" stroke-linecap="round"/>${whisk()}</svg>`;
+  if (id === 'leao') {
+    let m = '';
+    for (let i = 0; i < 16; i++) { const a2 = (i / 16) * Math.PI * 2, x1 = 50 + Math.cos(a2) * 34, y1 = 54 + Math.sin(a2) * 34, x2 = 50 + Math.cos(a2) * 47, y2 = 54 + Math.sin(a2) * 47; m += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="url(#lm1)" stroke-width="13" stroke-linecap="round"/>`; }
+    return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('lnf', '#ffe08a', '#e8a838', '#a8681a')}<linearGradient id="lm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b86a1a"/><stop offset="1" stop-color="#5a2e08"/></linearGradient>${furG('lnm', '#fff6dc', '#f3dca8', '#c9a56a')}${irisG('lni', '#ffd05a', '#8a4a08')}</defs>${sh}
+${m}<circle cx="50" cy="54" r="38" fill="#7a3f10" stroke="#3a1c06" stroke-width="2"/>
+<circle cx="24" cy="30" r="9" fill="url(#lnf)" stroke="#3a1c06" stroke-width="2"/><circle cx="76" cy="30" r="9" fill="url(#lnf)" stroke="#3a1c06" stroke-width="2"/>
+<ellipse cx="50" cy="56" rx="29" ry="29" fill="url(#lnf)" stroke="#6a3a0c" stroke-width="2"/>
+<ellipse cx="50" cy="68" rx="15" ry="12" fill="url(#lnm)"/>
+${petEye(38, 48, 4.4, 'lni', 'lni')}${petEye(62, 48, 4.4, 'lni', 'lni')}${nose(62, '#5a2a1a')}
+<path d="M50 66 V72 M43 74 Q50 80 57 74" stroke="#2a1008" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  }
+  if (id === 'panda') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('pf', '#ffffff', '#f2f2f2', '#b9bfc4')}${irisG('pi', '#6a4a2a', '#150a04')}</defs>${sh}
+<circle cx="18" cy="22" r="14" fill="#1b1b1f" stroke="#000" stroke-width="2"/><circle cx="82" cy="22" r="14" fill="#1b1b1f" stroke="#000" stroke-width="2"/>
+<ellipse cx="50" cy="56" rx="40" ry="37" fill="url(#pf)" stroke="#2a2a2e" stroke-width="2.2"/>
+<ellipse cx="33" cy="48" rx="11" ry="14" fill="#1b1b1f" transform="rotate(25 33 48)"/><ellipse cx="67" cy="48" rx="11" ry="14" fill="#1b1b1f" transform="rotate(-25 67 48)"/>
+<circle cx="35" cy="48" r="4.6" fill="#fff"/><circle cx="65" cy="48" r="4.6" fill="#fff"/><circle cx="35.4" cy="48.4" r="2.6" fill="url(#pi)"/><circle cx="64.6" cy="48.4" r="2.6" fill="url(#pi)"/><circle cx="34.4" cy="47.2" r="1" fill="#fff"/><circle cx="63.6" cy="47.2" r="1" fill="#fff"/>
+<ellipse cx="50" cy="68" rx="16" ry="12" fill="#fff" stroke="#c8ccd0" stroke-width="1"/>${nose(63)}
+<path d="M50 67 V73 M43 75 Q50 81 57 75" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
   if (id === 'urso') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('uf', '#c18a58', '#8d5a32', '#3d2410')}${furG('um', '#f3dcb8', '#dcb98a', '#a98355')}${irisG('ui', '#a86a2a', '#2a1608')}</defs>${sh}
 <circle cx="20" cy="22" r="14" fill="url(#uf)" stroke="#2e1a0c" stroke-width="2.2"/><circle cx="80" cy="22" r="14" fill="url(#uf)" stroke="#2e1a0c" stroke-width="2.2"/><circle cx="20" cy="23" r="7" fill="#c89a72"/><circle cx="80" cy="23" r="7" fill="#c89a72"/>
 <ellipse cx="50" cy="56" rx="39" ry="37" fill="url(#uf)" stroke="#2e1a0c" stroke-width="2.2"/>
@@ -330,3 +356,42 @@ export const fireSvg = `<svg viewBox="0 0 100 100" ${X}><defs><linearGradient id
 <path d="M50 4 C58 24 76 32 74 56 C73 74 62 86 50 88 C38 86 27 74 26 56 C25 42 36 36 40 22 C44 30 46 32 50 4Z" fill="url(#fg1)"/>
 <path d="M50 40 C55 52 64 56 62 68 C61 78 55 82 50 82 C45 82 39 78 38 68 C37 58 46 52 50 40Z" fill="#fff6c0" opacity=".9"/>
 <path d="M18 90 C14 76 22 66 26 58 C28 68 32 72 30 82Z M82 90 C86 76 78 66 74 58 C72 68 68 72 70 82Z" fill="#ff6a1a" opacity=".9"/></svg>`;
+
+// Dragão de perfil rugindo (abertura): cabeça e pescoço, boca aberta, chifres e espinhos. 360x262
+export function roarDragonSvg() {
+  const spines = [[118, 100], [92, 124], [68, 152], [46, 184], [26, 218], [8, 248]]
+    .map(([x, y], i) => `<path d="M${x} ${y} l${-18 - i} ${-14 - i * 1.5} l${6 + i} ${16}Z" fill="#3a0d0a" stroke="#1a0404" stroke-width="1"/>`).join('');
+  const scales = Array.from({ length: 12 }, (_, i) => `<path d="M${40 + i * 12} ${250 - i * 9} q-14 -20 -6 -46" stroke="#5a1410" stroke-width="1.2" fill="none" opacity=".5"/>`).join('');
+  const teethU = [332, 318, 304, 290, 276, 262].map((x, i) => `<path d="M${x} ${128 + (i * 0.4)} l-4 ${14 - i * 0.6} l-5 -12Z" fill="#fffbe8" stroke="#bda" stroke-width=".4"/>`).join('');
+  const teethL = [326, 310, 294, 278, 262].map((x, i) => `<path d="M${x} ${190 - i * 4.5} l-3 -14 l8 2Z" fill="#fffbe8" stroke="#bda" stroke-width=".4"/>`).join('');
+  return `<svg viewBox="0 0 360 262" ${X}><defs>
+<linearGradient id="rd1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8452a"/><stop offset=".45" stop-color="#a8201a"/><stop offset="1" stop-color="#3a0a0a"/></linearGradient>
+<linearGradient id="rd2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c26a"/><stop offset="1" stop-color="#b8602a"/></linearGradient>
+<linearGradient id="rhn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4a3018"/><stop offset=".6" stop-color="#e9dcb4"/><stop offset="1" stop-color="#fffbe8"/></linearGradient>
+<radialGradient id="rey" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#fffbd0"/><stop offset=".4" stop-color="#ffd23a"/><stop offset="1" stop-color="#ff4a0a"/></radialGradient>
+<radialGradient id="rmo" cx="85%" cy="50%" r="80%"><stop offset="0" stop-color="#fff2a0"/><stop offset=".4" stop-color="#ff7a1a"/><stop offset="1" stop-color="#3a0606"/></radialGradient></defs>
+<path d="M-10 262 L-10 240 C30 190 70 140 118 102 C140 80 172 60 208 58 C244 56 276 68 304 88 C322 98 338 106 350 112 C352 120 346 126 336 126 C312 128 292 130 270 132 C250 134 232 140 214 150 C190 190 150 236 122 262Z" fill="url(#rd1)" stroke="#2a0606" stroke-width="3" stroke-linejoin="round"/>
+${scales}
+<path d="M214 150 C196 188 160 230 130 262 L90 262 C120 230 160 190 190 150Z" fill="url(#rd2)" opacity=".9"/>
+<path d="M214 150 L336 128 L330 192 L322 202 L214 180Z" fill="url(#rmo)" stroke="#2a0606" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M214 150 L322 202 L328 192 L330 196 C300 214 250 206 214 184Z" fill="#8a1a14" stroke="#2a0606" stroke-width="2"/>
+${teethL}${teethU}
+<path d="M210 118 L176 112 L202 132 L172 140 L208 152Z" fill="#3a0d0a" stroke="#1a0404" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 70 C150 44 108 34 64 46 C106 50 138 64 160 86Z" fill="url(#rhn)" stroke="#2a0606" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M200 62 C186 34 160 16 126 12 C156 24 172 40 182 64Z" fill="url(#rhn)" stroke="#2a0606" stroke-width="2" stroke-linejoin="round"/>
+${spines}
+<path d="M120 100 C142 80 172 62 208 60 C244 58 276 70 304 90" fill="none" stroke="#ff9a6a" stroke-width="2" opacity=".6"/>
+<path d="M222 90 Q240 74 262 86 Q242 100 222 90Z" fill="url(#rey)" stroke="#1a0404" stroke-width="2"/><ellipse cx="244" cy="88" rx="2.2" ry="7" fill="#100202"/><circle cx="239" cy="84" r="1.8" fill="#fff"/>
+<path d="M214 80 Q240 62 268 82" fill="none" stroke="#1a0404" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="338" cy="113" rx="3.4" ry="2.2" fill="#ff7a1a"/><ellipse cx="338" cy="113" rx="5.5" ry="3.8" fill="#ffd36a" opacity=".35"/>
+</svg>`;
+}
+
+// Jato de fogo saindo da boca (400x200, nasce na esquerda)
+export const fireBreathSvg = `<svg viewBox="0 0 400 200" ${X}><defs>
+<linearGradient id="fb1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c0"/><stop offset=".35" stop-color="#ffb02a"/><stop offset=".75" stop-color="#ff4a0a"/><stop offset="1" stop-color="#a81408" stop-opacity="0"/></linearGradient>
+<linearGradient id="fb2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff9a1a" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 96 C60 70 120 40 190 34 C270 28 340 46 400 20 C380 52 396 70 372 92 C396 112 380 134 400 170 C330 150 270 176 190 168 C120 160 60 126 0 104Z" fill="url(#fb1)"/>
+<path d="M0 98 C70 80 130 62 200 60 C270 58 330 70 380 60 C360 82 372 96 352 100 C374 112 360 126 380 142 C320 128 270 140 200 136 C130 132 70 116 0 102Z" fill="#ff8a1a" opacity=".85"/>
+<path d="M0 99 C80 90 150 82 220 84 C280 84 330 88 360 96 C320 106 280 112 220 112 C150 112 80 108 0 101Z" fill="url(#fb2)"/>
+<circle cx="120" cy="60" r="7" fill="#ffc24a" opacity=".8"/><circle cx="240" cy="36" r="5" fill="#ff8a1a" opacity=".8"/><circle cx="300" cy="150" r="6" fill="#ff8a1a" opacity=".7"/><circle cx="190" cy="150" r="4" fill="#ffd36a" opacity=".8"/></svg>`;

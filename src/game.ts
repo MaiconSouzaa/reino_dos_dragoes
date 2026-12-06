@@ -1,8 +1,8 @@
 // Regras e dados do Reino dos Dragões. Tudo aqui é lógica pura, sem tela.
 
-export const MAX_ENERGY = 50;
-// A energia máxima cresce 5 a cada vila concluída (limite 250)
-export const maxEnergy = (g: { lvl: number }) => Math.min(250, MAX_ENERGY + 5 * g.lvl);
+export const MAX_ENERGY = 300;
+// A energia máxima cresce 10 a cada vila concluída (limite 600)
+export const maxEnergy = (g: { lvl: number }) => Math.min(600, MAX_ENERGY + 10 * g.lvl);
 export const REGEN_MS = 120000; // 1 energia a cada 2 minutos
 
 export const SYM = {
@@ -32,6 +32,10 @@ export const PETS = [
   { id: 'lobo', n: 'Lobo Cinzento', e: '🐺', d: '+12% de moedas nos ataques, por nível' },
   { id: 'coruja', n: 'Coruja Sábia', e: '🦉', d: 'A energia volta 10% mais rápido, por nível' },
   { id: 'urso', n: 'Urso Pardo', e: '🐻', d: '+8% de moedas nos giros, por nível' },
+  { id: 'tigre', n: 'Tigre de Fogo', e: '🐯', d: '+10% de moedas nos ataques, por nível' },
+  { id: 'leao', n: 'Leão Dourado', e: '🦁', d: '+10% de moedas nos saques, por nível' },
+  { id: 'panda', n: 'Panda Zen', e: '🐼', d: 'A energia volta 8% mais rápido, por nível' },
+  { id: 'filhote', n: 'Filhote de Dragão', e: '🐲', d: '+8% de moedas nos giros, por nível' },
 ];
 
 export const DRAGONS = [
@@ -53,6 +57,10 @@ export const CARDS = [
   { id: 'b2', n: 'Lobo', e: '🐺', s: 1 },
   { id: 'b3', n: 'Coruja', e: '🦉', s: 1 },
   { id: 'b4', n: 'Urso', e: '🐻', s: 1 },
+  { id: 'b5', n: 'Tigre', e: '🐯', s: 1 },
+  { id: 'b6', n: 'Leão', e: '🦁', s: 1 },
+  { id: 'b7', n: 'Panda', e: '🐼', s: 1 },
+  { id: 'b8', n: 'Filhote', e: '🐲', s: 1 },
   { id: 'd1', n: 'Ember', e: '🔥', s: 2 },
   { id: 'd2', n: 'Glacius', e: '❄️', s: 2 },
   { id: 'd3', n: 'Verdia', e: '🌿', s: 2 },
@@ -131,7 +139,7 @@ export type Game = {
 export function newGame(): Game {
   const now = Date.now();
   return {
-    coins: 5000, gems: 20, energy: 30, eT: now, lvl: 0, b: [0, 0, 0, 0, 0],
+    coins: 5000, gems: 20, energy: 300, eT: now, lvl: 0, b: [0, 0, 0, 0, 0],
     shield: 1, bet: 1, pets: { raposa: { l: 1, x: 0 } }, active: 'raposa', treats: 3,
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
@@ -168,11 +176,11 @@ export function tick(g: Game) {
   const now = Date.now();
   const me = maxEnergy(g);
   if (g.energy >= me) { g.eT = now; return; }
-  const reg = REGEN_MS * (1 - 0.1 * pb(g, 'coruja'));
+  const reg = REGEN_MS * (1 - 0.1 * pb(g, 'coruja') - 0.08 * pb(g, 'panda'));
   while (g.energy < me && now - g.eT >= reg) { g.energy++; g.eT += reg; }
   if (g.energy >= me) g.eT = now;
 }
-export const nextEnergyIn = (g: Game) => REGEN_MS * (1 - 0.1 * pb(g, 'coruja')) - (Date.now() - g.eT);
+export const nextEnergyIn = (g: Game) => REGEN_MS * (1 - 0.1 * pb(g, 'coruja') - 0.08 * pb(g, 'panda')) - (Date.now() - g.eT);
 
 export function daily(g: Game) {
   const k = dayKey();
@@ -237,7 +245,7 @@ export function spinFinish(g: Game, o: SpinOut): { text: string; next?: 'attack'
 
 function spinResolve(g: Game, o: SpinOut): { text: string; next?: 'attack' | 'raid' } {
   const m = scale(g) * g.bet * dmult(g);
-  const urso = 1 + 0.08 * pb(g, 'urso');
+  const urso = 1 + 0.08 * pb(g, 'urso') + 0.08 * pb(g, 'filhote');
   switch (o.kind) {
     case 'coin': { const n = Math.round(600 * m * urso * (1 + Math.random())); g.coins += n; return { text: `Três moedas! +${fmt(n)}` }; }
     case 'sword': return { text: 'Três espadas! Hora de atacar!', next: 'attack' };
@@ -264,7 +272,7 @@ export function makeAttack(g: Game): Attack {
 }
 export function resolveAttack(g: Game, a: Attack): string {
   if (a.shielded) return `O escudo de ${a.rival} bloqueou! Sem prêmio desta vez.`;
-  let n = Math.round(700 * scale(g) * g.bet * (1 + 0.12 * pb(g, 'lobo')) * dmult(g));
+  let n = Math.round(700 * scale(g) * g.bet * (1 + 0.12 * pb(g, 'lobo') + 0.1 * pb(g, 'tigre')) * dmult(g));
   const rev = !!g.revenge; if (rev) { n *= 2; g.revenge = ''; }
   g.coins += n; g.dq.k++; mission(g, 'attack', 1); g.stats.attacks++;
   return `${rev ? 'VINGANÇA! ' : ''}Vila de ${a.rival} atacada! +${fmt(n)} moedas` + towerHit(g, 1);
@@ -272,7 +280,7 @@ export function resolveAttack(g: Game, a: Attack): string {
 
 export type Prize = { c?: number; g?: number };
 export function makeRaid(g: Game): Prize[] {
-  const m = scale(g) * g.bet * (1 + 0.12 * pb(g, 'raposa')) * dmult(g);
+  const m = scale(g) * g.bet * (1 + 0.12 * pb(g, 'raposa') + 0.1 * pb(g, 'leao')) * dmult(g);
   const p: Prize[] = [{ c: Math.round(2500 * m) }, { c: Math.round(1200 * m) }, { c: Math.round(600 * m) }, { c: Math.round(600 * m) }, { g: 2 }, {}];
   return p.sort(() => Math.random() - 0.5);
 }

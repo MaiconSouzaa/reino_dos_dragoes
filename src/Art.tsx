@@ -142,7 +142,7 @@ export default function VillageScene({
   );
 }
 
-const CARD_PET: Record<string, string> = { b1: 'raposa', b2: 'lobo', b3: 'coruja', b4: 'urso' };
+const CARD_PET: Record<string, string> = { b1: 'raposa', b2: 'lobo', b3: 'coruja', b4: 'urso', b5: 'tigre', b6: 'leao', b7: 'panda', b8: 'filhote' };
 const CARD_DRAGON: Record<string, string> = { d1: '#ff7a3c', d2: '#5cc8ff', d3: '#6fd36a', d4: '#c06bd1', d5: '#ffd24a' };
 const CARD_WORLD: Record<string, number> = { m1: 1, m2: 2, m3: 3, m4: 4 };
 

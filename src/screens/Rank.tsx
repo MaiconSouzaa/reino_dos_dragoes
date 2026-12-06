@@ -7,7 +7,7 @@ import { Pet } from '../Art';
 import { play } from '../sfx';
 import { Row, byCode, codeOf, enabled, sync, top } from '../online';
 
-const FACES = ['raposa', 'lobo', 'coruja', 'urso'];
+const FACES = ['raposa', 'lobo', 'coruja', 'urso', 'tigre', 'leao', 'panda', 'filhote'];
 type Tab = 'world' | 'friends' | 'realm';
 
 function Line({ i, name, s, me }: { i: number; name: string; s: number; me?: boolean }) {

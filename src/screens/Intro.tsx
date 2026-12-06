@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Dimensions, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { dragonSvg, introSvg } from '../art';
+import { fireBreathSvg, introSvg, roarDragonSvg } from '../art';
 import { play, startMusic } from '../sfx';
 
 const { width: SW, height: H } = Dimensions.get('window');
 const W = Math.min(SW, 520);
-const DRAGON = Math.min(W * 0.62, 260);
+const DW = W * 0.86;
+const DRAGON = DW * 262 / 360;   // altura do dragão
+const FW = W * 0.62;              // comprimento do fogo
+const FH = FW / 2;
 
 function Spark({ i }: { i: number }) {
   const v = useRef(new Animated.Value(0)).current;
@@ -33,6 +36,8 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
   const blink = useRef(new Animated.Value(0)).current;
   const out = useRef(new Animated.Value(1)).current;
   const bolt = useRef(new Animated.Value(0)).current;
+  const breath = useRef(new Animated.Value(0)).current;
+  const flick = useRef(new Animated.Value(0)).current;
   const [canGo, setCanGo] = useState(false);
   const leaving = useRef(false);
 
@@ -62,6 +67,17 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
       Animated.timing(bolt, { toValue: 0.4, duration: 60, useNativeDriver: true }),
       Animated.timing(bolt, { toValue: 0, duration: 400, useNativeDriver: true }),
     ]).start();
+    Animated.loop(Animated.sequence([
+      Animated.delay(1500),
+      Animated.timing(breath, { toValue: FW * 0.55, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: false }),
+      Animated.timing(breath, { toValue: FW * 0.5, duration: 1600, useNativeDriver: false }),
+      Animated.timing(breath, { toValue: 0, duration: 500, useNativeDriver: false }),
+      Animated.delay(900),
+    ])).start();
+    Animated.loop(Animated.sequence([
+      Animated.timing(flick, { toValue: 1, duration: 110, useNativeDriver: false }),
+      Animated.timing(flick, { toValue: 0, duration: 140, useNativeDriver: false }),
+    ])).start();
     const lt = setInterval(strike, 2600);
     const lt0 = setTimeout(strike, 500);
     const t1 = setTimeout(() => setCanGo(true), 2600);
@@ -81,15 +97,20 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
         {Array.from({ length: 14 }, (_, i) => <Spark key={i} i={i} />)}
 
         <Animated.View style={{
-          position: 'absolute', top: H * 0.1, left: (W - DRAGON) / 2,
+          position: 'absolute', top: H * 0.07, left: -W * 0.16, width: DW, height: DRAGON,
           transform: [
-            { translateX: fly.interpolate({ inputRange: [0, 1], outputRange: [W, 0] }) },
-            { translateY: hover.interpolate({ inputRange: [0, 1], outputRange: [-10, 12] }) },
-            { rotate: fly.interpolate({ inputRange: [0, 1], outputRange: ['-18deg', '0deg'] }) },
+            { translateX: fly.interpolate({ inputRange: [0, 1], outputRange: [-W, 0] }) },
+            { translateY: hover.interpolate({ inputRange: [0, 1], outputRange: [-6, 8] }) },
           ],
         }}>
           <View style={st.glow} />
-          <SvgXml xml={dragonSvg('#ff5a1f')} width={DRAGON} height={DRAGON} />
+          <SvgXml xml={roarDragonSvg()} width={DW} height={DRAGON} />
+          <Animated.View pointerEvents="none" style={{
+            position: 'absolute', left: DW * (334 / 360), top: DRAGON * (160 / 262) - FH / 2, height: FH, width: breath, overflow: 'hidden',
+            opacity: flick.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }),
+          }}>
+            <SvgXml xml={fireBreathSvg} width={FW} height={FH} preserveAspectRatio="none" />
+          </Animated.View>
         </Animated.View>
 
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#e9e4ff', opacity: bolt }]} />
@@ -108,8 +129,8 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
 }
 
 const st = StyleSheet.create({
-  glow: { position: 'absolute', left: -DRAGON * 0.15, top: -DRAGON * 0.1, width: DRAGON * 1.3, height: DRAGON * 1.3, borderRadius: DRAGON, backgroundColor: '#ff8a3c', opacity: 0.22 },
-  title: { position: 'absolute', left: 0, right: 0, top: H * 0.1 + DRAGON + 18, alignItems: 'center' },
+  glow: { position: 'absolute', left: DW * 0.2, top: -DRAGON * 0.1, width: DRAGON * 1.3, height: DRAGON * 1.3, borderRadius: DRAGON, backgroundColor: '#ff5a1f', opacity: 0.18 },
+  title: { position: 'absolute', left: 0, right: 0, top: H * 0.07 + DRAGON + 26, alignItems: 'center' },
   small: { color: '#ffe27a', fontSize: 20, fontWeight: '800', letterSpacing: 9, textShadowColor: '#000b', textShadowRadius: 8 },
   big: { color: '#ff9a3c', fontSize: Math.min(W * 0.15, 64), fontWeight: '900', letterSpacing: 3, textShadowColor: '#7a1a00', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 10 },
   tag: { color: '#ffe9c9', fontSize: 14, marginTop: 6, letterSpacing: 1, textShadowColor: '#000b', textShadowRadius: 6 },
