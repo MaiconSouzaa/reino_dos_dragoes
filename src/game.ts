@@ -1,6 +1,9 @@
 // Regras e dados do Reino dos Dragões. Tudo aqui é lógica pura, sem tela.
 
 export const BETS = [1, 2, 3, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 250];
+// Quanto mais avançada a vila, mais escudos você pode guardar (3 até 10)
+export const shieldMax = (g: { lvl: number }) => Math.min(10, 3 + Math.floor(g.lvl / 2));
+export const SHIELD_MS = 3 * 36e5;
 export const MAX_ENERGY = 300;
 // A energia máxima cresce 10 a cada vila concluída (limite 600)
 export const maxEnergy = (g: { lvl: number }) => Math.min(600, MAX_ENERGY + 10 * g.lvl);
@@ -133,6 +136,8 @@ export type Game = {
   lvl: number;
   b: number[];
   shield: number;
+  sT: number;
+  mile: number[];
   bet: number;
   pets: Record<string, { l: number; x: number }>;
   active: string | null;
@@ -177,7 +182,7 @@ export function newGame(): Game {
   const now = Date.now();
   return {
     coins: 5000, gems: 20, energy: 300, eT: now, lvl: 0, b: [0, 0, 0, 0, 0],
-    shield: 1, bet: 1, pets: { raposa: { l: 1, x: 0 } }, active: 'raposa', active2: null, treats: 3,
+    shield: 1, sT: now, mile: [], bet: 1, pets: { raposa: { l: 1, x: 0 } }, active: 'raposa', active2: null, treats: 3,
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
@@ -223,6 +228,10 @@ export function dayKey(off = 0) {
 // Devolve a energia que voltou com o tempo (também funciona com o app fechado)
 export function tick(g: Game) {
   const now = Date.now();
+  // um escudo grátis a cada 3 horas, até o limite do nível
+  const sm = shieldMax(g);
+  if (!g.sT || g.shield >= sm) g.sT = now;
+  else while (g.shield < sm && now - g.sT >= SHIELD_MS) { g.shield++; g.sT += SHIELD_MS; }
   const me = maxEnergy(g);
   if (g.energy >= me) { g.eT = now; return; }
   const reg = REGEN_MS * (1 - 0.1 * pb(g, 'coruja') - 0.08 * pb(g, 'panda'));
@@ -251,7 +260,7 @@ export function grant(g: Game, r: any): string {
   if (r.energy) { g.energy += r.energy; t.push(r.energy + ' de energia'); }
   if (r.treats) { g.treats += r.treats; t.push(r.treats + ' petiscos'); }
   if (r.frag) { g.dq.f += r.frag; mission(g, 'frag', r.frag); t.push(r.frag + ' fragmento(s) de ovo'); }
-  if (r.shield) { g.shield = Math.min(3, g.shield + r.shield); t.push('1 escudo'); }
+  if (r.shield) { g.shield = Math.min(shieldMax(g), g.shield + r.shield); t.push('1 escudo'); }
   if (r.chest) { for (let i = 0; i < r.chest; i++) t.push('carta ' + drawCard(g).n); }
   return t.join(', ');
 }
@@ -299,7 +308,7 @@ function spinResolve(g: Game, o: SpinOut): { text: string; next?: 'attack' | 'ra
     case 'coin': { const n = Math.round(600 * m * urso * (1 + Math.random())); g.coins += n; return { text: `Três moedas! +${fmt(n)}` }; }
     case 'sword': return { text: 'Três espadas! Hora de atacar!', next: 'attack' };
     case 'hammer': return { text: 'Três martelos! Hora do saque!', next: 'raid' };
-    case 'shield': g.shield = Math.min(3, g.shield + 1); return { text: 'Escudo novo! Sua vila está mais segura.' };
+    case 'shield': g.shield = Math.min(shieldMax(g), g.shield + 1); return { text: 'Escudo novo! Sua vila está mais segura.' };
     case 'bolt': { const n = 8 * g.bet; g.energy += n; return { text: `Raio de energia! +${n}` }; }
     case 'egg': return { text: 'Fragmentos de ovo: ' + grant(g, { frag: 2 }) };
     case 'dragon': { const n = Math.round(3000 * m * urso); g.coins += n; g.gems += 3; g.dq.f += 3; mission(g, 'frag', 3); return { text: `JACKPOT DE DRAGÕES! +${fmt(n)} moedas, 3 gemas, 3 fragmentos` + towerHit(g, 2) }; }
@@ -348,7 +357,7 @@ export function upgrade(g: Game, i: number): string | null {
   if (g.coins < c) return 'Moedas insuficientes.';
   g.coins -= c; g.b[i]++; mission(g, 'build', 1);
   if (g.b.every((x) => x >= 5)) {
-    g.lvl++; g.b = [0, 0, 0, 0, 0]; g.gems += 8; g.energy = Math.max(g.energy, maxEnergy(g)); g.coins += Math.round(2000 * scale(g));
+    g.lvl++; g.b = [0, 0, 0, 0, 0]; g.gems += 8; g.energy = Math.max(g.energy, maxEnergy(g)); g.shield = Math.min(shieldMax(g), g.shield + 1); g.coins += Math.round(2000 * scale(g));
     return `Vila completa! Bem-vindo a ${world(g).n}. +8 gemas e um bônus de moedas.`;
   }
   return 'Construção melhorada!';
@@ -853,4 +862,20 @@ export function openXTile(g: Game, i: number): string | null {
     g.xmap = { seed: Math.floor(Math.random() * 1e6), open: [], n: g.xmap.n + 1 };
   }
   return txt;
+}
+
+// ---------- Marcos de giros: prêmios por jogar bastante ----------
+export const MARCOS: { n: number; t: string; r: any }[] = [
+  { n: 50, t: '50 giros', r: { energy: 40, treats: 2 } },
+  { n: 150, t: '150 giros', r: { gems: 5, shield: 1 } },
+  { n: 400, t: '400 giros', r: { coins: 30000, sc: true, chest: 2 } },
+  { n: 800, t: '800 giros', r: { gems: 12, energy: 100 } },
+  { n: 1500, t: '1.500 giros', r: { gems: 20, shield: 2, chest: 3 } },
+  { n: 3000, t: '3.000 giros', r: { gems: 40, energy: 300, coins: 150000, sc: true } },
+  { n: 6000, t: '6.000 giros', r: { gems: 80, shield: 3, chest: 5 } },
+];
+export function claimMarco(g: Game, i: number): string {
+  const m = MARCOS[i];
+  if (!m || g.spins < m.n || g.mile.includes(i)) return '';
+  g.mile.push(i); return 'Marco ' + m.t + ': ' + grant(g, m.r);
 }

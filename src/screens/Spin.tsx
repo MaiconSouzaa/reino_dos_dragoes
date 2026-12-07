@@ -4,7 +4,7 @@ import { SvgXml } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useCtx } from '../ctx';
 import {
-  SYM, Sym, spinStart, spinFinish, world, era, maxEnergy, wIdx, BETS, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost,
+  SYM, Sym, spinStart, spinFinish, world, era, maxEnergy, shieldMax, wIdx, BETS, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost,
   liveInvasion, WORLDS, wheelReady, patrolAmount, streakInfo, daily, DAILY,
 } from '../game';
 import { Bar, C, Mute } from '../ui';
@@ -184,7 +184,7 @@ export default function Spin() {
         </Pressable>
 
         <View style={st.row}>
-          <View style={st.half}><Text style={st.big}>{'🛡️'.repeat(g.shield) || '—'}</Text><Mute>Escudos ({g.shield}/3)</Mute></View>
+          <View style={st.half}><Text style={st.big}>{'🛡️'.repeat(g.shield) || '—'}</Text><Mute>Escudos ({g.shield}/{shieldMax(g)})</Mute></View>
           <View style={st.half}>
             <Text style={st.big}>🥚 {d ? `${Math.min(g.dq.f, d.f)}/${d.f}` : '—'}</Text>
             <Mute>{d ? `Resgate de ${d.n}` : 'Todos livres!'}</Mute>

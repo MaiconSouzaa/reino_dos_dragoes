@@ -1,7 +1,7 @@
 import React from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { ACH, DAILY, STREAK, claimAch, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
+import { ACH, DAILY, MARCOS, claimMarco, STREAK, claimAch, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
 import { play } from '../sfx';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 
@@ -59,6 +59,23 @@ export default function Daily() {
       </Panel>
 
       <Panel>
+        <H>Marcos de giros ({g.spins})</H>
+        {MARCOS.map((m, i) => {
+          const got = g.mile.includes(i), ok = g.spins >= m.n;
+          return (
+            <View key={i} style={st.m}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={{ color: got ? C.mute : C.ink, fontWeight: '800' }}>{m.t}</Text>
+                <Bar v={Math.min(g.spins, m.n)} max={m.n} color={C.gold} />
+              </View>
+              <Btn label={got ? 'Feito' : 'Pegar'} kind="teal" disabled={!ok || got} style={{ paddingHorizontal: 14 }}
+                onPress={() => { toast(run((x) => claimMarco(x, i))); play('coin'); }} />
+            </View>
+          );
+        })}
+      </Panel>
+
+      <Panel>
         <H>Conquistas</H>
         {ACH.map((a) => {
           const v = Math.min(a.f(g), a.n); const got = g.ach.includes(a.id); const ok = v >= a.n;
@@ -82,8 +99,10 @@ export default function Daily() {
         <Mute>2. Três espadas deixam você atacar uma vila. Três martelos abrem um saque de tesouro.</Mute>
         <Mute>3. Use as moedas na aba Vila para melhorar as 5 construções e abrir um mundo novo.</Mute>
         <Mute>4. Junte fragmentos de ovo, vença ataques e forje a chave para libertar os dragões.</Mute>
-        <Mute>5. Escudos protegem sua vila de invasões. Se perder moedas, a vingança paga o dobro.</Mute>
+        <Mute>5. Escudos protegem sua vila de invasões. Você ganha 1 escudo a cada 3 horas, e o limite sobe a cada 2 vilas concluídas (até 10). Se perder moedas, a vingança paga o dobro.</Mute>
         <Mute>6. O botão AUTO gira sozinho até a energia acabar ou algo importante acontecer.</Mute>
+        <Mute>• Mapa, Caverna e Aventura: explore, ache ovos de dragão, abra baús e mande expedições. Tudo isso sem gastar energia.</Mute>
+        <Mute>• Natal: enfrente o Papai Noel Sombrio e explore o mapa dele com super bônus. A aposta pode ir até x250.</Mute>
         <Mute>7. Volte todo dia: bônus de login, missões, roleta, baú e a Torre dos Chefes renovam.</Mute>
       </Panel>
 

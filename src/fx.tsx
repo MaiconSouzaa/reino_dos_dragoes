@@ -116,8 +116,9 @@ const shade2 = (c: string) => {
   const n = parseInt(c.slice(1), 16), f = (v: number) => Math.round(v * 0.7).toString(16).padStart(2, '0');
   return '#' + f((n >> 16) & 255) + f((n >> 8) & 255) + f(n & 255);
 };
-export function FlyingDragons() {
-  return <>{FLY.map((f, i) => <Flyer key={i} {...f} />)}</>;
+// Os dragões que você libertou ou chocou aparecem voando pela tela
+export function FlyingDragons({ colors }: { colors?: string[] }) {
+  return <>{FLY.map((f, i) => <Flyer key={i + (colors?.[i] ?? '')} {...f} c={colors?.[i] ?? f.c} />)}</>;
 }
 
 // ---------- Natal ----------

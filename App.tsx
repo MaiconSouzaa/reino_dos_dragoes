@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { GameCtx, Modal } from './src/ctx';
 import {
-  Game, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
+  Game, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, shieldMax, DRAGONS, CAVE_DRAGONS, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
 } from './src/game';
 import { C } from './src/ui';
 import { Icon } from './src/Art';
@@ -181,11 +181,11 @@ function GameApp({ onReady }: { onReady: () => void }) {
           <Animated.View style={[st.chip, { transform: [{ scale: pop }] }]}><Icon name="coin" size={22} /><Text style={st.res}>{fmt(g.coins)}</Text></Animated.View>
           <View style={st.chip}><Icon name="gem" size={22} /><Text style={st.res}>{g.gems}</Text></View>
           <View style={st.chip}><Icon name="bolt" size={22} /><Text style={st.res}>{g.energy}</Text></View>
-          <View style={st.chip}><Icon name="shield" size={22} /><Text style={st.res}>{g.shield}</Text></View>
+          <View style={st.chip}><Icon name="shield" size={22} /><Text style={st.res}>{g.shield}/{shieldMax(g)}</Text></View>
           {float && <View style={st.floatBox} pointerEvents="none"><FloatText key={float.k} text={float.t} /></View>}
         </View>
         <View style={{ flex: 1 }}><Screen /></View>
-        <FlyingDragons />
+        <FlyingDragons colors={[...g.dragons.map((id) => DRAGONS.find((d) => d.id === id)?.col), ...g.cave.dr.map((id) => CAVE_DRAGONS.find((d) => d.id === id)?.col)].filter(Boolean) as string[]} />
         {g.xmas && <SnowFall />}
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.nav} contentContainerStyle={{ paddingBottom: 16, paddingTop: 6 }}>
