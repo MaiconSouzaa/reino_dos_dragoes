@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { GameCtx, Modal } from './src/ctx';
 import {
-  Game, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, shieldMax, DRAGONS, CAVE_DRAGONS, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
+  Game, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, arenaState, scratchReady, shieldMax, DRAGONS, CAVE_DRAGONS, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
 } from './src/game';
 import { C } from './src/ui';
 import { Icon } from './src/Art';
@@ -22,6 +22,7 @@ import Daily from './src/screens/Daily';
 import Aventura from './src/screens/Aventura';
 import Mapa from './src/screens/Mapa';
 import Natal from './src/screens/Natal';
+import Arena from './src/screens/Arena';
 import Caverna from './src/screens/Caverna';
 import Tower from './src/screens/Tower';
 import Shop from './src/screens/Shop';
@@ -33,6 +34,7 @@ import { AttackModal, ChestModal, InfoModal, InvasionModal, RaidModal } from './
 const KEY = 'reino_dos_dragoes_v1';
 const TABS = [
   { id: 'spin', label: 'Giro', icon: '🎰' },
+  { id: 'arena', label: 'Arena', icon: '🏟️' },
   { id: 'natal', label: 'Natal', icon: '🎅' },
   { id: 'adv', label: 'Aventura', icon: '🧭' },
   { id: 'map', label: 'Mapa', icon: '🗺️' },
@@ -161,6 +163,7 @@ function GameApp({ onReady }: { onReady: () => void }) {
     dragons: canRescue(g) || patrolAmount(g) > 500,
     pets: g.treats > 0,
     cards: Date.now() >= g.chestT,
+    arena: arenaState(g, now).n >= 3 || scratchReady(g, now),
     natal: g.energy >= 25 || stepState(g, now).n >= 4,
     map: stepState(g, now).n >= 4,
     cave: torchState(g, now).n >= 1 || g.cave.inc.some((e) => e.d && now >= e.t) || caveIncome(g, now) > 3000,
@@ -169,7 +172,7 @@ function GameApp({ onReady }: { onReady: () => void }) {
     daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
-  const Screen = { spin: Spin, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, arena: Arena, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>

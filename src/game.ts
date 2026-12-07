@@ -180,6 +180,8 @@ export type Game = {
   rankWk: string;
   name: string;
   friends: string[];
+  arena: { tix: number; t: number; wins: number; streak: number; cup: number };
+  scratchT: number;
   items: Record<string, number>;
   luck: number;
   maps: Record<string, { seed: number; open: number[]; n: number }>;
@@ -205,7 +207,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -1066,4 +1068,104 @@ export function useItem(g: Game, id: string): string[] | null {
     case 'estrela': take(); g.gems += 3; return ['🌠 +3 gemas'];
     default: return null; // a bússola é usada dentro do mapa
   }
+}
+
+// ---------- Arena de Dragões: batalhas com elementos, sem gastar energia ----------
+export const ARENA_MAX = 5, ARENA_MS = 25 * 6e4;
+export const ELS: Record<string, { n: string; e: string; col: string; beats: string[] }> = {
+  fogo: { n: 'Fogo', e: '🔥', col: '#ff6a2a', beats: ['gelo'] },
+  gelo: { n: 'Gelo', e: '❄️', col: '#5cc8ff', beats: ['terra'] },
+  terra: { n: 'Terra', e: '🌿', col: '#6fd36a', beats: ['raio'] },
+  raio: { n: 'Raio', e: '⚡', col: '#ffd23a', beats: ['fogo'] },
+  sombra: { n: 'Sombra', e: '🌑', col: '#a06bd1', beats: ['luz'] },
+  luz: { n: 'Luz', e: '✨', col: '#fff0a0', beats: ['sombra'] },
+};
+const EL_OF: Record<string, string> = {
+  ember: 'fogo', glacius: 'gelo', verdia: 'terra', tempestra: 'raio', nyx: 'sombra', solara: 'luz', mares: 'gelo', cinza: 'sombra', rubi: 'fogo', eclipse: 'sombra',
+  cristal: 'gelo', magma: 'fogo', rosa: 'luz', obsidiana: 'sombra', abissal: 'gelo', ouroantigo: 'terra', espectro: 'sombra', primordial: 'luz',
+  jade: 'terra', ambar: 'fogo', safira: 'raio', ametista: 'sombra', vulcano: 'fogo', tempestade: 'raio', sombra: 'sombra', celestial: 'luz',
+};
+export const LEAGUES = [{ n: 'Bronze', e: '🥉', min: 0 }, { n: 'Prata', e: '🥈', min: 200 }, { n: 'Ouro', e: '🥇', min: 500 }, { n: 'Diamante', e: '💎', min: 1000 }, { n: 'Dragão Lendário', e: '🐲', min: 2000 }];
+export const leagueOf = (cup: number) => [...LEAGUES].reverse().find((l) => cup >= l.min)!;
+export type Fighter = { id: string; n: string; col: string; el: string; pow: number };
+export function fighters(g: Game): Fighter[] {
+  const out: Fighter[] = [];
+  g.dragons.forEach((id) => { const d = DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'fogo', pow: 100 + DRAGONS.indexOf(d) * 45 }); });
+  const rp: Record<string, number> = { Comum: 80, Raro: 130, Épico: 200, Lendário: 320 };
+  g.cave.dr.forEach((id) => { const d = CAVE_DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'terra', pow: rp[d.ra] ?? 80 }); });
+  return out.map((f) => ({ ...f, pow: Math.round(f.pow * (1 + 0.1 * g.lvl)) }));
+}
+export function arenaState(g: Game, now = Date.now()) {
+  const add = Math.floor((now - g.arena.t) / ARENA_MS);
+  const n = g.arena.tix >= ARENA_MAX ? g.arena.tix : Math.min(ARENA_MAX, g.arena.tix + Math.max(0, add));
+  return { n, next: n >= ARENA_MAX ? 0 : ARENA_MS - ((now - g.arena.t) % ARENA_MS) };
+}
+export type Round = { w: 'me' | 'foe'; d: number; crit: boolean; hm: number; hf: number; adv: number };
+const mult = (a: string, b: string) => (ELS[a].beats.includes(b) ? 1.5 : ELS[b].beats.includes(a) ? 0.7 : 1);
+const FOES: Record<string, string[]> = { fogo: ['Cinderax', 'Brasador'], gelo: ['Frostil', 'Glaciar'], terra: ['Rochedo', 'Musgoso'], raio: ['Voltrix', 'Trovão'], sombra: ['Umbra', 'Noturno'], luz: ['Lúmen', 'Aurora'] };
+export function arenaBattle(g: Game, fid: string, tac: 'atk' | 'def' | 'fury') {
+  const f = fighters(g).find((x) => x.id === fid);
+  const now = Date.now(), s = arenaState(g, now);
+  if (!f || s.n < 1) return null;
+  g.arena.tix = s.n - 1;
+  g.arena.t = s.n >= ARENA_MAX ? now : g.arena.t + Math.floor((now - g.arena.t) / ARENA_MS) * ARENA_MS;
+  const els = Object.keys(ELS), fel = els[Math.floor(Math.random() * els.length)];
+  const fpow = Math.round((85 + g.arena.cup * 0.1) * (1 + 0.1 * g.lvl) * (0.8 + Math.random() * 0.45));
+  const foe = { n: FOES[fel][Math.floor(Math.random() * 2)], el: fel, col: ELS[fel].col, pow: fpow };
+  let hm = f.pow * 6 * (tac === 'atk' ? 0.9 : tac === 'def' ? 1.3 : 1), hf = fpow * 6;
+  const hm0 = hm, hf0 = hf, log: Round[] = [];
+  const critP = tac === 'fury' ? 0.35 : 0.12;
+  for (let i = 0; i < 16 && hm > 0 && hf > 0; i++) {
+    const me = i % 2 === 0, atk = me ? f : foe, dfn = me ? foe : f;
+    const adv = mult(atk.el, dfn.el), crit = Math.random() < (me ? critP : 0.12);
+    const d = Math.round(atk.pow * (0.55 + Math.random() * 0.4) * adv * (me ? (tac === 'atk' ? 1.2 : tac === 'def' ? 0.95 : 1) : 1) * (crit ? 1.8 : 1));
+    if (me) hf -= d; else hm -= d;
+    log.push({ w: me ? 'me' : 'foe', d, crit, hm: Math.max(0, hm / hm0), hf: Math.max(0, hf / hf0), adv });
+  }
+  const win = hm / hm0 >= hf / hf0 || hf <= 0;
+  const rew: string[] = [];
+  if (win) {
+    g.arena.cup += 25; g.arena.streak++; g.arena.wins++;
+    const co = Math.round(6000 * scale(g) * (1 + 0.15 * Math.min(g.arena.streak, 10))); g.coins += co; rew.push('🪙 ' + fmt(co));
+    if (Math.random() < 0.25) { g.gems += 2; rew.push('💎 2'); }
+    if (Math.random() < 0.5) { const c = drawCard(g); rew.push(c.e + ' ' + c.n); }
+    if (g.arena.streak % 5 === 0) { rew.push('🔥 SEQUÊNCIA de ' + g.arena.streak + '!', ...bauRewards(g, 1)); }
+    else rew.push(...dropItems(g, 0.25));
+  } else {
+    g.arena.cup = Math.max(0, g.arena.cup - 12); g.arena.streak = 0;
+    const co = Math.round(800 * scale(g)); g.coins += co; rew.push('🪙 ' + fmt(co) + ' (consolo)');
+  }
+  return { log, win, foe, me: f, rew, cup: g.arena.cup };
+}
+
+// ---------- Raspadinha mágica ----------
+export const SCR = [
+  { s: '🪙', n: 'Moedas' }, { s: '💎', n: 'Gemas' }, { s: '⚡', n: 'Energia' }, { s: '🃏', n: 'Cartas' }, { s: '🐲', n: 'Ovo' }, { s: '🎁', n: 'Baú' },
+];
+export const SCRATCH_MS = 4 * 36e5;
+export const scratchReady = (g: Game, now = Date.now()) => now >= g.scratchT;
+export function scratch(g: Game, paid: boolean): { cells: string[]; win: string | null; text: string } | null {
+  const now = Date.now();
+  if (paid) { if (g.gems < 3) return null; g.gems -= 3; }
+  else { if (now < g.scratchT) return null; g.scratchT = now + SCRATCH_MS; }
+  const win = Math.random() < 0.4 ? SCR[Math.floor(Math.random() * SCR.length)].s : null;
+  const cells: string[] = [];
+  const cnt: Record<string, number> = {};
+  const put = (sym: string) => { cells.push(sym); cnt[sym] = (cnt[sym] || 0) + 1; };
+  if (win) for (let i = 0; i < 3; i++) put(win);
+  while (cells.length < 9) {
+    const c = SCR[Math.floor(Math.random() * SCR.length)].s;
+    if ((cnt[c] || 0) >= 2 || c === win) continue;
+    put(c);
+  }
+  cells.sort(() => Math.random() - 0.5);
+  let text = 'Não foi dessa vez... mas ganhou 1 petisco.';
+  if (!win) g.treats++;
+  else if (win === '🪙') text = 'Moedas! ' + grant(g, { coins: 15000, sc: true });
+  else if (win === '💎') { g.gems += 5; text = 'Gemas! +5'; }
+  else if (win === '⚡') { g.energy += 100; text = 'Energia! +100'; }
+  else if (win === '🃏') text = 'Cartas! ' + grant(g, { chest: 3 });
+  else if (win === '🐲') text = 'Ovo de dragão! ' + giveEgg(g);
+  else text = 'Baú! ' + bauRewards(g, 2).join(', ');
+  return { cells, win, text };
 }

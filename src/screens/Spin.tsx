@@ -10,7 +10,7 @@ import {
 import { Bar, C, Mute } from '../ui';
 import { Icon, Scene } from '../Art';
 import { spinBtnSvg } from '../art';
-import { Banner, CoinRain } from '../fx';
+import { Banner, Burst, CoinRain } from '../fx';
 import { play } from '../sfx';
 
 const KEYS = Object.keys(SYM) as Sym[];
@@ -63,8 +63,20 @@ export default function Spin() {
     if (!spinning) spinRef.current();
   };
 
+  const flash = useRef(new Animated.Value(0)).current;
+  const [fx, setFx] = useState<{ k: number; e: string[] } | null>(null);
   const celebrate = (text: string, n: number) => {
     setBanner({ k: Date.now(), t: text });
+    const big = n >= 26;
+    setFx({ k: Date.now(), e: big ? ['🐲', '🔥', '💎', '⭐', '✨', '🪙'] : n > 0 ? ['🪙', '✨', '⭐'] : ['⭐', '✨'] });
+    flash.setValue(0);
+    Animated.sequence([
+      Animated.timing(flash, { toValue: 1, duration: 90, useNativeDriver: true }),
+      Animated.timing(flash, { toValue: 0.2, duration: 120, useNativeDriver: true }),
+      Animated.timing(flash, { toValue: big ? 0.9 : 0.5, duration: 80, useNativeDriver: true }),
+      Animated.timing(flash, { toValue: 0, duration: 500, useNativeDriver: true }),
+    ]).start();
+    setTimeout(() => alive.current && setFx(null), 1500);
     setRainN(n); setRain(Date.now());
     setTimeout(() => alive.current && setRain(0), 2600);
     setTimeout(() => alive.current && setBanner(null), 1700);
@@ -192,6 +204,8 @@ export default function Spin() {
         </View>
       </ScrollView>
       {rain > 0 && rainN > 0 && <View style={StyleSheet.absoluteFill} pointerEvents="none"><CoinRain key={rain} count={rainN} /></View>}
+      {fx && <Burst k={fx.k} emojis={fx.e} n={22} radius={190} />}
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#fff6c8', opacity: flash.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) }]} />
       {banner && <Banner key={banner.k} text={banner.t} />}
     </View>
   );
