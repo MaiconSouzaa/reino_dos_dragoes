@@ -182,6 +182,11 @@ export type Game = {
   friends: string[];
   arena: { tix: number; t: number; wins: number; streak: number; cup: number };
   scratchT: number;
+  ess: number;
+  dev: Record<string, number>;
+  garden: { k: number; t: number }[];
+  story: number;
+  tut: boolean;
   items: Record<string, number>;
   luck: number;
   maps: Record<string, { seed: number; open: number[]; n: number }>;
@@ -207,7 +212,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -279,6 +284,7 @@ export function grant(g: Game, r: any): string {
   if (r.coins) { const n = Math.round(r.coins * (r.sc ? scale(g) : 1)); g.coins += n; t.push(fmt(n) + ' moedas'); }
   if (r.gems) { g.gems += r.gems; t.push(r.gems + ' gemas'); }
   if (r.energy) { g.energy += r.energy; t.push(r.energy + ' de energia'); }
+  if (r.ess) { g.ess += r.ess; t.push('🔮 ' + r.ess + ' de essência'); }
   if (r.treats) { g.treats += r.treats; t.push(r.treats + ' petiscos'); }
   if (r.frag) { g.dq.f += r.frag; mission(g, 'frag', r.frag); t.push(r.frag + ' fragmento(s) de ovo'); }
   if (r.shield) { g.shield = Math.min(shieldMax(g), g.shield + r.shield); t.push('1 escudo'); }
@@ -629,6 +635,7 @@ function bauRewards(g: Game, k: number): string[] {
   if (b.gems) { g.gems += b.gems; out.push('💎 ' + b.gems); }
   if (b.egg) out.push('🥚 ' + giveEgg(g));
   out.push(...dropItems(g, b.it));
+  { const e = 3 * (k + 1); g.ess += e; out.push('🔮 ' + e + ' de essência'); }
   if (Math.random() < b.pet) {
     const free = PETS.filter((p) => !g.pets[p.id]);
     if (free.length) { const p = free[Math.floor(Math.random() * free.length)]; g.pets[p.id] = { l: 1, x: 0 }; out.push('NOVO MASCOTE: ' + p.e + ' ' + p.n + '!'); }
@@ -677,9 +684,9 @@ export function cavar(g: Game): string | null {
 }
 
 export const EXPS = [
-  { n: 'Patrulha curta', e: '🧭', min: 5, r: { coins: 3000, sc: true, chest: 1 } },
-  { n: 'Caverna profunda', e: '⛏️', min: 30, r: { coins: 12000, sc: true, energy: 40, chest: 2 } },
-  { n: 'Ninho distante', e: '🐲', min: 120, r: { coins: 40000, sc: true, energy: 120, gems: 4, chest: 3 } },
+  { n: 'Patrulha curta', e: '🧭', min: 5, r: { coins: 3000, sc: true, chest: 1, ess: 3 } },
+  { n: 'Caverna profunda', e: '⛏️', min: 30, r: { coins: 12000, sc: true, energy: 40, chest: 2, ess: 10 } },
+  { n: 'Ninho distante', e: '🐲', min: 120, r: { coins: 40000, sc: true, energy: 120, gems: 4, chest: 3, ess: 30 } },
 ];
 export function startExp(g: Game, slot: number, k: number): boolean {
   const s = g.exp[slot];
@@ -1087,13 +1094,17 @@ const EL_OF: Record<string, string> = {
 };
 export const LEAGUES = [{ n: 'Bronze', e: '🥉', min: 0 }, { n: 'Prata', e: '🥈', min: 200 }, { n: 'Ouro', e: '🥇', min: 500 }, { n: 'Diamante', e: '💎', min: 1000 }, { n: 'Dragão Lendário', e: '🐲', min: 2000 }];
 export const leagueOf = (cup: number) => [...LEAGUES].reverse().find((l) => cup >= l.min)!;
-export type Fighter = { id: string; n: string; col: string; el: string; pow: number };
+export type Fighter = { id: string; n: string; col: string; el: string; pow: number; lv: number; stage: number };
+export const STAGES = ['Filhote', 'Jovem', 'Adulto', 'Ancião'];
+export const stageOf = (l: number) => (l < 5 ? 0 : l < 10 ? 1 : l < 15 ? 2 : 3);
+export const EVO_MAX = 20;
+export const evoCost = (l: number) => 10 + l * 8;
 export function fighters(g: Game): Fighter[] {
   const out: Fighter[] = [];
   g.dragons.forEach((id) => { const d = DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'fogo', pow: 100 + DRAGONS.indexOf(d) * 45 }); });
   const rp: Record<string, number> = { Comum: 80, Raro: 130, Épico: 200, Lendário: 320 };
   g.cave.dr.forEach((id) => { const d = CAVE_DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'terra', pow: rp[d.ra] ?? 80 }); });
-  return out.map((f) => ({ ...f, pow: Math.round(f.pow * (1 + 0.1 * g.lvl)) }));
+  return out.map((f) => { const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv)) }; });
 }
 export function arenaState(g: Game, now = Date.now()) {
   const add = Math.floor((now - g.arena.t) / ARENA_MS);
@@ -1125,7 +1136,7 @@ export function arenaBattle(g: Game, fid: string, tac: 'atk' | 'def' | 'fury') {
   const win = hm / hm0 >= hf / hf0 || hf <= 0;
   const rew: string[] = [];
   if (win) {
-    g.arena.cup += 25; g.arena.streak++; g.arena.wins++;
+    g.arena.cup += 25; g.arena.streak++; g.arena.wins++; g.ess += 4; rew.push('🔮 4 de essência');
     const co = Math.round(6000 * scale(g) * (1 + 0.15 * Math.min(g.arena.streak, 10))); g.coins += co; rew.push('🪙 ' + fmt(co));
     if (Math.random() < 0.25) { g.gems += 2; rew.push('💎 2'); }
     if (Math.random() < 0.5) { const c = drawCard(g); rew.push(c.e + ' ' + c.n); }
@@ -1168,4 +1179,62 @@ export function scratch(g: Game, paid: boolean): { cells: string[]; win: string 
   else if (win === '🐲') text = 'Ovo de dragão! ' + giveEgg(g);
   else text = 'Baú! ' + bauRewards(g, 2).join(', ');
   return { cells, win, text };
+}
+
+// ---------- Evolução dos dragões (usa essência) ----------
+export function evolve(g: Game, id: string): string {
+  if (!fighters(g).some((f) => f.id === id)) return '';
+  const l = g.dev[id] || 0;
+  if (l >= EVO_MAX) return 'Esse dragão já está no nível máximo!';
+  const c = evoCost(l);
+  if (g.ess < c) return 'Precisa de ' + c + ' de essência.';
+  g.ess -= c; g.dev[id] = l + 1;
+  const st = stageOf(l + 1);
+  return stageOf(l) !== st ? `EVOLUÇÃO! Agora é um dragão ${STAGES[st]}!` : `Nível ${l + 1}! Mais forte nas batalhas.`;
+}
+
+// ---------- Jardim dos Dragões: plante e colha enquanto está fora ----------
+export const PLANTS = [
+  { n: 'Flor de Brasa', e: '🌺', min: 10, cost: 1500, r: { coins: 6000, sc: true } },
+  { n: 'Cogumelo de Energia', e: '🍄', min: 30, cost: 4000, r: { energy: 50, ess: 3 } },
+  { n: 'Árvore de Gemas', e: '🌳', min: 120, cost: 10000, r: { gems: 3, ess: 8 } },
+  { n: 'Rosa Dracônica', e: '🥀', min: 360, cost: 25000, r: { gems: 5, ess: 20, chest: 3 } },
+];
+export const plantCost = (g: Game, k: number) => Math.round(PLANTS[k].cost * scale(g));
+export function plant(g: Game, slot: number, k: number): string {
+  const s = g.garden[slot];
+  if (!s || s.k !== -1) return '';
+  const c = plantCost(g, k);
+  if (g.coins < c) return 'Moedas insuficientes.';
+  g.coins -= c; g.garden[slot] = { k, t: Date.now() + PLANTS[k].min * 6e4 };
+  return 'Plantado!';
+}
+export function harvest(g: Game, slot: number): string | null {
+  const s = g.garden[slot];
+  if (!s || s.k < 0 || Date.now() < s.t) return null;
+  const r = grant(g, PLANTS[s.k].r) + dropItems(g, s.k >= 2 ? 0.5 : 0).map((x) => ', ' + x).join('');
+  g.garden[slot] = { k: -1, t: 0 };
+  return r;
+}
+
+// ---------- História do Reino ----------
+export const STORY = [
+  { t: 'O Ovo Misterioso', x: 'Numa noite de lua vermelha, um ovo brilhante apareceu na porta da sua vila. Os anciões dizem que os dragões do reino foram aprisionados pelo Rei Lich. Só um herói de coragem pode libertá-los.' },
+  { t: 'A Vila de Natal', x: 'Você chega a uma vila coberta de neve. Lá, um velho de barba branca guarda presentes... e um segredo: nem todo Papai Noel é bonzinho. Cuidado com o chefe de Natal!' },
+  { t: 'O Deserto de Ouro', x: 'Sob o sol, as areias escondem ruínas e ovos antigos. Um mercador sussurra: "Quem junta fragmentos suficientes forja a chave das masmorras."' },
+  { t: 'Picos Gelados', x: 'Nos picos, o vento canta o nome de Glacius. O dragão de gelo está preso, e seu rugido faz as montanhas tremerem a cada noite.' },
+  { t: 'O Pântano que Observa', x: 'Olhos brilham entre as folhas. As criaturas do pântano guardam cartas raras, mas só entregam a quem as vence em batalha de verdade.' },
+  { t: 'Fogo no Vulcão', x: 'O vulcão ruge. Ember, o primeiro dragão, nasceu aqui. Dizem que quem o salvar ganha para sempre o respeito do fogo.' },
+  { t: 'Cidades sob as Ondas', x: 'No fundo do mar, torres de coral guardam o dragão Marés. Os tritões pedem em troca: pérolas, moedas e muita paciência.' },
+  { t: 'Reino das Nuvens', x: 'Acima da tempestade, Tempestra dança entre os raios. Os ventos contam que a chave final está mais perto do que você pensa.' },
+  { t: 'A Cidade que Voa', x: 'Engrenagens e velas erguem uma cidade inteira no céu. Seus engenheiros constroem armaduras para dragões, mas cobram caro.' },
+  { t: 'A Cripta Sombria', x: 'Nyx vive onde a luz não chega. O Rei Lich sussurra do fundo da cripta: "Nenhum herói chega tão longe." Prove que ele está errado.' },
+  { t: 'Bosque Encantado', x: 'Fadas e unicórnios guardam a última pista sobre o ninho original dos dragões. Siga os vaga-lumes.' },
+  { t: 'O Ninho Original', x: 'No topo do mundo, Solara espera. Quando você chega, todos os dragões que salvou sobrevoam o céu em sua homenagem. O reino é seu, herói. Mas novas aventuras já chamam...' },
+];
+export function claimStory(g: Game): { t: string; x: string; r: string } | null {
+  const i = g.story;
+  if (i >= STORY.length || g.lvl < i) return null;
+  g.story = i + 1;
+  return { ...STORY[i], r: grant(g, { gems: 3 + i, ess: 5 + i * 2, coins: 5000 * (i + 1), sc: true }) };
 }

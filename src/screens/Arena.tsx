@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { ARENA_MAX, ELS, LEAGUES, Round, SCR, arenaBattle, arenaState, clock, fighters, leagueOf, scratch, scratchReady } from '../game';
+import { ARENA_MAX, ELS, EVO_MAX, LEAGUES, Round, STAGES, SCR, arenaBattle, evoCost, evolve, arenaState, clock, fighters, leagueOf, scratch, scratchReady } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 import { Icon } from '../Art';
 import { CoinRain } from '../fx';
@@ -99,8 +99,9 @@ export default function Arena() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {fs.map((f) => (
               <Pressable key={f.id} disabled={busy} onPress={() => setSel(f.id)} style={[st.fc, (me?.id === f.id) && { borderColor: C.gold, backgroundColor: C.panel2 }]}>
-                <Icon name="dragon" size={50} color={f.col} />
+                <Icon name="dragon" size={46 + f.stage * 6} color={f.col} />
                 <Text style={st.fn}>{f.n}</Text>
+                <Text style={{ color: C.mute, fontSize: 10 }}>Nv {f.lv} · {STAGES[f.stage]}</Text>
                 <Text style={{ color: ELS[f.el].col, fontSize: 11, fontWeight: '800' }}>{ELS[f.el].e} {ELS[f.el].n} · ⚔️{f.pow}</Text>
               </Pressable>
             ))}
@@ -113,6 +114,14 @@ export default function Arena() {
               </Pressable>
             ))}
           </View>
+          {me && (
+            <Panel style={{ borderColor: '#a06bd1' }}>
+              <H>🔮 Evoluir {me.n} · Nv {me.lv}/{EVO_MAX} ({STAGES[me.stage]})</H>
+              <Mute>Essência: {g.ess}. Cada nível dá +12% de poder. Aos níveis 5, 10 e 15 ele muda de estágio e fica maior. A essência vem de batalhas, baús, expedições e do Jardim.</Mute>
+              <Btn label={me.lv >= EVO_MAX ? 'Nível máximo' : `Evoluir · 🔮 ${evoCost(me.lv)}`} kind="teal" disabled={busy || me.lv >= EVO_MAX || g.ess < evoCost(me.lv)}
+                onPress={() => { const m = run((x) => evolve(x, me.id)); toast(m); play(m.startsWith('EVOLU') ? 'jackpot' : 'level'); }} />
+            </Panel>
+          )}
           <Btn label={busy ? 'Lutando...' : `Lutar! 🎟️ 1`} disabled={busy || s.n < 1} onPress={fight} />
         </>
       )}
@@ -125,7 +134,7 @@ export default function Arena() {
             <View style={{ flex: 1 }}><Text style={[st.nm, { textAlign: 'right' }]}>{res.foe.n} {ELS[res.foe.el].e}</Text><Bar v={bars.f * 100} max={100} color="#e5483b" /></View>
           </View>
           <Animated.View style={[st.dl, { transform: [{ translateX: Animated.add(lungeM, shakeM) }] }]}>
-            <Icon name="dragon" size={96} color={res.me.col} />
+            <Icon name="dragon" size={78 + res.me.stage * 10} color={res.me.col} />
           </Animated.View>
           <Animated.View style={[st.dr, { transform: [{ translateX: Animated.add(lungeF, shakeF) }, { scaleX: -1 }] }]}>
             <Icon name="dragon" size={96} color={res.foe.col} />

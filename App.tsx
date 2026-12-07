@@ -23,6 +23,7 @@ import Aventura from './src/screens/Aventura';
 import Mapa from './src/screens/Mapa';
 import Natal from './src/screens/Natal';
 import Arena from './src/screens/Arena';
+import Tutorial from './src/screens/Tutorial';
 import Caverna from './src/screens/Caverna';
 import Tower from './src/screens/Tower';
 import Shop from './src/screens/Shop';
@@ -49,7 +50,7 @@ const TABS = [
   { id: 'daily', label: 'Missões', icon: '📅' },
 ] as const;
 
-function GameApp({ onReady }: { onReady: () => void }) {
+function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }) {
   const [g, setG] = useState<Game | null>(null);
   const gRef = useRef<Game | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -203,6 +204,7 @@ function GameApp({ onReady }: { onReady: () => void }) {
         {modal?.type === 'attack' && <AttackModal />}
         {modal?.type === 'raid' && <RaidModal />}
         {modal?.type === 'invasion' && <InvasionModal body={modal.body} />}
+        {!introOn && !g.tut && !modal && <Tutorial onDone={() => { run((x) => { x.tut = true; }); setTab('spin'); }} />}
         {modal?.type === 'chest' && <ChestModal title={modal.title} items={modal.items} tier={modal.tier} />}
         {modal?.type === 'info' && <InfoModal title={modal.title} body={modal.body} />}
       </SafeAreaView>
@@ -232,7 +234,7 @@ export default function App() {
   return (
     <View style={{ flex: 1, backgroundColor: '#0b0418', alignItems: 'center' }}>
       <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 520 : undefined, backgroundColor: '#1a0a2e' }}>
-        <GameApp onReady={() => setReady(true)} />
+        <GameApp onReady={() => setReady(true)} introOn={intro} />
         {intro && <Intro ready={ready} onDone={() => setIntro(false)} />}
       </View>
     </View>

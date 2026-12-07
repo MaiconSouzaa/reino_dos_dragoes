@@ -195,3 +195,47 @@ export function Burst({ k, emojis, n = 14, radius = 150 }: { k: number; emojis: 
     </View>
   );
 }
+
+// ---------- Clima e hora do dia ----------
+export function weatherNow(): { night: boolean; rain: boolean; storm: boolean; label: string } {
+  const d = new Date(), h = d.getHours();
+  const night = h >= 19 || h < 5;
+  const seed = (d.getDate() * 7 + h) % 6;
+  const rain = seed === 0 || seed === 3;
+  const storm = rain && seed === 3;
+  return { night, rain, storm, label: (night ? '🌙 Noite' : '☀️ Dia') + (storm ? ' · ⛈️ Tempestade' : rain ? ' · 🌧️ Chuva' : '') };
+}
+function Drop({ i, h }: { i: number; h: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const go = () => { v.setValue(0); Animated.timing(v, { toValue: 1, duration: 700 + (i % 4) * 150, delay: (i * 90) % 700, easing: Easing.linear, useNativeDriver: true }).start(go); };
+    go();
+  }, []);
+  return (
+    <Animated.View style={{ position: 'absolute', top: -14, left: `${(i * 37) % 100}%`, width: 2, height: 14, backgroundColor: '#bfe0ff', opacity: 0.6,
+      transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, h + 20] }) }, { rotate: '12deg' }] }} />
+  );
+}
+// Camada de clima sobre a vila: escurece à noite, chove e solta raios na tempestade
+export function Weather({ height }: { height: number }) {
+  const w = useMemo(() => weatherNow(), []);
+  const bolt = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!w.storm) return;
+    const t = setInterval(() => Animated.sequence([
+      Animated.timing(bolt, { toValue: 0.7, duration: 60, useNativeDriver: true }),
+      Animated.timing(bolt, { toValue: 0.15, duration: 70, useNativeDriver: true }),
+      Animated.timing(bolt, { toValue: 0.5, duration: 50, useNativeDriver: true }),
+      Animated.timing(bolt, { toValue: 0, duration: 350, useNativeDriver: true }),
+    ]).start(), 4200);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 16, overflow: 'hidden' }]}>
+      {w.night && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0a1040', opacity: 0.38 }]} />}
+      {w.rain && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#1a2a3a', opacity: 0.18 }]} />}
+      {w.rain && Array.from({ length: 26 }, (_, i) => <Drop key={i} i={i} h={height} />)}
+      {w.storm && <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#e9e4ff', opacity: bolt }]} />}
+    </View>
+  );
+}

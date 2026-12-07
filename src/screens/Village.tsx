@@ -5,6 +5,7 @@ import { BN, WORLDS, wIdx, cost, era, fmt, upgrade, world } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 import VillageScene from '../Art';
 import { play } from '../sfx';
+import { Weather, weatherNow } from '../fx';
 
 export default function Village() {
   const { g, run, toast, openModal } = useCtx();
@@ -31,9 +32,13 @@ export default function Village() {
         <Text style={st.progN}>{total}/25</Text>
         <Text style={st.progT}>🎁</Text>
       </View>
-      <VillageScene height={330} world={wIdx(g.lvl)} levels={g.b}
+      <View>
+        <VillageScene height={330} world={wIdx(g.lvl)} levels={g.b}
         labels={g.b.map((l, i) => ({ price: fmt(cost(g, i)), stars: l, ok: l < 5 && g.coins >= cost(g, i), maxed: l >= 5 }))}
         onPick={(i) => g.b[i] < 5 && g.coins >= cost(g, i) ? up(i) : toast(g.b[i] >= 5 ? 'Já está no máximo!' : 'Moedas insuficientes.')} />
+        <Weather height={330} />
+      </View>
+      <Mute>{weatherNow().label}</Mute>
       <Mute>Toque em um prédio para melhorar. O canteiro de obras vira casa, e depois ganha bandeira e brilho dourado.</Mute>
       {BN.map((n, i) => (
         <Panel key={n} style={st.item}>

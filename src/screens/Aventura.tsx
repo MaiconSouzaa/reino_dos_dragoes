@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { BAU, EXPS, ITEMS, useItem, MINA_MAX, buyBau, cavar, clock, collectExp, minaState, openBau, speedBau, speedCost, startExp } from '../game';
+import { BAU, EXPS, ITEMS, PLANTS, harvest, plant, plantCost, useItem, MINA_MAX, buyBau, cavar, clock, collectExp, minaState, openBau, speedBau, speedCost, startExp } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { play } from '../sfx';
 
@@ -91,6 +91,34 @@ export default function Aventura() {
           );
         })}
         {Object.values(g.items).every((n) => !n) && <Mute>Mochila vazia por enquanto.</Mute>}
+      </Panel>
+
+      <Panel>
+        <H>🌱 Jardim dos Dragões</H>
+        <Mute>Plante e volte depois para colher. Rende moedas, energia, gemas e essência (para evoluir dragões).</Mute>
+        {g.garden.map((s, i) => {
+          if (s.k < 0) {
+            return (
+              <View key={i} style={st.exp}>
+                <Text style={st.sn}>Canteiro {i + 1} livre</Text>
+                <View style={st.grid}>
+                  {PLANTS.map((p, k) => (
+                    <Btn key={k} kind="ghost" label={`${p.e} ${p.min}min · 🪙${plantCost(g, k)}`} disabled={g.coins < plantCost(g, k)} style={{ paddingHorizontal: 8, paddingVertical: 8 }}
+                      onPress={() => { toast(run((x) => plant(x, i, k))); play('level'); }} />
+                  ))}
+                </View>
+              </View>
+            );
+          }
+          const left = s.t - now, p = PLANTS[s.k];
+          return (
+            <View key={i} style={st.exp}>
+              <Text style={st.sn}>{left > 0 ? '🌱' : p.e} {p.n}</Text>
+              {left > 0 ? <Text style={st.timer}>Cresce em {clock(left)}</Text>
+                : <Btn label="Colher" onPress={() => { const r = run((x) => harvest(x, i)); if (r) { play('jackpot'); toast('Colheita: ' + r); } }} />}
+            </View>
+          );
+        })}
       </Panel>
 
       <Panel>

@@ -1,12 +1,12 @@
 import React from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { ACH, DAILY, MARCOS, claimMarco, STREAK, claimAch, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
+import { ACH, DAILY, MARCOS, STORY, claimMarco, claimStory, STREAK, claimAch, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
 import { play } from '../sfx';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 
 export default function Daily() {
-  const { g, run, toast } = useCtx();
+  const { g, run, toast, openModal } = useCtx();
   const si = streakInfo(g);
   const d = g.daily.date ? g.daily : { p: {}, c: {} };
   const wait = g.wheelT - Date.now();
@@ -56,6 +56,18 @@ export default function Daily() {
           );
         })}
         <Mute>As missões renovam todo dia à meia-noite.</Mute>
+      </Panel>
+
+      <Panel style={{ borderColor: '#c9b8ff' }}>
+        <H>📖 História do Reino ({Math.min(g.story, STORY.length)}/{STORY.length})</H>
+        {g.story < STORY.length ? (
+          <>
+            <Mute>Próximo capítulo: {STORY[g.story].t}. {g.lvl >= g.story ? 'Pronto para ler!' : `Conclua ${g.story - g.lvl} vila(s) para liberar.`}</Mute>
+            <Btn label={g.lvl >= g.story ? 'Ler capítulo e pegar prêmio' : '🔒 Bloqueado'} kind="teal" disabled={g.lvl < g.story}
+              onPress={() => { const r = run((x) => claimStory(x)); if (r) { play('jackpot'); openModal({ type: 'info', title: r.t, body: r.x + '\n\nPrêmio: ' + r.r }); } }} />
+          </>
+        ) : <Mute>Você leu toda a história por enquanto. Novos capítulos virão!</Mute>}
+        {STORY.slice(0, g.story).map((c, i) => <Mute key={i}>📜 {i + 1}. {c.t}</Mute>)}
       </Panel>
 
       <Panel>
