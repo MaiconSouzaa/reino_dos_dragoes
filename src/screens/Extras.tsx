@@ -1,13 +1,13 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { useCtx } from '../ctx';
-import { GEAR, GEAR_MAX, MEM_MS, clock, fmt, gearBonus, gearCost, memReward, memStart, tourBoard, upgradeGear } from '../game';
+import { DRAGONS, SKINS, SKIN_COST, PASS_FREE, PASS_VIP, PASS_MAX, PASS_PRICE, PASS_XP, buySkin, passBuy, passClaim, passLvl, passState, setSkin, GEAR, GEAR_MAX, MEM_MS, clock, fmt, gearBonus, gearCost, memReward, memStart, tourBoard, upgradeGear } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { play } from '../sfx';
 
 // Relíquias dos dragões + torneio semanal + jogo da memória dos ovos
 export default function Extras() {
-  return (<><Tournament /><Gear /><Memory /></>);
+  return (<><Pass /><Tournament /><Gear /><Skins /><Memory /></>);
 }
 
 function Tournament() {
@@ -62,6 +62,58 @@ function Gear() {
               style={{ paddingHorizontal: 12 }}
               onPress={() => { const m = run((x) => upgradeGear(x, it.id)); if (m) { play('level'); toast(m); } }} />
           </View>
+        );
+      })}
+    </Panel>
+  );
+}
+
+function Pass() {
+  const { g, run, toast } = useCtx();
+  const p = passState(g); const lv = passLvl(g);
+  const lines = (r: any) => [r.gems && `${r.gems}💎`, r.coins && '🪙', r.energy && `${r.energy}⚡`, r.chest && `${r.chest}🃏`, r.ess && `${r.ess}🔮`, r.treats && `${r.treats}🍖`, r.shield && '🛡️', r.skin && '🎨 SKIN'].filter(Boolean).join(' ');
+  const claim = (l: number, vip: boolean) => { const m = run((x) => passClaim(x, l, vip)); if (m) { play('level'); toast(m); } };
+  const next = Math.min(PASS_MAX, lv + 1);
+  return (
+    <Panel style={{ borderColor: '#ff9bd8' }}>
+      <H>🎫 Passe da Temporada</H>
+      <Mute>Renova todo mês. Ganhe XP girando (+1) e vencendo na Arena (+8). Nível {lv}/{PASS_MAX} · {p.xp % PASS_XP}/{PASS_XP} XP</Mute>
+      {!p.vip && <Btn label={`Passe Premium · 💎 ${PASS_PRICE}`} kind="teal" disabled={g.gems < PASS_PRICE} onPress={() => { if (run((x) => passBuy(x))) { play('jackpot'); toast('Passe Premium ativado!'); } }} />}
+      {Array.from({ length: PASS_MAX }, (_, i) => i + 1).filter((l) => l >= Math.max(1, lv - 1) && l <= next + 3).map((l) => {
+        const ok = l <= lv;
+        return (
+          <View key={l} style={[st.row, { backgroundColor: C.panel2 }]}>
+            <Text style={st.rk}>{l}</Text>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Btn kind="ghost" label={p.free.includes(l) ? '✔ ' + lines(PASS_FREE(l)) : lines(PASS_FREE(l))} disabled={!ok || p.free.includes(l)} onPress={() => claim(l, false)} style={{ paddingVertical: 5 }} />
+              <Btn kind="teal" label={p.got.includes(l) ? '✔ ' + lines(PASS_VIP(l)) : '⭐ ' + lines(PASS_VIP(l))} disabled={!ok || !p.vip || p.got.includes(l)} onPress={() => claim(l, true)} style={{ paddingVertical: 5 }} />
+            </View>
+          </View>
+        );
+      })}
+    </Panel>
+  );
+}
+
+function Skins() {
+  const { g, run, toast } = useCtx();
+  return (
+    <Panel>
+      <H>🎨 Skins dos dragões</H>
+      <Mute>Troque a cor dos seus dragões. Compre por 💎 {SKIN_COST} ou ganhe no Passe.</Mute>
+      {SKINS.map((k) => (
+        <View key={k.id} style={st.row}>
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: k.col, borderWidth: 2, borderColor: C.ink }} />
+          <Text style={st.nm}>{k.n}</Text>
+          {g.skins.includes(k.id) ? <Text style={st.mt}>Sua</Text> : <Btn label={`💎 ${SKIN_COST}`} kind="teal" disabled={g.gems < SKIN_COST} style={{ paddingHorizontal: 10, paddingVertical: 6 }} onPress={() => { toast(run((x) => buySkin(x, k.id))); }} />}
+        </View>
+      ))}
+      {g.skins.length > 0 && g.dragons.map((id) => {
+        const d = DRAGONS.find((x) => x.id === id)!;
+        const cur = g.skinOf[id] || '';
+        const list = ['', ...g.skins]; const nx = list[(list.indexOf(cur) + 1) % list.length];
+        return (
+          <Btn key={id} kind="ghost" label={`${d.n}: ${SKINS.find((k) => k.id === cur)?.n ?? 'original'} → trocar`} onPress={() => { run((x) => { setSkin(x, id, nx); return true; }); play('coin'); }} style={{ paddingVertical: 6 }} />
         );
       })}
     </Panel>

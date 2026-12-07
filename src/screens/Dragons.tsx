@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
 import {
-  DRAGONS, canRescue, collectPatrol, currentDragon, fmt, patrolAmount, payKey, rescue,
+  DRAGONS, dragonCol, canRescue, collectPatrol, currentDragon, fmt, patrolAmount, payKey, rescue,
 } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 import { Icon } from '../Art';
@@ -58,7 +58,7 @@ export default function Dragons() {
           const free = g.dragons.includes(x.id);
           return (
             <View key={x.id} style={st.row}>
-              <View style={{ opacity: free ? 1 : 0.25 }}><Icon name="dragon" size={46} color={x.col} /></View>
+              <View style={{ opacity: free ? 1 : 0.25 }}><Icon name="dragon" size={46} color={dragonCol(g, x.id, x.col)} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: free ? x.col : C.mute, fontWeight: '800', fontSize: 16 }}>{free ? x.n : '???'}</Text>
                 <Mute>{free ? `Dragão de ${x.el}` : 'Preso'}</Mute>

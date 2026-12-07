@@ -184,6 +184,9 @@ export type Game = {
   scratchT: number;
   ess: number;
   gear: Record<string, number>;
+  skins: string[];
+  skinOf: Record<string, string>;
+  pass: { sk: string; xp: number; free: number[]; vip: boolean; got: number[] };
   tour: { wk: string; pts: number };
   tourMsg: string;
   memT: number;
@@ -216,7 +219,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -314,6 +317,7 @@ export function spinStart(g: Game): SpinOut | null {
   if (g.energy < g.bet) return null;
   g.energy -= g.bet;
   g.spins++;
+  passXp(g, 1);
   g.meter += g.bet;
   mission(g, 'spin', 1);
   const r = Math.random() * 100;
@@ -1117,7 +1121,7 @@ export function fighters(g: Game): Fighter[] {
   g.dragons.forEach((id) => { const d = DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'fogo', pow: 100 + DRAGONS.indexOf(d) * 45 }); });
   const rp: Record<string, number> = { Comum: 80, Raro: 130, Épico: 200, Lendário: 320 };
   g.cave.dr.forEach((id) => { const d = CAVE_DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'terra', pow: rp[d.ra] ?? 80 }); });
-  return out.map((f) => { const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv) * gearBonus(g)) }; });
+  return out.map((f) => { const sk = SKINS.find((k) => k.id === g.skinOf[f.id]); if (sk) f.col = sk.col; const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv) * gearBonus(g)) }; });
 }
 export function arenaState(g: Game, now = Date.now()) {
   const add = Math.floor((now - g.arena.t) / ARENA_MS);
@@ -1150,6 +1154,7 @@ export function arenaBattle(g: Game, fid: string, tac: 'atk' | 'def' | 'fury') {
   const rew: string[] = [];
   if (win) {
     g.arena.cup += 25; g.arena.streak++; g.arena.wins++; g.ess += 4; rew.push('🔮 4 de essência');
+    passXp(g, 8);
     { const p = 10 + Math.min(g.arena.streak, 5); tourRoll(g); g.tour.pts += p; rew.push('🏅 +' + p + ' pontos no torneio'); }
     const co = Math.round(6000 * scale(g) * (1 + 0.15 * Math.min(g.arena.streak, 10))); g.coins += co; rew.push('🪙 ' + fmt(co));
     if (Math.random() < 0.25) { g.gems += 2; rew.push('💎 2'); }
@@ -1257,6 +1262,7 @@ export function claimStory(g: Game): { t: string; x: string; r: string } | null 
 export const GEAR = [
   { id: 'presa', n: 'Presa Ígnea', e: '🦷' }, { id: 'escama', n: 'Escama Real', e: '🛡️' },
   { id: 'coroa', n: 'Coroa de Chifres', e: '👑' }, { id: 'amuleto', n: 'Amuleto Arcano', e: '🧿' },
+  { id: 'armadura', n: 'Armadura de Escamas', e: '🥋' }, { id: 'elmo', n: 'Elmo de Batalha', e: '⛑️' }, { id: 'asas', n: 'Asas Blindadas', e: '🪽' },
 ];
 export const GEAR_MAX = 10;
 export const gearBonus = (g: { gear: Record<string, number> }) => 1 + 0.03 * Object.values(g.gear).reduce((a, b) => a + b, 0);
@@ -1321,4 +1327,47 @@ export function memReward(g: Game, pairs: number): string {
   if (pairs <= 4) return grant(g, { coins: 10000, energy: 40, sc: true });
   if (pairs === 5) return grant(g, { gems: 3, chest: 2 });
   return grant(g, { gems: 8, chest: 3, ess: 10 });
+}
+
+// ---------- Skins dos dragões ----------
+export const SKINS = [
+  { id: 'ouro', n: 'Dourado Real', col: '#ffcf3a' }, { id: 'neon', n: 'Neon Ciano', col: '#27f2e6' },
+  { id: 'rosa', n: 'Rosa Encantado', col: '#ff7ac8' }, { id: 'onix', n: 'Ônix Noturno', col: '#3b3b4f' },
+  { id: 'esm', n: 'Esmeralda', col: '#1fc47a' }, { id: 'lava', n: 'Lava Viva', col: '#ff3b1f' },
+  { id: 'gelo', n: 'Cristal de Gelo', col: '#bdf0ff' }, { id: 'cosmo', n: 'Cósmico', col: '#8a5cff' },
+];
+export const SKIN_COST = 40;
+export function buySkin(g: Game, id: string): string {
+  if (g.skins.includes(id)) return 'Você já tem essa skin.';
+  if (g.gems < SKIN_COST) return 'Precisa de ' + SKIN_COST + ' gemas.';
+  g.gems -= SKIN_COST; g.skins.push(id); return 'Skin ' + SKINS.find((k) => k.id === id)!.n + ' desbloqueada!';
+}
+export function setSkin(g: Game, dragon: string, skin: string) {
+  if (!skin) delete g.skinOf[dragon]; else if (g.skins.includes(skin)) g.skinOf[dragon] = skin;
+}
+export const dragonCol = (g: Game, id: string, base: string) => SKINS.find((k) => k.id === g.skinOf[id])?.col ?? base;
+
+// ---------- Passe da Temporada (mensal, 30 níveis) ----------
+export const PASS_XP = 60, PASS_MAX = 30, PASS_PRICE = 120;
+export const seasonKey = () => new Date().toISOString().slice(0, 7);
+export function passState(g: Game) { if (g.pass.sk !== seasonKey()) g.pass = { sk: seasonKey(), xp: 0, free: [], vip: false, got: [] }; return g.pass; }
+export function passXp(g: Game, n: number) { passState(g).xp += n; }
+export const passLvl = (g: Game) => Math.min(PASS_MAX, Math.floor(g.pass.xp / PASS_XP));
+export const PASS_FREE = (l: number): any => (l % 5 === 0 ? { gems: 4 + l / 5, chest: 1 } : l % 2 ? { coins: 2500 * l, sc: true } : { energy: 20 + 2 * l });
+export const PASS_VIP = (l: number): any => (l === 10 ? { skin: 'neon' } : l === 20 ? { skin: 'cosmo' } : l === 30 ? { skin: 'ouro', gems: 60 } : l % 5 === 0 ? { gems: 10, ess: 6, chest: 2 } : l % 2 ? { treats: 3, shield: 1 } : { ess: 3, energy: 40 });
+export function passClaim(g: Game, l: number, vip: boolean): string {
+  passState(g);
+  if (l > passLvl(g)) return '';
+  const list = vip ? g.pass.got : g.pass.free;
+  if (list.includes(l) || (vip && !g.pass.vip)) return '';
+  list.push(l);
+  const r = vip ? PASS_VIP(l) : PASS_FREE(l);
+  let t = grant(g, r);
+  if (r.skin) { if (!g.skins.includes(r.skin)) g.skins.push(r.skin); t += (t ? ', ' : '') + 'skin ' + SKINS.find((k) => k.id === r.skin)!.n; }
+  return 'Nível ' + l + ': ' + t;
+}
+export function passBuy(g: Game): boolean {
+  passState(g);
+  if (g.pass.vip || g.gems < PASS_PRICE) return false;
+  g.gems -= PASS_PRICE; g.pass.vip = true; return true;
 }
