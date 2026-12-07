@@ -1,9 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { Animated, Modal as RNModal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Modal as RNModal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { makeAttack, resolveAttack, makeRaid, applyPrize, raidDone, world, BN, Prize, PETS, WORLDS } from '../game';
+import { makeAttack, resolveAttack, makeRaid, applyPrize, raidDone, world, BN, Prize, PETS, WORLDS, wIdx } from '../game';
 import { Btn, C, H, Mute } from '../ui';
 import VillageScene, { Icon, Pet, Strike } from '../Art';
+import { SvgXml } from 'react-native-svg';
+import { sunburstSvg } from '../art';
+import { Burst, CoinRain } from '../fx';
 const Dragon = ({ size }: { size: number }) => <Icon name="dragon" size={size} color="#8a1f1f" />;
 import { play } from '../sfx';
 
@@ -25,7 +28,7 @@ export function AttackModal() {
   const [strike, setStrike] = useState<Strike | null>(null);
   const busy = useRef(false);
   const rivalLevels = useState(() => [0, 1, 2, 3, 4].map(() => 1 + Math.floor(Math.random() * 5)))[0];
-  const rivalWorld = (g.lvl + 1) % WORLDS.length;
+  const rivalWorld = wIdx(g.lvl + 1);
 
   const hit = (i: number) => {
     if (busy.current || res) return;
@@ -125,7 +128,7 @@ export function InvasionModal({ body }: { body: string }) {
     <Shell>
       <H>Invasão na sua vila!</H>
       <View>
-        <VillageScene world={g.lvl % WORLDS.length} levels={g.b} strike={strike} />
+        <VillageScene world={wIdx(g.lvl)} levels={g.b} strike={strike} />
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#ff1a00', borderRadius: 16, opacity: flash.interpolate({ inputRange: [0, 1], outputRange: [0, 0.16] }) }]} />
         <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 6, left: 0, transform: [{ translateX: fly.interpolate({ inputRange: [0, 1], outputRange: [360, -90] }) }, { translateY: fly.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 14, 0] }) }, { rotate: '-8deg' }] }}>
           <Dragon size={64} />
@@ -133,6 +136,61 @@ export function InvasionModal({ body }: { body: string }) {
       </View>
       <Text style={{ color: C.ink, fontSize: 15, lineHeight: 21 }}>{body}</Text>
       <Btn label="Entendi" onPress={closeModal} />
+    </Shell>
+  );
+}
+
+const CHEST = ['📦', '🎁', '🧰', '🔮'];
+const CHEST_COL = ['#d9a05b', '#cfe0ee', '#ffd36a', '#c58bff'];
+// Abertura de baú: o baú treme, explode em luz e os prêmios saltam um a um
+export function ChestModal({ title, items, tier }: { title: string; items: string[]; tier: number }) {
+  const { closeModal } = useCtx();
+  const shake = useRef(new Animated.Value(0)).current;
+  const burst = useRef(new Animated.Value(0)).current;
+  const spin = useRef(new Animated.Value(0)).current;
+  const [stage, setStage] = useState(0);
+  const [shown, setShown] = useState(0);
+  const pops = useRef(items.map(() => new Animated.Value(0))).current;
+
+  React.useEffect(() => {
+    Animated.loop(Animated.timing(spin, { toValue: 1, duration: 9000, useNativeDriver: true, easing: Easing.linear })).start();
+    Animated.loop(Animated.sequence([
+      Animated.timing(shake, { toValue: 1, duration: 70, useNativeDriver: true }),
+      Animated.timing(shake, { toValue: -1, duration: 70, useNativeDriver: true }),
+    ]), { iterations: 9 }).start(() => {
+      shake.setValue(0); setStage(1); play('jackpot');
+      Animated.spring(burst, { toValue: 1, friction: 4, tension: 70, useNativeDriver: true }).start();
+      items.forEach((_, i) => setTimeout(() => {
+        setShown(i + 1); play(i % 2 ? 'win' : 'coin');
+        Animated.spring(pops[i], { toValue: 1, friction: 5, tension: 90, useNativeDriver: true }).start();
+      }, 500 + i * 380));
+    });
+    play('spin');
+  }, []);
+
+  return (
+    <Shell>
+      <H>{title}</H>
+      <View style={{ height: 190, alignItems: 'center', justifyContent: 'center' }}>
+        {stage >= 1 && (
+          <Animated.View style={{ position: 'absolute', opacity: burst, transform: [{ scale: burst.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1.5] }) }, { rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
+            <SvgXml xml={sunburstSvg(CHEST_COL[tier] ?? '#ffd36a')} width={230} height={230} />
+          </Animated.View>
+        )}
+        <Animated.Text style={{ fontSize: 84, transform: [{ rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-9deg', '9deg'] }) }, { scale: burst.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }] }}>
+          {stage === 0 ? CHEST[tier] ?? '🎁' : '✨'}
+        </Animated.Text>
+        {stage >= 1 && <Burst k={1} emojis={['🪙', '💎', '⭐', '🃏', '✨', '🎁']} n={18} radius={150} />}
+      </View>
+      {stage >= 1 && <CoinRain />}
+      <View style={{ gap: 6 }}>
+        {items.map((t, i) => (
+          <Animated.View key={i} style={{ opacity: pops[i], transform: [{ scale: pops[i].interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }, { translateX: pops[i].interpolate({ inputRange: [0, 1], outputRange: [i % 2 ? 40 : -40, 0] }) }], backgroundColor: t.startsWith('NOVO') ? '#6a46c9' : C.panel2, borderRadius: 10, paddingVertical: 6, paddingHorizontal: 10, borderWidth: 1, borderColor: t.startsWith('NOVO') ? '#c9b8ff' : C.line }}>
+            <Text style={{ color: t.startsWith('NOVO') ? '#fff' : C.ink, fontWeight: '800', fontSize: 14 }}>{t}</Text>
+          </Animated.View>
+        ))}
+      </View>
+      {shown >= items.length && <Btn label="Pegar tudo" onPress={closeModal} />}
     </Shell>
   );
 }

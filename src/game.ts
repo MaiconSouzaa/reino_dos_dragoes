@@ -1,5 +1,6 @@
 // Regras e dados do Reino dos Dragões. Tudo aqui é lógica pura, sem tela.
 
+export const BETS = [1, 2, 3, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 250];
 export const MAX_ENERGY = 300;
 // A energia máxima cresce 10 a cada vila concluída (limite 600)
 export const maxEnergy = (g: { lvl: number }) => Math.min(600, MAX_ENERGY + 10 * g.lvl);
@@ -23,7 +24,16 @@ export const WORLDS = [
   { n: 'Reino das Nuvens', c: '#7b72c9', e: ['🕌', '☁️', '🌈', '🏛️', '🦅'] },
   { n: 'Cripta Sombria', c: '#4b4358', e: ['⚰️', '🕸️', '🌑', '💀', '🦇'] },
   { n: 'Ilha de Cristal', c: '#1fa89a', e: ['🏡', '💎', '🌉', '🏝️', '🐢'] },
+  { n: 'Deserto Dourado', c: '#c8923a', e: ['🏺', '⛏️', '🌉', '🔺', '🐪'] },
+  { n: 'Pântano Sombrio', c: '#4a6a3a', e: ['🛖', '🧪', '🌉', '🗼', '🐊'] },
+  { n: 'Reino Submarino', c: '#2a7ab0', e: ['🐚', '⚓', '🌉', '🏰', '🐙'] },
+  { n: 'Cidade Voadora', c: '#8a8ad0', e: ['🏠', '⚙️', '🌈', '🗼', '🦅'] },
+  { n: 'Floresta Encantada', c: '#6a3aa0', e: ['🍄', '🔮', '🌉', '🧙', '🦄'] },
+  { n: 'Vila de Natal', c: '#c8323a', e: ['🎄', '🎁', '🛷', '⛄', '🦌'] },
 ];
+// Ordem em que as vilas aparecem (a vila de Natal vem logo no começo)
+export const WORLD_ORDER = [0, 11, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5];
+export const wIdx = (lvl: number) => WORLD_ORDER[lvl % WORLD_ORDER.length];
 export const BN = ['Casa', 'Oficina', 'Ponte', 'Torre', 'Estábulo'];
 const BASE = [900, 1600, 2600, 4200, 6400];
 
@@ -155,6 +165,9 @@ export type Game = {
   mina: { n: number; t: number };
   exp: { k: number; t: number }[];
   map: { seed: number; open: number[]; steps: number; t: number; n: number };
+  xmas: boolean;
+  noel: { lvl: number; dmg: number };
+  xmap: { seed: number; open: number[]; n: number };
   cave: { torch: number; t: number; depth: number; bag: string[]; inc: { d: string; t: number }[]; dr: string[]; pt: number };
 };
 
@@ -172,6 +185,7 @@ export function newGame(): Game {
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
+    xmas: true, noel: { lvl: 0, dmg: 0 }, xmap: { seed: Math.floor(Math.random() * 1e6), open: [], n: 0 },
     cave: { torch: TORCH_MAX, t: now, depth: 0, bag: [], inc: [{ d: '', t: 0 }, { d: '', t: 0 }], dr: [], pt: now },
   };
 }
@@ -198,7 +212,7 @@ export function equip(g: Game, id: string, slot: 1 | 2) {
   g[mine] = id;
 }
 export function unequip2(g: Game) { g.active2 = null; }
-export const world = (g: Game) => WORLDS[g.lvl % WORLDS.length];
+export const world = (g: Game) => WORLDS[wIdx(g.lvl)];
 export const era = (g: Game) => Math.floor(g.lvl / 5) + 1;
 
 export function dayKey(off = 0) {
@@ -772,4 +786,71 @@ export const caveIncome = (g: Game, now = Date.now()) =>
 export function collectCave(g: Game): number {
   const n = caveIncome(g); if (n < 1) return 0;
   g.coins += n; g.cave.pt = Date.now(); return n;
+}
+
+// ---------- Natal: chefe Papai Noel e mapa de super bônus ----------
+export const noelHp = (lvl: number) => Math.round(3000 * (1 + 0.3 * lvl));
+export function attackNoel(g: Game, spend: number): { dmg: number; crit: boolean; won: string[] } | null {
+  tick(g);
+  if (g.energy < spend) return null;
+  g.energy -= spend;
+  const crit = Math.random() < 0.18;
+  const dmg = Math.round(spend * 10 * (1 + 0.08 * g.dragons.length + 0.1 * pb(g, 'lobo') + 0.1 * pb(g, 'tigre') + 0.05 * g.cave.dr.length) * (0.9 + Math.random() * 0.25) * (crit ? 2 : 1));
+  g.noel.dmg += dmg;
+  const won: string[] = [];
+  const hp = noelHp(g.noel.lvl);
+  if (g.noel.dmg >= hp) {
+    const L = g.noel.lvl;
+    g.noel = { lvl: L + 1, dmg: 0 };
+    g.gems += 15 + 2 * L; won.push('💎 ' + (15 + 2 * L) + ' gemas');
+    g.energy += 150; won.push('⚡ 150 de energia');
+    const co = Math.round(50000 * scale(g)); g.coins += co; won.push('🪙 ' + fmt(co));
+    won.push(...bauRewards(g, 3));
+  }
+  return { dmg, crit, won };
+}
+export const XTILE: Record<string, { e: string; t: string }> = {
+  presente: { e: '🎁', t: 'Presente' }, estrela: { e: '⭐', t: 'Estrela' }, rena: { e: '🦌', t: 'Rena' }, duende: { e: '🧝', t: 'Duende' },
+  treno: { e: '🛷', t: 'Trenó' }, noel: { e: '🎅', t: 'Baú do Noel' }, biscoito: { e: '🍪', t: 'Biscoitos' }, carvao: { e: '⚫', t: 'Carvão' },
+  boneco: { e: '⛄', t: 'Boneco de neve' }, super: { e: '🎄', t: 'SUPER BÔNUS' },
+};
+export function xTiles(seed: number): { t: string; terr: string }[] {
+  const r = rng(seed);
+  const W: [string, number][] = [['presente', 20], ['estrela', 8], ['rena', 10], ['duende', 10], ['treno', 8], ['biscoito', 12], ['carvao', 8], ['boneco', 8]];
+  const tot = W.reduce((a, b) => a + b[1], 0);
+  const ter = ['❄️', '🌲', '🎄', '⛄', '🧊'];
+  const tiles = Array.from({ length: MAP_N }, () => {
+    let x = r() * tot, t = 'carvao';
+    for (const [k, w] of W) { if (x < w) { t = k; break; } x -= w; }
+    return { t, terr: ter[Math.floor(r() * ter.length)] };
+  });
+  const idx = Array.from({ length: MAP_N }, (_, i) => i).sort(() => r() - 0.5);
+  tiles[idx[0]].t = 'super'; tiles[idx[1]].t = 'noel'; tiles[idx[2]].t = 'noel';
+  return tiles;
+}
+export function openXTile(g: Game, i: number): string | null {
+  const now = Date.now(), s = stepState(g, now);
+  if (s.n < 1 || g.xmap.open.includes(i)) return null;
+  g.map.steps = s.n - 1;
+  g.map.t = s.n >= STEP_MAX ? now : g.map.t + Math.floor((now - g.map.t) / STEP_MS) * STEP_MS;
+  g.xmap.open.push(i);
+  const t = xTiles(g.xmap.seed)[i].t;
+  let txt = '';
+  switch (t) {
+    case 'presente': txt = 'Presente embrulhado! ' + grant(g, { coins: 20000, gems: 2, sc: true }); break;
+    case 'estrela': g.gems += 6; txt = 'Estrela de Natal: 💎 6 gemas!'; break;
+    case 'rena': g.energy += 120; g.map.steps += 2; txt = 'A rena te deu uma carona! +120 de energia e +2 passos.'; break;
+    case 'duende': txt = 'O duende deu cartas: ' + [1, 2, 3, 4].map(() => { const c = drawCard(g); return c.e + ' ' + c.n; }).join(', '); break;
+    case 'treno': txt = 'Trenó cheio! ' + bauRewards(g, 2).join(', '); break;
+    case 'noel': txt = 'BAÚ DO PAPAI NOEL! ' + bauRewards(g, 3).join(', '); break;
+    case 'biscoito': g.energy += 40; txt = 'Biscoitos quentinhos: ' + grant(g, { coins: 5000, sc: true }) + ' e 40 de energia'; break;
+    case 'boneco': txt = 'O boneco de neve escondia um ovo! ' + giveEgg(g); break;
+    case 'super': txt = 'SUPER BÔNUS DE NATAL! ' + grant(g, { gems: 20, energy: 250, coins: 80000, sc: true }) + ', ' + bauRewards(g, 3).join(', '); break;
+    default: txt = 'Só carvão... ' + grant(g, { coins: 1000, sc: true });
+  }
+  if (g.xmap.open.length >= MAP_N) {
+    g.gems += 30; g.energy += 400; txt += ' · MAPA DO NOEL COMPLETO! +30 gemas, +400 de energia e 2 baús mágicos. ' + [...bauRewards(g, 3), ...bauRewards(g, 3)].join(', ');
+    g.xmap = { seed: Math.floor(Math.random() * 1e6), open: [], n: g.xmap.n + 1 };
+  }
+  return txt;
 }

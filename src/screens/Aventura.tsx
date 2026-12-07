@@ -11,16 +11,15 @@ export default function Aventura() {
   const mina = minaState(g, now);
 
   const open = (i: number) => {
+    const tier = g.baus[i].k;
     const r = run((x) => openBau(x, i));
     if (!r) return;
-    play('jackpot');
-    openModal({ type: 'info', title: 'Baú aberto!', body: r.join('\n') });
+    openModal({ type: 'chest', title: BAU[tier].n, items: r, tier });
   };
   const buy = (k: number) => {
     const r = run((x) => buyBau(x, k));
     if (!r) { toast('Gemas insuficientes.'); return; }
-    play('jackpot');
-    openModal({ type: 'info', title: BAU[k].n + ' aberto!', body: r.join('\n') });
+    openModal({ type: 'chest', title: BAU[k].n, items: r, tier: k });
   };
   const dig = () => {
     const r = run((x) => cavar(x));

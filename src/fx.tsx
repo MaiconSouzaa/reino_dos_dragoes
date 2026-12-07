@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Dimensions, Easing, StyleSheet, Text } from 'react-native';
+import { Animated, Dimensions, Easing, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Icon } from './Art';
 import { dragonFlyBody, dragonFlyWing } from './art';
@@ -118,4 +118,79 @@ const shade2 = (c: string) => {
 };
 export function FlyingDragons() {
   return <>{FLY.map((f, i) => <Flyer key={i} {...f} />)}</>;
+}
+
+// ---------- Natal ----------
+// Neve caindo sobre o jogo inteiro
+function Flake({ i }: { i: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  const x = useMemo(() => ((i * 47) % 100) / 100 * W, [i]);
+  const size = 10 + (i % 4) * 5;
+  useEffect(() => {
+    const go = () => { v.setValue(0); Animated.timing(v, { toValue: 1, duration: 7000 + (i % 6) * 1500, delay: (i * 430) % 5000, easing: Easing.linear, useNativeDriver: true }).start(go); };
+    go();
+  }, []);
+  return (
+    <Animated.Text pointerEvents="none" style={{
+      position: 'absolute', top: -30, left: x, fontSize: size, color: '#fff', opacity: 0.75,
+      transform: [
+        { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, H + 40] }) },
+        { translateX: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 22, -10] }) },
+      ],
+    }}>{i % 3 ? '❄' : '•'}</Animated.Text>
+  );
+}
+export function SnowFall() {
+  return <>{Array.from({ length: 22 }, (_, i) => <Flake key={i} i={i} />)}</>;
+}
+
+// Pisca-pisca de Natal no topo da tela
+const BULB = ['#ff3b3b', '#2fd05a', '#ffd23a', '#4aa8ff'];
+function Bulb({ i }: { i: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(v, { toValue: 1, duration: 500 + (i % 3) * 150, useNativeDriver: true }),
+      Animated.timing(v, { toValue: 0, duration: 500 + (i % 3) * 150, useNativeDriver: true }),
+    ])).start();
+  }, []);
+  return (
+    <Animated.View style={{ width: 9, height: 12, borderRadius: 5, backgroundColor: BULB[i % 4], marginTop: i % 2 ? 3 : 0,
+      opacity: v.interpolate({ inputRange: [0, 1], outputRange: [i % 2 ? 0.45 : 1, i % 2 ? 1 : 0.45] }) }} />
+  );
+}
+export function Garland() {
+  const n = Math.floor(W / 24);
+  return (
+    <View pointerEvents="none" style={{ height: 16, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-start', borderTopWidth: 2, borderTopColor: '#1a3a22' }}>
+      {Array.from({ length: n }, (_, i) => <Bulb key={i} i={i} />)}
+    </View>
+  );
+}
+
+// Explosão de emojis (para efeitos de chefe e de baús)
+export function Burst({ k, emojis, n = 14, radius = 150 }: { k: number; emojis: string[]; n?: number; radius?: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [k]);
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+      {Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2 + (k % 7) * 0.3, r = radius * (0.6 + ((i * 37) % 10) / 20);
+        return (
+          <Animated.Text key={i} style={{
+            position: 'absolute', fontSize: 22 + (i % 3) * 6, opacity: v.interpolate({ inputRange: [0, 0.1, 0.8, 1], outputRange: [0, 1, 1, 0] }),
+            transform: [
+              { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(a) * r] }) },
+              { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(a) * r + 40] }) },
+              { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${(i % 2 ? 1 : -1) * 240}deg`] }) },
+              { scale: v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.2, 1.2, 0.8] }) },
+            ],
+          }}>{emojis[i % emojis.length]}</Animated.Text>
+        );
+      })}
+    </View>
+  );
 }

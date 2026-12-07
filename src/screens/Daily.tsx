@@ -91,6 +91,8 @@ export default function Daily() {
         <H>Ajustes</H>
         <Btn label={g.mute ? 'Som desligado (tocar para ligar)' : 'Som ligado (tocar para desligar)'} kind="ghost"
           onPress={() => run((x) => { x.mute = !x.mute; })} />
+        <Btn label={g.xmas ? '🎄 Tema de Natal ligado (tocar para desligar)' : '🎄 Tema de Natal desligado (tocar para ligar)'} kind="ghost"
+          onPress={() => run((x) => { x.xmas = !x.xmas; })} />
         {Platform.OS === 'web' && (
           <Btn label="Baixar o app para Android" kind="teal"
             onPress={() => Linking.openURL('https://github.com/MaiconSouzaa/reino_dos_dragoes/releases/latest').catch(() => {})} />

@@ -14,23 +14,32 @@ const cache: Record<string, any> = {};
 let muted = false;
 let music: any = null;
 let wantMusic = false;
+let track: 'tema' | 'natal' = 'tema';
+const TRACKS = { tema: () => require('../assets/music/tema.wav'), natal: () => require('../assets/music/natal.wav') };
 export const setMuted = (m: boolean) => {
   muted = m;
   try { if (music) { if (m) music.pause(); else if (wantMusic) music.play(); } } catch (e) {}
 };
 
-// Música de fundo (tema épico de dragões) em repetição
+function load() {
+  try {
+    if (music) { try { music.pause(); music.remove?.(); } catch (e) {} }
+    music = createAudioPlayer(TRACKS[track]());
+    music.loop = true;
+    music.volume = 0.35;
+    if (wantMusic && !muted) music.play();
+  } catch (e) {}
+}
+// Música de fundo em repetição: tema épico de dragões ou Jingle Bells (aba Natal)
 export function startMusic() {
   wantMusic = true;
   if (muted) return;
-  try {
-    if (!music) {
-      music = createAudioPlayer(require('../assets/music/tema.wav'));
-      music.loop = true;
-      music.volume = 0.35;
-    }
-    music.play();
-  } catch (e) {}
+  if (!music) load(); else { try { music.play(); } catch (e) {} }
+}
+export function setTrack(t: 'tema' | 'natal') {
+  if (t === track) return;
+  track = t;
+  if (wantMusic) load();
 }
 
 export function play(name: keyof typeof SRC) {

@@ -101,6 +101,12 @@ const SCENES: [string, string, string, string, string, string, boolean][] = [
   ['#7a6fd6', '#ffd6f0', '#b3a6ee', '#9488dc', '#cfc6f5', '#fff6c9', false],
   ['#150f21', '#4b4358', '#2a2336', '#1c1726', '#120e1b', '#d9d9ff', true],
   ['#2fd0c0', '#e6fff9', '#2aa89a', '#1b7f78', '#bff5ee', '#fff2b0', false],
+  ['#f2a84a', '#ffe6a8', '#d99a4a', '#b87430', '#c8923a', '#fff2b0', false],
+  ['#2f4a3a', '#8fb08a', '#2f4a36', '#223a2a', '#3a5a3a', '#d8f0a8', false],
+  ['#1a6ab0', '#aee8ff', '#2a8ab0', '#1a6a90', '#2a7ab0', '#fff6c9', false],
+  ['#8a6adc', '#ffd6f0', '#c8b8f0', '#a898e0', '#e8e0ff', '#ffffff', false],
+  ['#2a1a5a', '#a86ad0', '#3a2a6a', '#2a1a4a', '#1a3a2a', '#e8c8ff', true],
+  ['#0f2a5a', '#bfe0ff', '#dcecff', '#b0d0ec', '#f4faff', '#fff6c9', false],
 ];
 
 export function sceneSvg(i: number) {
@@ -111,18 +117,20 @@ export function sceneSvg(i: number) {
         .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')
     : '';
   const cloud = (x: number, y: number, s2: number) => stars ? '' : `<g opacity=".8" transform="translate(${x} ${y}) scale(${s2})"><ellipse cx="0" cy="0" rx="26" ry="8" fill="#fff"/><ellipse cx="-12" cy="-6" rx="14" ry="8" fill="#fff"/><ellipse cx="10" cy="-8" rx="16" ry="9" fill="#fff"/></g>`;
-  const snow = k === 1 || k === 3 || k === 5 || k === 0
+  const snow = k === 1 || k === 3 || k === 5 || k === 0 || k === 11
     ? '<polygon points="170,56 154,76 164,72 172,80 180,72 190,76" fill="#fff" opacity=".9"/><polygon points="300,78 288,94 296,90 302,96 310,90 316,94" fill="#fff" opacity=".85"/><polygon points="60,72 48,88 56,84 62,90 70,84 74,88" fill="#fff" opacity=".8"/>'
     : '';
   const lava = k === 2 ? '<path d="M170 56 L176 90 L164 110Z M300 78 L304 110 L292 120Z" fill="#ff7a1a" opacity=".85"/><circle cx="170" cy="50" r="8" fill="#ff7a1a" opacity=".35"/>' : '';
-  const tree = (x: number, h: number) => k === 2 || k === 4
+  const tree = (x: number, h: number) => k === 11
+    ? `<polygon points="${x},${164 - h} ${x - h * 0.3},${164} ${x + h * 0.3},164" fill="#1f6a3a"/><polygon points="${x},${164 - h} ${x - h * 0.16},${164 - h * 0.55} ${x + h * 0.16},${164 - h * 0.55}" fill="#fff"/><circle cx="${x}" cy="${164 - h * 0.4}" r="1.6" fill="${x % 2 ? '#ff4a4a' : '#ffd23a'}"/>`
+    : k === 2 || k === 4
     ? `<path d="M${x} 164 V${164 - h * 0.6}" stroke="${m2}" stroke-width="2"/>`
     : `<polygon points="${x},${164 - h} ${x - h * 0.28},${164} ${x + h * 0.28},164" fill="${m2}"/><polygon points="${x},${164 - h * 0.78} ${x - h * 0.34},${164 - h * 0.2} ${x + h * 0.34},${164 - h * 0.2}" fill="${shade(m2, -0.2)}"/>`;
   const trees = [14, 40, 88, 130, 168, 215, 255, 300, 350, 386].map((x, j) => tree(x, 14 + (j % 3) * 6)).join('');
   return `<svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" ${X}><defs>${lin('sk', t, b)}<radialGradient id="sg"><stop offset="0" stop-color="${sun}" stop-opacity=".9"/><stop offset="1" stop-color="${sun}" stop-opacity="0"/></radialGradient>${lin('mist', b, b)}<linearGradient id="mi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}" stop-opacity="0"/><stop offset="1" stop-color="${b}" stop-opacity=".55"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(g, 0.15)}"/><stop offset="1" stop-color="${shade(g, -0.4)}"/></linearGradient></defs>
 <rect width="400" height="180" fill="url(#sk)"/>${st}<circle cx="320" cy="42" r="46" fill="url(#sg)"/><circle cx="320" cy="42" r="17" fill="${sun}"/>${cloud(70, 34, 1)}${cloud(220, 22, 0.8)}${cloud(350, 80, 0.6)}
 <polygon points="0,132 60,72 110,116 170,56 240,122 300,78 360,120 400,96 400,180 0,180" fill="${m1}"/>
-<polygon points="60,72 110,116 84,124 56,100" fill="#000" opacity=".16"/><polygon points="170,56 240,122 196,126 160,84" fill="#000" opacity=".18"/><polygon points="300,78 360,120 326,124 292,100" fill="#000" opacity=".16"/>${snow}${lava}
+<polygon points="60,72 110,116 84,124 56,100" fill="#000" opacity=".16"/><polygon points="170,56 240,122 196,126 160,84" fill="#000" opacity=".18"/><polygon points="300,78 360,120 326,124 292,100" fill="#000" opacity=".16"/>${snow}${lava}${k === 11 ? Array.from({ length: 26 }, (_, j) => `<circle cx="${(j * 67) % 400}" cy="${(j * 41) % 150}" r="${1 + (j % 3) * 0.6}" fill="#fff" opacity=".85"/>`).join('') : ''}
 <rect y="100" width="400" height="56" fill="url(#mi)"/>
 <polygon points="0,152 70,108 130,142 200,102 270,146 340,112 400,142 400,180 0,180" fill="${m2}"/><polygon points="70,108 130,142 96,150 62,130" fill="#000" opacity=".2"/><polygon points="200,102 270,146 224,152 190,124" fill="#000" opacity=".2"/>
 ${trees}
@@ -138,6 +146,12 @@ const WALLS: [string, string, string][] = [
   ['#f1e6ff', '#8a78d8', '#d6a8ff'],
   ['#5e5470', '#2a2336', '#9a8fb5'],
   ['#d8f7f2', '#1f9e9a', '#7fe6dc'],
+  ['#e8c070', '#b86a2a', '#6a3a1a'],
+  ['#5a6a4a', '#2a3a22', '#a8c870'],
+  ['#a8e0ee', '#2a6a9a', '#ffd27a'],
+  ['#f0f0ff', '#6a5ad0', '#ffd6f0'],
+  ['#6a4a9a', '#2a1a4a', '#e8a8ff'],
+  ['#fff4f0', '#c8323a', '#2a8a3a'],
 ];
 
 export function buildingSvg(kind: number, world: number, level: number) {
@@ -202,7 +216,7 @@ ${level >= 4 ? `<rect x="20" y="62" width="14" height="30" fill="${wall}" stroke
     tex += `<path d="${ln}" stroke="${wd}" stroke-width=".8" opacity=".42" fill="none"/><rect x="${wx}" y="${wy}" width="${ww}" height="8" fill="#000" opacity=".12"/>`;
     let rl = '';
     for (let y = 6; y < 60; y += 4) { rl += `M0 ${y} H100 `; for (let x = 4 + ((y / 4) % 2) * 3; x < 100; x += 6) rl += `M${x} ${y} v4 `; }
-    tex += `<clipPath id="rc${uid}"><path d="${RR[kind]}"/></clipPath><g clip-path="url(#rc${uid})"><path d="${rl}" stroke="${rd}" stroke-width=".9" opacity=".5" fill="none"/><path d="${RR[kind]}" fill="url(#rs${uid})"/></g>`;
+    tex += `<clipPath id="rc${uid}"><path d="${RR[kind]}"/></clipPath><g clip-path="url(#rc${uid})"><path d="${rl}" stroke="${rd}" stroke-width=".9" opacity=".5" fill="none"/><path d="${RR[kind]}" fill="url(#rs${uid})"/>${world % WALLS.length === 11 ? `<rect x="0" y="0" width="100" height="${({ 0: 32, 1: 40, 3: 18, 4: 34 } as Record<number, number>)[kind]}" fill="#fff" opacity=".92"/>` : ''}</g>${world % WALLS.length === 11 ? '<circle cx="30" cy="46" r="2.2" fill="#ff4a4a"/><circle cx="50" cy="48" r="2.2" fill="#ffd23a"/><circle cx="70" cy="46" r="2.2" fill="#4ad0ff"/>' : ''}`;
   }
   const lights = level >= 2 && WR[kind] ? `<circle cx="${WR[kind][0] + 12}" cy="${WR[kind][1] + 16}" r="14" fill="#ffd36a" opacity=".07"/><circle cx="${WR[kind][0] + WR[kind][2] - 12}" cy="${WR[kind][1] + 16}" r="14" fill="#ffd36a" opacity=".07"/>` : '';
   const defs = `<defs><linearGradient id="wg${uid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(wall, 0.18)}"/><stop offset=".55" stop-color="${wall}"/><stop offset="1" stop-color="${shade(wall, -0.22)}"/></linearGradient><linearGradient id="rg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(roof, 0.22)}"/><stop offset="1" stop-color="${shade(roof, -0.25)}"/></linearGradient><linearGradient id="rs${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>`;
@@ -340,8 +354,8 @@ export function appIconSvg(kind: 'full' | 'fg') {
 
 // Fundo do jogo: degradê noturno com estrelas discretas
 export function bgSvg() {
-  const st = Array.from({ length: 36 }, (_, i) => `<circle cx="${(i * 97) % 400}" cy="${(i * 211) % 800}" r="${0.7 + (i % 3) * 0.5}" fill="#fff" opacity="${0.15 + (i % 4) * 0.06}"/>`).join('');
-  return `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" ${X}><defs><linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f33"/><stop offset=".5" stop-color="#12202e"/><stop offset="1" stop-color="#0d1a1f"/></linearGradient></defs><rect width="400" height="800" fill="url(#bgg)"/>${st}</svg>`;
+  const st = Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 400}" cy="${(i * 211) % 800}" r="${0.8 + (i % 3) * 0.6}" fill="#fff" opacity="${0.2 + (i % 4) * 0.08}"/>`).join('');
+  return `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" ${X}><defs><linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2238"/><stop offset=".55" stop-color="#10303a"/><stop offset="1" stop-color="#3a1018"/></linearGradient></defs><rect width="400" height="800" fill="url(#bgg)"/>${st}</svg>`;
 }
 
 // Botão redondo de girar, com brilho
@@ -424,4 +438,35 @@ export function dragonFlyWing(color = '#ff7a3c') {
 <path d="M50 50 L6 4 Q18 22 2 30 Q16 38 12 52 Q26 54 32 66 Q40 56 50 50Z" fill="url(#wm${u})" stroke="${dk}" stroke-width="1.6" stroke-linejoin="round"/>
 <path d="M50 50 L6 4 M50 50 L2 30 M50 50 L12 52 M50 50 L32 66" stroke="${dk}" stroke-width="2" stroke-linecap="round" fill="none"/>
 <circle cx="50" cy="50" r="4" fill="${md}" stroke="${dk}" stroke-width="1.2"/></svg>`;
+}
+
+// Papai Noel, chefe de Natal (de frente, com ar de poucos amigos)
+export function santaBossSvg() {
+  return `<svg viewBox="0 0 100 100" ${X}><defs><radialGradient id="sk1" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#ffd9bd"/><stop offset="1" stop-color="#e09a7a"/></radialGradient>
+<linearGradient id="sh1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4a4a"/><stop offset="1" stop-color="#9c1515"/></linearGradient>
+<radialGradient id="sb1" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd8e0"/></radialGradient></defs>
+<ellipse cx="50" cy="96" rx="34" ry="3.5" fill="#000" opacity=".3"/>
+<path d="M14 98 C14 78 28 72 50 72 C72 72 86 78 86 98Z" fill="url(#sh1)" stroke="#5a0808" stroke-width="2"/>
+<path d="M14 98 C14 90 18 84 24 80 L24 98Z M86 98 C86 90 82 84 76 80 L76 98Z" fill="#fff" opacity=".9"/>
+<rect x="44" y="82" width="12" height="16" fill="#1a1a1a"/><rect x="46" y="85" width="8" height="10" rx="1" fill="none" stroke="#f3bf4b" stroke-width="2"/>
+<path d="M18 52 C16 78 30 96 50 98 C70 96 84 78 82 52 C74 62 62 62 50 62 C38 62 26 62 18 52Z" fill="url(#sb1)" stroke="#8a97a3" stroke-width="2"/>
+<path d="M30 76 q4 6 8 0 M46 82 q4 6 8 0 M62 76 q4 6 8 0 M24 64 q3 5 6 0 M70 64 q3 5 6 0" fill="none" stroke="#b9c4cd" stroke-width="1.6" stroke-linecap="round"/>
+<ellipse cx="50" cy="48" rx="28" ry="22" fill="url(#sk1)" stroke="#8a4a30" stroke-width="2"/>
+<circle cx="32" cy="52" r="6" fill="#ff7a7a" opacity=".5"/><circle cx="68" cy="52" r="6" fill="#ff7a7a" opacity=".5"/>
+<path d="M30 40 L44 44 M70 40 L56 44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M30 38 L44 43 M70 38 L56 43" stroke="#cfd8e0" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="38" cy="46" rx="4.5" ry="3.6" fill="#fff"/><ellipse cx="62" cy="46" rx="4.5" ry="3.6" fill="#fff"/>
+<circle cx="39" cy="46.5" r="2.6" fill="#16a34a"/><circle cx="61" cy="46.5" r="2.6" fill="#16a34a"/><circle cx="39" cy="46.5" r="1.2" fill="#000"/><circle cx="61" cy="46.5" r="1.2" fill="#000"/>
+<circle cx="38" cy="45.5" r=".8" fill="#fff"/><circle cx="60" cy="45.5" r=".8" fill="#fff"/>
+<ellipse cx="50" cy="55" rx="5" ry="4" fill="#e8806a" stroke="#8a4a30" stroke-width="1.2"/>
+<path d="M22 58 C26 70 38 68 50 63 C62 68 74 70 78 58 C70 62 60 60 50 58 C40 60 30 62 22 58Z" fill="url(#sb1)" stroke="#8a97a3" stroke-width="1.5"/>
+<path d="M40 68 C46 74 54 74 60 68 C54 70 46 70 40 68Z" fill="#7a1a1a"/>
+<path d="M18 38 C18 18 32 6 54 8 C70 10 80 20 82 38 C70 30 30 30 18 38Z" fill="url(#sh1)" stroke="#5a0808" stroke-width="2"/>
+<path d="M14 38 C14 30 30 28 50 30 C70 28 86 30 86 38 C86 46 70 38 50 38 C30 38 14 46 14 38Z" fill="url(#sb1)" stroke="#8a97a3" stroke-width="2"/>
+<circle cx="80" cy="14" r="9" fill="url(#sb1)" stroke="#8a97a3" stroke-width="2"/><path d="M62 10 C70 8 76 10 80 14" stroke="#9c1515" stroke-width="0"/>
+</svg>`;
+}
+// Raios de luz para a abertura dos baús
+export function sunburstSvg(color = '#ffd36a') {
+  const rays = Array.from({ length: 12 }, (_, i) => { const a = (i * 30 * Math.PI) / 180, b = ((i * 30 + 14) * Math.PI) / 180; return `<polygon points="100,100 ${100 + 100 * Math.cos(a)},${100 + 100 * Math.sin(a)} ${100 + 100 * Math.cos(b)},${100 + 100 * Math.sin(b)}" fill="${color}" opacity=".5"/>`; }).join('');
+  return `<svg viewBox="0 0 200 200" ${X}><defs><radialGradient id="sbg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>${rays}<circle cx="100" cy="100" r="60" fill="url(#sbg)"/></svg>`;
 }

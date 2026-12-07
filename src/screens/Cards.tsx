@@ -13,8 +13,7 @@ export default function Cards() {
   const chest = (free: boolean) => {
     const got = run((x) => openChest(x, free));
     if (!got) { toast(free ? 'O baú grátis ainda está fechado.' : 'Precisa de 8 gemas.'); return; }
-    play('coin');
-    openModal({ type: 'info', title: 'Baú aberto!', body: 'Você ganhou: ' + got.join(', ') });
+    openModal({ type: 'chest', title: free ? 'Baú de cartas' : 'Baú de ouro', items: got, tier: free ? 1 : 2 });
   };
 
   return (

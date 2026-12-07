@@ -4,7 +4,7 @@ import { SvgXml } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useCtx } from '../ctx';
 import {
-  SYM, Sym, spinStart, spinFinish, world, era, maxEnergy, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost,
+  SYM, Sym, spinStart, spinFinish, world, era, maxEnergy, wIdx, BETS, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost,
   liveInvasion, WORLDS, wheelReady, patrolAmount, streakInfo, daily, DAILY,
 } from '../game';
 import { Bar, C, Mute } from '../ui';
@@ -130,7 +130,7 @@ export default function Spin() {
         </View>
 
         <View style={st.banner}>
-          <Scene world={g.lvl % WORLDS.length} height={110} />
+          <Scene world={wIdx(g.lvl)} height={110} />
           <View style={st.bannerText}>
             <Text style={st.bt}>{w.n}</Text>
             <Text style={st.bs}>Era {era(g)} · construções {g.b.reduce((a, b) => a + b, 0)}/25</Text>
@@ -142,7 +142,7 @@ export default function Spin() {
         )}
 
         <View style={st.cab}>
-          <View style={st.roof}><Text style={st.roofT}>NINHO DO DRAGÃO</Text></View>
+          <View style={st.roof}><Text style={st.roofT}>🎄 NINHO DO DRAGÃO 🎄</Text></View>
           <View style={st.meterRow}>
             <Icon name="egg" size={22} />
             <View style={{ flex: 1 }}><Bar v={g.meter} max={METER_MAX} color="#3cc4b0" /></View>
@@ -167,7 +167,7 @@ export default function Spin() {
         </View>
 
         <View style={st.bets}>
-          {[1, 2, 3, 5].map((b) => (
+          {BETS.map((b) => (
             <Pressable key={b} onPress={() => run((x) => { x.bet = b; })} style={[st.betChip, g.bet === b && { backgroundColor: C.teal, borderColor: '#fff' }]}>
               <Text style={[st.betChipT, g.bet === b && { color: '#06201c' }]}>x{b}</Text>
             </Pressable>
@@ -222,8 +222,8 @@ const st = StyleSheet.create({
   betT: { color: '#fff', fontWeight: '900', fontSize: 13, letterSpacing: 1 },
   energyBar: { height: 26, backgroundColor: '#0b3a46', borderRadius: 13, overflow: 'hidden', borderWidth: 2, borderColor: '#9fe9f5', justifyContent: 'center' },
   energyT: { position: 'absolute', alignSelf: 'center', color: '#fff', fontWeight: '900', fontSize: 12, textShadowColor: '#000', textShadowRadius: 3 },
-  bets: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
-  betChip: { paddingHorizontal: 18, paddingVertical: 7, borderRadius: 12, backgroundColor: C.panel, borderWidth: 2, borderColor: C.line },
+  bets: { flexDirection: 'row', gap: 6, justifyContent: 'center', flexWrap: 'wrap' },
+  betChip: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: C.panel, borderWidth: 2, borderColor: C.line },
   betChipT: { color: C.ink, fontWeight: '900' },
   spinBtn: { alignSelf: 'center', width: 124, height: 124, alignItems: 'center', justifyContent: 'center' },
   spinT: { color: '#fff', fontSize: 24, fontWeight: '900', letterSpacing: 2, textShadowColor: '#7a1a12', textShadowRadius: 5 },

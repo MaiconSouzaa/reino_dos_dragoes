@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import { Game } from './game';
 
-export type Modal = { type: 'attack' } | { type: 'raid' } | { type: 'invasion'; body: string } | { type: 'info'; title: string; body: string } | null;
+export type Modal = { type: 'attack' } | { type: 'raid' } | { type: 'invasion'; body: string } | { type: 'info'; title: string; body: string } | { type: 'chest'; title: string; items: string[]; tier: number } | null;
 
 export type Ctx = {
   g: Game;

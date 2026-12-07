@@ -3,6 +3,7 @@ import { Animated, Dimensions, Easing, Pressable, StyleSheet, Text, View } from 
 import { SvgXml } from 'react-native-svg';
 import { fireBreathSvg, introSvg, roarDragonSvg } from '../art';
 import { play, startMusic } from '../sfx';
+import { SnowFall } from '../fx';
 
 const { width: SW, height: H } = Dimensions.get('window');
 const W = Math.min(SW, 520);
@@ -95,6 +96,7 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
       <Pressable style={{ flex: 1 }} onPress={() => ready && canGo && leave()}>
         <SvgXml xml={introSvg()} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill} />
         {Array.from({ length: 14 }, (_, i) => <Spark key={i} i={i} />)}
+        <SnowFall />
 
         <Animated.View style={{
           position: 'absolute', top: H * 0.07, left: -W * 0.16, width: DW, height: DRAGON,
@@ -117,7 +119,7 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
         <Animated.View style={[st.title, { opacity: logo, transform: [{ scale: logo.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]}>
           <Text style={st.small}>REINO DOS</Text>
           <Text style={st.big}>DRAGÕES</Text>
-          <Text style={st.tag}>Resgate os dragões. Salve o reino.</Text>
+          <Text style={st.tag}>🎄 Edição de Natal 🎅  Resgate os dragões. Salve o reino.</Text>
         </Animated.View>
 
         <Animated.Text style={[st.tap, { opacity: canGo ? blink : 0 }]}>

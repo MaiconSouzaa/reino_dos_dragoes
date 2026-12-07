@@ -11,7 +11,7 @@ import { C } from './src/ui';
 import { Icon } from './src/Art';
 import { SvgXml } from 'react-native-svg';
 import { bgSvg } from './src/art';
-import { FloatText, FlyingDragons } from './src/fx';
+import { FloatText, FlyingDragons, Garland, SnowFall } from './src/fx';
 import { askPermission, clearPlan, plan } from './src/notify';
 import Spin from './src/screens/Spin';
 import Village from './src/screens/Village';
@@ -21,17 +21,19 @@ import Cards from './src/screens/Cards';
 import Daily from './src/screens/Daily';
 import Aventura from './src/screens/Aventura';
 import Mapa from './src/screens/Mapa';
+import Natal from './src/screens/Natal';
 import Caverna from './src/screens/Caverna';
 import Tower from './src/screens/Tower';
 import Shop from './src/screens/Shop';
 import Rank from './src/screens/Rank';
 import Intro from './src/screens/Intro';
-import { setMuted } from './src/sfx';
-import { AttackModal, InfoModal, InvasionModal, RaidModal } from './src/screens/Modals';
+import { setMuted, setTrack } from './src/sfx';
+import { AttackModal, ChestModal, InfoModal, InvasionModal, RaidModal } from './src/screens/Modals';
 
 const KEY = 'reino_dos_dragoes_v1';
 const TABS = [
   { id: 'spin', label: 'Giro', icon: '🎰' },
+  { id: 'natal', label: 'Natal', icon: '🎅' },
   { id: 'adv', label: 'Aventura', icon: '🧭' },
   { id: 'map', label: 'Mapa', icon: '🗺️' },
   { id: 'cave', label: 'Caverna', icon: '🕳️' },
@@ -141,6 +143,7 @@ function GameApp({ onReady }: { onReady: () => void }) {
   }, [g?.coins]);
 
   useEffect(() => { if (g) setMuted(g.mute); }, [g?.mute]);
+  useEffect(() => { setTrack(tab === 'natal' ? 'natal' : 'tema'); }, [tab]);
   // Tela cheia: esconde a barra de botões do Android (volta ao deslizar da borda)
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -158,6 +161,7 @@ function GameApp({ onReady }: { onReady: () => void }) {
     dragons: canRescue(g) || patrolAmount(g) > 500,
     pets: g.treats > 0,
     cards: Date.now() >= g.chestT,
+    natal: g.energy >= 25 || stepState(g, now).n >= 4,
     map: stepState(g, now).n >= 4,
     cave: torchState(g, now).n >= 1 || g.cave.inc.some((e) => e.d && now >= e.t) || caveIncome(g, now) > 3000,
     adv: g.baus.some((b) => now >= b.t) || minaState(g, now).n >= 5 || g.exp.some((e) => e.k < 0 || now >= e.t),
@@ -165,13 +169,14 @@ function GameApp({ onReady }: { onReady: () => void }) {
     daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
-  const Screen = { spin: Spin, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>
       <SafeAreaView style={st.root}>
         <SvgXml xml={bgSvg()} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill} pointerEvents="none" />
         <StatusBar style="light" hidden />
+        {g.xmas && <Garland />}
         <View style={st.head}>
           <Animated.View style={[st.chip, { transform: [{ scale: pop }] }]}><Icon name="coin" size={22} /><Text style={st.res}>{fmt(g.coins)}</Text></Animated.View>
           <View style={st.chip}><Icon name="gem" size={22} /><Text style={st.res}>{g.gems}</Text></View>
@@ -181,6 +186,7 @@ function GameApp({ onReady }: { onReady: () => void }) {
         </View>
         <View style={{ flex: 1 }}><Screen /></View>
         <FlyingDragons />
+        {g.xmas && <SnowFall />}
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.nav} contentContainerStyle={{ paddingBottom: 16, paddingTop: 6 }}>
           {TABS.map((t) => (
@@ -194,6 +200,7 @@ function GameApp({ onReady }: { onReady: () => void }) {
         {modal?.type === 'attack' && <AttackModal />}
         {modal?.type === 'raid' && <RaidModal />}
         {modal?.type === 'invasion' && <InvasionModal body={modal.body} />}
+        {modal?.type === 'chest' && <ChestModal title={modal.title} items={modal.items} tier={modal.tier} />}
         {modal?.type === 'info' && <InfoModal title={modal.title} body={modal.body} />}
       </SafeAreaView>
     </GameCtx.Provider>
