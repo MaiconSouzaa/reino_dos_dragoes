@@ -154,9 +154,12 @@ export type Game = {
   baus: { k: number; t: number }[];
   mina: { n: number; t: number };
   exp: { k: number; t: number }[];
+  map: { seed: number; open: number[]; steps: number; t: number; n: number };
+  cave: { torch: number; t: number; depth: number; bag: string[]; inc: { d: string; t: number }[]; dr: string[]; pt: number };
 };
 
 export const MINA_MAX = 15, MINA_MS = 45000;
+export const STEP_MAX = 12, STEP_MS = 90000, TORCH_MAX = 6, TORCH_MS = 8 * 6e4;
 export function newGame(): Game {
   const now = Date.now();
   return {
@@ -168,6 +171,8 @@ export function newGame(): Game {
     tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [],
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
+    map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
+    cave: { torch: TORCH_MAX, t: now, depth: 0, bag: [], inc: [{ d: '', t: 0 }, { d: '', t: 0 }], dr: [], pt: now },
   };
 }
 
@@ -638,4 +643,133 @@ export function collectExp(g: Game, slot: number): string | null {
   const r = grant(g, EXPS[s.k].r);
   g.exp[slot] = { k: -1, t: 0 };
   return r;
+}
+
+// ---------- Mapa do tesouro ----------
+export const MAP_W = 5, MAP_H = 7, MAP_N = MAP_W * MAP_H;
+const rng = (seed: number) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+export const MAP_NAMES = ['Floresta Esquecida', 'Deserto Rubro', 'Ilhas Flutuantes', 'Pântano Sombrio', 'Montanhas Geladas', 'Vale dos Vulcões'];
+export const TERR = [['🌲', '⛰️', '🌲', '🌾', '🌳'], ['🏜️', '🌵', '⛰️', '🏜️', '🌋'], ['☁️', '🌊', '🏝️', '☁️', '🌴'], ['🌿', '🕸️', '🌲', '🌫️', '🍄'], ['❄️', '⛰️', '🌨️', '🌲', '🧊'], ['🌋', '🔥', '⛰️', '🌫️', '🪨']];
+export const TILE: Record<string, { e: string; t: string }> = {
+  coin: { e: '🪙', t: 'Moedas' }, rico: { e: '💰', t: 'Tesouro' }, gem: { e: '💎', t: 'Gemas' }, bau: { e: '🧰', t: 'Baú' },
+  ovo: { e: '🥚', t: 'Ovo' }, energia: { e: '⚡', t: 'Energia' }, carta: { e: '🃏', t: 'Cartas' }, fonte: { e: '⛲', t: 'Fonte' },
+  caverna: { e: '🕳️', t: 'Caverna' }, luta: { e: '⚔️', t: 'Combate' }, vazio: { e: '🍂', t: 'Nada' },
+};
+export function mapTiles(seed: number, n = 0): { t: string; terr: string }[] {
+  const r = rng(seed), th = TERR[n % TERR.length];
+  const W: [string, number][] = [['coin', 22], ['rico', 8], ['gem', 9], ['bau', 9], ['ovo', 6], ['energia', 10], ['carta', 9], ['fonte', 4], ['luta', 9], ['vazio', 14]];
+  const tot = W.reduce((a, b) => a + b[1], 0);
+  const tiles = Array.from({ length: MAP_N }, () => {
+    let x = r() * tot, t = 'vazio';
+    for (const [k, w] of W) { if (x < w) { t = k; break; } x -= w; }
+    return { t, terr: th[Math.floor(r() * th.length)] };
+  });
+  tiles[Math.floor(r() * MAP_N)].t = 'caverna';
+  return tiles;
+}
+export function stepState(g: Game, now = Date.now()) {
+  const add = Math.floor((now - g.map.t) / STEP_MS);
+  const n = Math.min(STEP_MAX, g.map.steps + Math.max(0, add));
+  return { n, next: n >= STEP_MAX ? 0 : STEP_MS - ((now - g.map.t) % STEP_MS) };
+}
+export function buySteps(g: Game): string {
+  if (g.gems < 4) return 'Precisa de 4 gemas.';
+  g.gems -= 4; g.map.steps = stepState(g).n + 5; g.map.t = Date.now(); return '+5 passos!';
+}
+export function openTile(g: Game, i: number): string | null {
+  const now = Date.now(), s = stepState(g, now);
+  if (s.n < 1 || g.map.open.includes(i)) return null;
+  g.map.steps = s.n - 1;
+  g.map.t = s.n >= STEP_MAX ? now : g.map.t + Math.floor((now - g.map.t) / STEP_MS) * STEP_MS;
+  g.map.open.push(i);
+  const t = mapTiles(g.map.seed, g.map.n)[i].t;
+  let txt = '';
+  switch (t) {
+    case 'coin': txt = 'Moedas no chão! ' + grant(g, { coins: 2500, sc: true }); break;
+    case 'rico': txt = 'Tesouro enterrado! ' + grant(g, { coins: 9000, gems: 1, sc: true }); break;
+    case 'gem': { const n = 2 + Math.floor(Math.random() * 3); g.gems += n; txt = `Achou ${n} gemas!`; break; }
+    case 'bau': txt = 'Baú! ' + bauRewards(g, Math.floor(Math.random() * 3)).join(', '); break;
+    case 'ovo': txt = 'Ovo de dragão! ' + giveEgg(g); break;
+    case 'energia': { const e = 25 + Math.floor(Math.random() * 40); g.energy += e; txt = `Cristal de energia: +${e}`; break; }
+    case 'carta': txt = 'Cartas: ' + [drawCard(g), drawCard(g)].map((c) => c.e + ' ' + c.n).join(', '); break;
+    case 'fonte': g.map.steps += 4; txt = 'Fonte mágica! +4 passos.'; break;
+    case 'caverna': g.cave.torch += 3; txt = 'Entrada da caverna! +3 tochas. Vá até a aba Caverna.'; break;
+    case 'luta': txt = 'Você venceu um troll! ' + grant(g, { coins: 4000, sc: true }); break;
+    default: g.treats++; txt = 'Só folhas secas... achou 1 petisco.';
+  }
+  if (g.map.open.length >= MAP_N) {
+    g.gems += 10; g.energy += 60;
+    g.map = { seed: Math.floor(Math.random() * 1e6), open: [], steps: Math.max(g.map.steps, 8), t: now, n: g.map.n + 1 };
+    txt += ' MAPA COMPLETO! +10 gemas, +60 de energia. Novo mapa liberado!';
+  }
+  return txt;
+}
+
+// ---------- Caverna dos ovos ----------
+export const CAVE_DRAGONS = [
+  { id: 'cristal', n: 'Cristalina', col: '#7fe6dc', w: 30, min: 20, ra: 'Comum' },
+  { id: 'magma', n: 'Magmar', col: '#ff3b1a', w: 25, min: 20, ra: 'Comum' },
+  { id: 'rosa', n: 'Pétala', col: '#ff8ac0', w: 18, min: 45, ra: 'Raro' },
+  { id: 'obsidiana', n: 'Obsidiana', col: '#6a6a8a', w: 12, min: 45, ra: 'Raro' },
+  { id: 'abissal', n: 'Abissal', col: '#2a5aff', w: 8, min: 90, ra: 'Épico' },
+  { id: 'ouroantigo', n: 'Ouro Antigo', col: '#e0b040', w: 4, min: 90, ra: 'Épico' },
+  { id: 'espectro', n: 'Espectro', col: '#b9ffd0', w: 2, min: 180, ra: 'Lendário' },
+  { id: 'primordial', n: 'Primordial', col: '#f4f4ff', w: 1, min: 180, ra: 'Lendário' },
+];
+export function giveEgg(g: Game): string {
+  const tot = CAVE_DRAGONS.reduce((a, d) => a + d.w, 0);
+  let x = Math.random() * tot, d = CAVE_DRAGONS[0];
+  for (const c of CAVE_DRAGONS) { if (x < c.w) { d = c; break; } x -= c.w; }
+  g.cave.bag.push(d.id);
+  return 'Ovo ' + d.ra.toLowerCase() + ' na sua bolsa. Leve à incubadora na Caverna.';
+}
+export function torchState(g: Game, now = Date.now()) {
+  const add = Math.floor((now - g.cave.t) / TORCH_MS);
+  const n = g.cave.torch >= TORCH_MAX ? g.cave.torch : Math.min(TORCH_MAX, g.cave.torch + Math.max(0, add));
+  return { n, next: n >= TORCH_MAX ? 0 : TORCH_MS - ((now - g.cave.t) % TORCH_MS) };
+}
+export function exploreCave(g: Game): string | null {
+  const now = Date.now(), s = torchState(g, now);
+  if (s.n < 1) return null;
+  g.cave.torch = s.n - 1;
+  g.cave.t = s.n >= TORCH_MAX ? now : g.cave.t + Math.floor((now - g.cave.t) / TORCH_MS) * TORCH_MS;
+  g.cave.depth++;
+  const r = Math.random(), egg = 0.18 + Math.min(0.14, g.cave.depth * 0.003);
+  if (r < egg) return '🥚 Você achou um ovo! ' + giveEgg(g);
+  if (r < egg + 0.2) return '💎 Cristais brilhantes: ' + grant(g, { gems: 2 });
+  if (r < egg + 0.4) return '🪙 Veio de ouro: ' + grant(g, { coins: 6000, sc: true });
+  if (r < egg + 0.55) return '🃏 Mural antigo: ' + grant(g, { chest: 2 });
+  if (r < egg + 0.7) return '⚡ Cogumelos de energia: ' + grant(g, { energy: 40 });
+  if (r < egg + 0.8) return '🔥 Tocha eterna: +1 tocha. ' + (g.cave.torch++, '');
+  return '🦇 Só morcegos... achou 2 petiscos.' + (g.treats += 2, '');
+}
+export function incubate(g: Game, slot: number, bagIdx: number): boolean {
+  const s = g.cave.inc[slot], id = g.cave.bag[bagIdx];
+  if (!s || s.d || !id) return false;
+  const d = CAVE_DRAGONS.find((x) => x.id === id)!;
+  g.cave.bag.splice(bagIdx, 1);
+  g.cave.inc[slot] = { d: id, t: Date.now() + d.min * 6e4 }; return true;
+}
+export const incCost = (g: Game, slot: number) => Math.max(1, Math.ceil((g.cave.inc[slot].t - Date.now()) / (15 * 6e4)));
+export function speedEgg(g: Game, slot: number): string {
+  const s = g.cave.inc[slot];
+  if (!s.d || Date.now() >= s.t) return '';
+  const c = incCost(g, slot);
+  if (g.gems < c) return 'Precisa de ' + c + ' gemas.';
+  g.gems -= c; s.t = 0; return 'O ovo vai chocar!';
+}
+export function hatch(g: Game, slot: number): string | null {
+  const s = g.cave.inc[slot];
+  if (!s.d || Date.now() < s.t) return null;
+  const d = CAVE_DRAGONS.find((x) => x.id === s.d)!;
+  g.cave.inc[slot] = { d: '', t: 0 };
+  if (g.cave.dr.includes(d.id)) { g.gems += 6; return `${d.n} já estava com você! Ganhou 6 gemas no lugar.`; }
+  g.cave.dr.push(d.id);
+  return `Nasceu ${d.n} (${d.ra})! Ela rende moedas enquanto você está fora.`;
+}
+export const caveIncome = (g: Game, now = Date.now()) =>
+  Math.round(g.cave.dr.length * 1800 * scale(g) * Math.min(8, (now - g.cave.pt) / 36e5));
+export function collectCave(g: Game): number {
+  const n = caveIncome(g); if (n < 1) return 0;
+  g.coins += n; g.cave.pt = Date.now(); return n;
 }

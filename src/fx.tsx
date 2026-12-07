@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Dimensions, Easing, StyleSheet, Text } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import { Icon } from './Art';
+import { dragonFlyBody, dragonFlyWing } from './art';
 
 const { height: H } = Dimensions.get('window');
 const W = Math.min(Dimensions.get('window').width, 520);
@@ -69,39 +71,51 @@ const st = StyleSheet.create({
   bannerT: { color: '#fff', fontSize: 24, fontWeight: '900', letterSpacing: 1, textShadowColor: '#7a1a12', textShadowRadius: 4 },
 });
 
-// Dragões sobrevoando a tela, de um lado ao outro, em alturas e velocidades diferentes
+// Dragões completos sobrevoando a tela, batendo as asas
 const FLY = [
-  { c: '#ff5a1f', size: 46, top: 0.16, dur: 11000, delay: 0, dir: 1 },
-  { c: '#5cc8ff', size: 34, top: 0.36, dur: 15000, delay: 4000, dir: -1 },
-  { c: '#c06bd1', size: 40, top: 0.55, dur: 13000, delay: 8000, dir: 1 },
+  { c: '#ff5a1f', size: 120, top: 0.14, dur: 12000, delay: 0, dir: 1 },
+  { c: '#5cc8ff', size: 84, top: 0.34, dur: 16000, delay: 5000, dir: -1 },
+  { c: '#c06bd1', size: 100, top: 0.52, dur: 14000, delay: 9000, dir: 1 },
 ];
 function Flyer({ c, size, top, dur, delay, dir }: typeof FLY[number]) {
   const x = useRef(new Animated.Value(0)).current;
   const flap = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.loop(Animated.sequence([
-      Animated.timing(flap, { toValue: 1, duration: 260, useNativeDriver: true }),
-      Animated.timing(flap, { toValue: 0, duration: 260, useNativeDriver: true }),
+      Animated.timing(flap, { toValue: 1, duration: 340, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(flap, { toValue: 0, duration: 340, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
     ])).start();
     const go = () => { x.setValue(0); Animated.timing(x, { toValue: 1, duration: dur, easing: Easing.linear, useNativeDriver: true }).start(go); };
     const t = setTimeout(go, delay);
     return () => clearTimeout(t);
   }, []);
   const from = dir > 0 ? -size - 10 : W + 10, to = dir > 0 ? W + 10 : -size - 10;
+  const ws = size * 0.8, wl = (88 / 200) * size - ws / 2, wt = 0.46 * (size / 2) - ws / 2;
+  const wing = (far: boolean) => (
+    <Animated.View style={{ position: 'absolute', left: wl + (far ? -4 : 0), top: wt, width: ws, height: ws, opacity: far ? 0.7 : 1,
+      transform: [{ rotate: flap.interpolate({ inputRange: [0, 1], outputRange: far ? ['-8deg', '34deg'] : ['-30deg', '18deg'] }) }] }}>
+      <SvgXml xml={dragonFlyWing(far ? shade2(c) : c)} width={ws} height={ws} />
+    </Animated.View>
+  );
   return (
     <Animated.View pointerEvents="none" style={{
-      position: 'absolute', top: H * top, left: 0, opacity: 0.9,
+      position: 'absolute', top: H * top, left: 0, width: size, height: size / 2, opacity: 0.95,
       transform: [
         { translateX: x.interpolate({ inputRange: [0, 1], outputRange: [from, to] }) },
-        { translateY: x.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, -18, 0, 18, 0] }) },
-        { rotate: dir > 0 ? '8deg' : '-8deg' },
-        { scaleY: flap.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88] }) },
+        { translateY: x.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, -16, 0, 16, 0] }) },
+        { scaleX: dir > 0 ? 1 : -1 },
       ],
     }}>
-      <Icon name="dragon" size={size} color={c} />
+      {wing(true)}
+      <SvgXml xml={dragonFlyBody(c)} width={size} height={size / 2} />
+      {wing(false)}
     </Animated.View>
   );
 }
+const shade2 = (c: string) => {
+  const n = parseInt(c.slice(1), 16), f = (v: number) => Math.round(v * 0.7).toString(16).padStart(2, '0');
+  return '#' + f((n >> 16) & 255) + f((n >> 8) & 255) + f(n & 255);
+};
 export function FlyingDragons() {
   return <>{FLY.map((f, i) => <Flyer key={i} {...f} />)}</>;
 }

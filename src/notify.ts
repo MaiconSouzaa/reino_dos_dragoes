@@ -42,6 +42,8 @@ export async function plan(g: Game) {
     if (g.chestT > now) items.push({ at: g.chestT, title: 'Baú de cartas aberto', body: 'Pegue suas cartas grátis.' });
     const nb = g.baus.map((b) => b.t).filter((t) => t > now).sort((a, b) => a - b)[0];
     if (nb) items.push({ at: nb, title: 'Seu baú está pronto!', body: 'Abra e ganhe cartas, energia e quem sabe um mascote novo.' });
+    const ni = g.cave.inc.filter((e) => e.d && e.t > now).map((e) => e.t).sort((a, b) => a - b)[0];
+    if (ni) items.push({ at: ni, title: 'Um ovo vai nascer!', body: 'Seu dragão da caverna está pronto para chocar.' });
     const ne = g.exp.filter((e) => e.k >= 0 && e.t > now).map((e) => e.t).sort((a, b) => a - b)[0];
     if (ne) items.push({ at: ne, title: 'Expedição concluída', body: 'Sua equipe voltou com tesouros.' });
     if (g.dragons.length > 0 && g.pt + 8 * 36e5 > now) items.push({ at: g.pt + 8 * 36e5, title: 'Patrulha dos dragões', body: 'Seus dragões voltaram com o saco de tesouro cheio.' });

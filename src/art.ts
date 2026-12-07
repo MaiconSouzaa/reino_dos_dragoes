@@ -395,3 +395,33 @@ export const fireBreathSvg = `<svg viewBox="0 0 400 200" ${X}><defs>
 <path d="M0 98 C70 80 130 62 200 60 C270 58 330 70 380 60 C360 82 372 96 352 100 C374 112 360 126 380 142 C320 128 270 140 200 136 C130 132 70 116 0 102Z" fill="#ff8a1a" opacity=".85"/>
 <path d="M0 99 C80 90 150 82 220 84 C280 84 330 88 360 96 C320 106 280 112 220 112 C150 112 80 108 0 101Z" fill="url(#fb2)"/>
 <circle cx="120" cy="60" r="7" fill="#ffc24a" opacity=".8"/><circle cx="240" cy="36" r="5" fill="#ff8a1a" opacity=".8"/><circle cx="300" cy="150" r="6" fill="#ff8a1a" opacity=".7"/><circle cx="190" cy="150" r="4" fill="#ffd36a" opacity=".8"/></svg>`;
+
+// Dragão completo voando (de lado, virado para a direita). Corpo e asas são separados para a asa bater.
+export function dragonFlyBody(color = '#ff7a3c') {
+  const u = 'f' + color.slice(1);
+  const dk = shade(color, -0.55), md = shade(color, -0.25), lt = shade(color, 0.4);
+  return `<svg viewBox="0 0 200 100" ${X}><defs><linearGradient id="fb${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".5" stop-color="${color}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+<linearGradient id="fl${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c8"/><stop offset="1" stop-color="#d9a860"/></linearGradient></defs>
+<path d="M74 52 C52 50 34 60 18 52 L4 44 L10 58 L22 66 C40 72 60 72 78 66Z" fill="url(#fb${u})" stroke="${dk}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M4 44 L0 58 L12 56Z" fill="${dk}"/>
+<path d="M56 50 L62 42 L66 50Z M72 46 L78 36 L84 46Z M90 44 L96 34 L102 44Z M108 44 L114 34 L119 46Z" fill="${dk}" stroke="#000" stroke-width=".6"/>
+<path d="M104 66 L108 80 L100 84 L106 86 M118 64 L124 76 L116 80" stroke="${dk}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M62 56 C62 38 100 34 122 46 L124 64 C104 76 66 76 62 56Z" fill="url(#fb${u})" stroke="${dk}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M66 62 C90 76 114 72 124 62 L124 67 C108 80 70 80 66 62Z" fill="url(#fl${u})" stroke="${dk}" stroke-width="1"/>
+<path d="M112 48 C128 42 136 30 142 22 L158 30 C150 42 142 54 126 64Z" fill="url(#fb${u})" stroke="${dk}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M136 22 C150 14 170 20 186 33 L170 40 L148 38Z" fill="url(#fb${u})" stroke="${dk}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M150 38 L178 44 L184 52 C170 52 158 48 148 42Z" fill="${md}" stroke="${dk}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M156 38 L158 44 L160 38Z M166 40 L168 46 L170 41Z" fill="#fff"/>
+<path d="M142 22 L126 8 L148 18Z M148 20 L138 4 L154 17Z" fill="#e9dcb4" stroke="${dk}" stroke-width="1.5" stroke-linejoin="round"/>
+<ellipse cx="158" cy="28" rx="5" ry="3.4" fill="#ffd23a" stroke="${dk}" stroke-width="1.2"/><ellipse cx="159" cy="28" rx="1.2" ry="3" fill="#100404"/>
+<circle cx="180" cy="34" r="1.6" fill="${dk}"/>
+<path d="M186 40 C196 38 198 46 192 48" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round" opacity=".0"/></svg>`;
+}
+export function dragonFlyWing(color = '#ff7a3c') {
+  const u = 'w' + color.slice(1);
+  const dk = shade(color, -0.6), md = shade(color, -0.3);
+  return `<svg viewBox="0 0 100 100" ${X}><defs><linearGradient id="wm${u}" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${md}"/><stop offset="1" stop-color="${shade(color, -0.05)}" stop-opacity=".92"/></linearGradient></defs>
+<path d="M50 50 L6 4 Q18 22 2 30 Q16 38 12 52 Q26 54 32 66 Q40 56 50 50Z" fill="url(#wm${u})" stroke="${dk}" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M50 50 L6 4 M50 50 L2 30 M50 50 L12 52 M50 50 L32 66" stroke="${dk}" stroke-width="2" stroke-linecap="round" fill="none"/>
+<circle cx="50" cy="50" r="4" fill="${md}" stroke="${dk}" stroke-width="1.2"/></svg>`;
+}
