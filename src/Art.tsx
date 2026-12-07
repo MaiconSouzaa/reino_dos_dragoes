@@ -148,6 +148,9 @@ const CARD_WORLD: Record<string, number> = { m1: 1, m2: 2, m3: 3, m4: 4 };
 const CARD_EMOJI: Record<string, { e: string; bg: string }> = {
   r1: { e: '👑', bg: '#7a5a10' }, r2: { e: '🗡️', bg: '#4a5a6a' }, r3: { e: '🏆', bg: '#8a5a10' }, r4: { e: '🗺️', bg: '#6a4a2a' }, r5: { e: '🔮', bg: '#4a2a7a' }, r6: { e: '📖', bg: '#5a2a2a' },
   k1: { e: '🌳', bg: '#2a6a3a' }, k2: { e: '🏝️', bg: '#1a7a7a' }, k3: { e: '💀', bg: '#3a2a4a' }, k4: { e: '🏰', bg: '#4a5a8a' }, k5: { e: '🌈', bg: '#5a4aa0' },
+  e1: { e: '🔥', bg: '#a8381a' }, e2: { e: '💧', bg: '#1a5aa8' }, e3: { e: '🌍', bg: '#5a4a2a' }, e4: { e: '🌪️', bg: '#5a7a9a' }, e5: { e: '✨', bg: '#a89a3a' }, e6: { e: '🌑', bg: '#2a1a3a' },
+  x1: { e: '🎅', bg: '#a81a1a' }, x2: { e: '🦌', bg: '#7a4a2a' }, x3: { e: '⛄', bg: '#4a7aa8' }, x4: { e: '🎁', bg: '#1a7a3a' }, x5: { e: '🔔', bg: '#a8801a' }, x6: { e: '🎄', bg: '#1a6a2a' },
+  h1: { e: '⚔️', bg: '#5a5a6a' }, h2: { e: '🏹', bg: '#3a6a3a' }, h3: { e: '🧙', bg: '#5a2a8a' }, h4: { e: '🛡️', bg: '#2a4a8a' }, h5: { e: '🗡️', bg: '#3a3a4a' }, h6: { e: '🧝', bg: '#2a7a5a' },
   c1: { e: '🦅', bg: '#a8481a' }, c2: { e: '🐍', bg: '#2a6a2a' }, c3: { e: '🦄', bg: '#8a4a9a' }, c4: { e: '🐙', bg: '#2a4a8a' }, c5: { e: '🗿', bg: '#5a5a5a' },
 };
 

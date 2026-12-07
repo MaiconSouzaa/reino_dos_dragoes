@@ -140,8 +140,9 @@ export function InvasionModal({ body }: { body: string }) {
   );
 }
 
-const CHEST = ['📦', '🎁', '🧰', '🔮'];
-const CHEST_COL = ['#d9a05b', '#cfe0ee', '#ffd36a', '#c58bff'];
+const CHEST = ['📦', '🎁', '🧰', '🔮', '🐲', '🎄'];
+const CHEST_COL = ['#d9a05b', '#cfe0ee', '#ffd36a', '#c58bff', '#ff6a2a', '#4aff7a'];
+const CHEST_FX: string[][] = [['🪙', '✨'], ['🪙', '🎁', '⭐'], ['🪙', '💎', '⭐', '🃏'], ['🔮', '✨', '💎', '🃏'], ['🔥', '🐲', '🥚', '💎', '⭐'], ['❄️', '🎁', '🎄', '⭐', '🔔']];
 // Abertura de baú: o baú treme, explode em luz e os prêmios saltam um a um
 export function ChestModal({ title, items, tier }: { title: string; items: string[]; tier: number }) {
   const { closeModal } = useCtx();
@@ -180,7 +181,8 @@ export function ChestModal({ title, items, tier }: { title: string; items: strin
         <Animated.Text style={{ fontSize: 84, transform: [{ rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-9deg', '9deg'] }) }, { scale: burst.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }] }}>
           {stage === 0 ? CHEST[tier] ?? '🎁' : '✨'}
         </Animated.Text>
-        {stage >= 1 && <Burst k={1} emojis={['🪙', '💎', '⭐', '🃏', '✨', '🎁']} n={18} radius={150} />}
+        {stage >= 1 && <Burst k={1} emojis={CHEST_FX[tier] ?? CHEST_FX[0]} n={18 + tier * 3} radius={150} />}
+        {stage >= 1 && tier >= 3 && <Burst k={2} emojis={['✨', '⭐']} n={14} radius={210} />}
       </View>
       {stage >= 1 && <CoinRain />}
       <View style={{ gap: 6 }}>

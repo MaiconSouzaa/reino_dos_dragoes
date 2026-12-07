@@ -1,7 +1,7 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { CAVE_DRAGONS, TORCH_MAX, caveIncome, clock, collectCave, exploreCave, fmt, hatch, incCost, incubate, speedEgg, torchState } from '../game';
+import { CAVES, CAVE_DRAGONS, TORCH_MAX, selectCave, caveIncome, clock, collectCave, exploreCave, fmt, hatch, incCost, incubate, speedEgg, torchState } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { Icon } from '../Art';
 import { play } from '../sfx';
@@ -23,8 +23,21 @@ export default function Caverna() {
 
   return (
     <ScrollView contentContainerStyle={st.wrap}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {CAVES.map((c) => {
+          const locked = g.lvl < c.lvl;
+          return (
+            <Pressable key={c.id} disabled={locked} onPress={() => run((x) => selectCave(x, c.id))}
+              style={{ alignItems: 'center', backgroundColor: g.cav === c.id ? C.panel2 : C.panel, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 2, borderColor: g.cav === c.id ? C.gold : C.line, opacity: locked ? 0.45 : 1 }}>
+              <Text style={{ fontSize: 22 }}>{locked ? '🔒' : c.e}</Text>
+              <Text style={{ color: C.ink, fontSize: 11, fontWeight: '800' }}>{locked ? `Vila ${c.lvl}` : c.n.split(' ')[0] + ' ' + c.n.split(' ')[2]}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
       <Panel style={{ backgroundColor: '#1a1424' }}>
-        <H>🕳️ Caverna dos Ovos</H>
+        <H>{(CAVES.find((c) => c.id === g.cav) ?? CAVES[0]).e} {(CAVES.find((c) => c.id === g.cav) ?? CAVES[0]).n}</H>
+        <Mute>Esta caverna tem dragões próprios e dá um achado extra: {(CAVES.find((c) => c.id === g.cav) ?? CAVES[0]).extra}.</Mute>
         <Mute>Cada descida usa 1 tocha (não gasta energia). Quanto mais fundo, maior a chance de ovo. Profundidade: {g.cave.depth}</Mute>
         <Text style={st.big}>🔥 {t.n}/{TORCH_MAX}{t.n < TORCH_MAX ? `  ·  +1 em ${clock(t.next)}` : ''}</Text>
         <Btn label="Descer na caverna" disabled={t.n < 1} onPress={go} />

@@ -239,6 +239,34 @@ export function petSvg(id: string) {
   if (id === 'filhote') return dragonSvg('#6fd36a');
   const sh = `<ellipse cx="50" cy="96" rx="32" ry="3.5" fill="#000" opacity=".28"/>`;
   const nose = (y: number, c = '#111') => `<ellipse cx="50" cy="${y}" rx="6.5" ry="4.6" fill="${c}" stroke="#000" stroke-width="1"/><ellipse cx="48" cy="${y - 1.6}" rx="2.4" ry="1.2" fill="#fff" opacity=".6"/>`;
+  if (id === 'coelho') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('kf', '#ffffff', '#efe6dc', '#b9aa9a')}${irisG('ki', '#ff9ab0', '#a82a50')}</defs>${sh}
+<path d="M26 40 C18 14 24 2 34 4 C44 6 44 28 42 42Z" fill="url(#kf)" stroke="#6a5a4a" stroke-width="2.2"/><path d="M58 42 C56 28 56 6 66 4 C76 2 82 14 74 40Z" fill="url(#kf)" stroke="#6a5a4a" stroke-width="2.2"/>
+<path d="M30 36 C26 18 28 10 33 11 C38 12 38 26 38 38Z M62 38 C62 26 62 12 67 11 C72 10 74 18 70 36Z" fill="#ffb3c4"/>
+<ellipse cx="50" cy="62" rx="36" ry="32" fill="url(#kf)" stroke="#6a5a4a" stroke-width="2.2"/>
+<circle cx="28" cy="68" r="7" fill="#ffb3c4" opacity=".55"/><circle cx="72" cy="68" r="7" fill="#ffb3c4" opacity=".55"/>
+${petEye(36, 56, 4.6, 'ki', 'ki')}${petEye(64, 56, 4.6, 'ki', 'ki')}
+<path d="M44 68 Q50 63 56 68 Q50 74 44 68Z" fill="#ff8aa6" stroke="#a8405a" stroke-width="1.2"/><path d="M50 71 V76 M44 79 Q50 83 56 79" stroke="#6a5a4a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<rect x="46" y="78" width="3.6" height="6" rx="1" fill="#fff" stroke="#8a7a6a" stroke-width=".8"/><rect x="50.4" y="78" width="3.6" height="6" rx="1" fill="#fff" stroke="#8a7a6a" stroke-width=".8"/>${whisk('#c9bcae')}</svg>`;
+  if (id === 'tartaruga') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('tf', '#b6e87a', '#5aa83a', '#2a5a1a')}${furG('ts', '#d9b36a', '#8a6a2a', '#4a3410')}${irisG('ti', '#fff6a0', '#6a8a10')}</defs>${sh}
+<ellipse cx="50" cy="52" rx="42" ry="34" fill="url(#ts)" stroke="#3a2a0a" stroke-width="2.4"/>
+<path d="M50 20 L72 34 L72 60 L50 74 L28 60 L28 34Z" fill="none" stroke="#3a2a0a" stroke-width="2" opacity=".6"/><path d="M50 20 V74 M28 34 L72 60 M72 34 L28 60" stroke="#3a2a0a" stroke-width="1.4" opacity=".4"/>
+<ellipse cx="38" cy="38" rx="12" ry="6" fill="#fff" opacity=".18"/>
+<ellipse cx="50" cy="76" rx="26" ry="19" fill="url(#tf)" stroke="#1f4a10" stroke-width="2.2"/>
+${petEye(40, 72, 4.4, 'ti', 'ti')}${petEye(60, 72, 4.4, 'ti', 'ti')}
+<path d="M42 86 Q50 91 58 86" stroke="#1f4a10" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="47" cy="80" r="1" fill="#1f4a10"/><circle cx="53" cy="80" r="1" fill="#1f4a10"/>
+<ellipse cx="12" cy="76" rx="9" ry="7" fill="url(#tf)" stroke="#1f4a10" stroke-width="2"/><ellipse cx="88" cy="76" rx="9" ry="7" fill="url(#tf)" stroke="#1f4a10" stroke-width="2"/></svg>`;
+  if (id === 'pinguim') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('pf', '#4a5a6a', '#1c2430', '#05080c')}${furG('pw', '#ffffff', '#f0f4f8', '#c4ccd6')}${irisG('pi', '#9ad8ff', '#1a4a8a')}</defs>${sh}
+<path d="M50 8 C74 8 88 28 88 54 C88 78 72 94 50 94 C28 94 12 78 12 54 C12 28 26 8 50 8Z" fill="url(#pf)" stroke="#000" stroke-width="2.2"/>
+<path d="M50 40 C70 38 76 58 66 76 C60 88 40 88 34 76 C24 58 30 38 50 40Z" fill="url(#pw)"/>
+${petEye(38, 46, 4.6, 'pi', 'pi')}${petEye(62, 46, 4.6, 'pi', 'pi')}
+<path d="M42 56 L50 70 L58 56 Q50 52 42 56Z" fill="#ffa31a" stroke="#a85a00" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M18 4 C26 -2 70 -2 82 4 L76 22 C62 16 38 16 24 22Z" fill="#e5322d" stroke="#6a0a0a" stroke-width="2"/><path d="M16 22 C30 14 70 14 84 22 C84 30 16 30 16 22Z" fill="#fff" stroke="#9aa6b2" stroke-width="2"/><circle cx="82" cy="6" r="7" fill="#fff" stroke="#9aa6b2" stroke-width="2"/></svg>`;
+  if (id === 'fenix') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('xf', '#ffe27a', '#ff8a1a', '#b3200a')}${irisG('xi', '#ffffff', '#e0a000')}<linearGradient id="xc" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b0a"/><stop offset=".6" stop-color="#ff9a1a"/><stop offset="1" stop-color="#fff2a0"/></linearGradient></defs>${sh}
+<path d="M50 2 C56 14 70 14 66 30 C76 20 90 24 82 40 L18 40 C10 24 24 20 34 30 C30 14 44 14 50 2Z" fill="url(#xc)" stroke="#a8300a" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M50 24 C74 24 88 40 88 58 C88 78 72 92 50 92 C28 92 12 78 12 58 C12 40 26 24 50 24Z" fill="url(#xf)" stroke="#7a1a05" stroke-width="2.2"/>
+<path d="M22 58 C30 52 40 56 44 62 M78 58 C70 52 60 56 56 62 M30 76 q4 4 8 0 M62 76 q4 4 8 0" fill="none" stroke="#b3200a" stroke-width="1.4" opacity=".5"/>
+${petEye(36, 54, 5.2, 'xi', 'xi')}${petEye(64, 54, 5.2, 'xi', 'xi')}
+<path d="M42 62 L50 84 L58 62 Q50 58 42 62Z" fill="#ffd23a" stroke="#8a5a00" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
   if (id === 'lobo') return `<svg viewBox="0 0 100 100" ${X}><defs>${furG('lf', '#d8e0e8', '#8c98a4', '#3d4752')}${furG('lm', '#ffffff', '#e6edf3', '#aeb9c4')}${irisG('li', '#fff3a8', '#e0a000')}</defs>${sh}
 <path d="M12 6 L40 30 H60 L88 6 L92 44 C92 72 74 92 50 94 C26 92 8 72 8 44Z" fill="url(#lf)" stroke="#262d35" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M17 14 L34 30 L18 40Z M83 14 L66 30 L82 40Z" fill="#3a2f35"/>

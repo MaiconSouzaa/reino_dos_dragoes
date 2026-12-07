@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { BAU, EXPS, MINA_MAX, buyBau, cavar, clock, collectExp, minaState, openBau, speedBau, speedCost, startExp } from '../game';
+import { BAU, EXPS, ITEMS, useItem, MINA_MAX, buyBau, cavar, clock, collectExp, minaState, openBau, speedBau, speedCost, startExp } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { play } from '../sfx';
 
@@ -59,7 +59,7 @@ export default function Aventura() {
 
       <Panel>
         <H>Comprar baús</H>
-        {[1, 2, 3].map((k) => (
+        {[1, 2, 3, 4, 5].filter((k) => k !== 5 || g.xmas).map((k) => (
           <View key={k} style={st.row}>
             <Text style={{ fontSize: 32 }}>{BAU[k].e}</Text>
             <View style={{ flex: 1 }}>
@@ -69,6 +69,28 @@ export default function Aventura() {
             <Btn label={`💎 ${BAU[k].price}`} disabled={g.gems < BAU[k].price} onPress={() => buy(k)} style={{ paddingHorizontal: 12 }} />
           </View>
         ))}
+      </Panel>
+
+      <Panel>
+        <H>🎒 Mochila</H>
+        <Mute>Itens que você acha em baús, mapas e cavernas. A bússola se usa dentro do Mapa.</Mute>
+        {Object.entries(ITEMS).map(([id, it]) => {
+          const n = g.items[id] || 0;
+          if (!n) return null;
+          return (
+            <View key={id} style={st.row}>
+              <Text style={{ fontSize: 30 }}>{it.e}</Text>
+              <View style={{ flex: 1 }}><H>{it.n} x{n}</H><Mute>{it.d}</Mute></View>
+              {id !== 'bussola' && <Btn label="Usar" kind="teal" style={{ paddingHorizontal: 14 }} onPress={() => {
+                const r = run((x) => useItem(x, id));
+                if (!r) return;
+                play('coin');
+                if (id === 'chave') openModal({ type: 'chest', title: 'Chave Dourada', items: r.slice(1), tier: 2 }); else toast(r.join(' '));
+              }} />}
+            </View>
+          );
+        })}
+        {Object.values(g.items).every((n) => !n) && <Mute>Mochila vazia por enquanto.</Mute>}
       </Panel>
 
       <Panel>
