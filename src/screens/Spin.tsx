@@ -4,7 +4,7 @@ import { SvgXml } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useCtx } from '../ctx';
 import {
-  SYM, Sym, spinStart, spinFinish, world, era, maxEnergy, shieldMax, wIdx, BETS, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost,
+  SYM, Sym, spinStart, spinFinish, world, era, maxEnergy, shieldMax, wIdx, BETS, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost, goldenNow, nextGolden,
   liveInvasion, WORLDS, wheelReady, patrolAmount, streakInfo, daily, DAILY,
 } from '../game';
 import { Bar, C, Mute } from '../ui';
@@ -149,6 +149,11 @@ export default function Spin() {
           </View>
         </View>
 
+        {goldenNow() ? (
+          <View style={st.event}><Text style={st.eventT}>🌟 HORA DOURADA! Moedas +50% agora!</Text></View>
+        ) : (
+          <View style={st.event}><Text style={st.eventT}>🌟 Próxima Hora Dourada em {clock(nextGolden() - now)}</Text></View>
+        )}
         {eventBoost() > 1 && (
           <View style={st.event}><Text style={st.eventT}>🐲 Festa do Dragão! Moedas +50% no fim de semana</Text></View>
         )}

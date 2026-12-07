@@ -183,6 +183,10 @@ export type Game = {
   arena: { tix: number; t: number; wins: number; streak: number; cup: number };
   scratchT: number;
   ess: number;
+  gear: Record<string, number>;
+  tour: { wk: string; pts: number };
+  tourMsg: string;
+  memT: number;
   dev: Record<string, number>;
   garden: { k: number; t: number }[];
   story: number;
@@ -212,7 +216,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -233,7 +237,15 @@ export const clock = (ms: number) => {
 
 export const scale = (g: Game) => 1 + g.lvl * 1.2;
 // Festa do Dragão: sábado e domingo, todas as moedas de giro, ataque e saque valem +50%
-export const eventBoost = () => ([0, 6].includes(new Date().getDay()) ? 1.5 : 1);
+// Hora Dourada: moedas +50% às 12h e às 19h (por 1 hora), somando com o fim de semana
+export const GOLDEN = [12, 19];
+export const goldenNow = (d = new Date()) => GOLDEN.includes(d.getHours());
+export const nextGolden = (d = new Date()): number => {
+  const t = new Date(d); t.setMinutes(0, 0, 0);
+  for (let i = 1; i <= 24; i++) { const x = new Date(t.getTime() + i * 36e5); if (GOLDEN.includes(x.getHours())) return x.getTime(); }
+  return 0;
+};
+export const eventBoost = () => ([0, 6].includes(new Date().getDay()) ? 1.5 : 1) * (goldenNow() ? 1.5 : 1);
 export const dmult = (g: Game) => (1 + 0.1 * g.dragons.length) * eventBoost();
 export const pb = (g: Game, id: string) => (g.active === id || g.active2 === id ? g.pets[id]?.l ?? 0 : 0);
 // Dois mascotes equipados ao mesmo tempo: cada um dá o seu próprio bônus
@@ -254,6 +266,7 @@ export function dayKey(off = 0) {
 // Devolve a energia que voltou com o tempo (também funciona com o app fechado)
 export function tick(g: Game) {
   const now = Date.now();
+  tourRoll(g);
   // um escudo grátis a cada 3 horas, até o limite do nível
   const sm = shieldMax(g);
   if (!g.sT || g.shield >= sm) g.sT = now;
@@ -1104,7 +1117,7 @@ export function fighters(g: Game): Fighter[] {
   g.dragons.forEach((id) => { const d = DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'fogo', pow: 100 + DRAGONS.indexOf(d) * 45 }); });
   const rp: Record<string, number> = { Comum: 80, Raro: 130, Épico: 200, Lendário: 320 };
   g.cave.dr.forEach((id) => { const d = CAVE_DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'terra', pow: rp[d.ra] ?? 80 }); });
-  return out.map((f) => { const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv)) }; });
+  return out.map((f) => { const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv) * gearBonus(g)) }; });
 }
 export function arenaState(g: Game, now = Date.now()) {
   const add = Math.floor((now - g.arena.t) / ARENA_MS);
@@ -1137,6 +1150,7 @@ export function arenaBattle(g: Game, fid: string, tac: 'atk' | 'def' | 'fury') {
   const rew: string[] = [];
   if (win) {
     g.arena.cup += 25; g.arena.streak++; g.arena.wins++; g.ess += 4; rew.push('🔮 4 de essência');
+    { const p = 10 + Math.min(g.arena.streak, 5); tourRoll(g); g.tour.pts += p; rew.push('🏅 +' + p + ' pontos no torneio'); }
     const co = Math.round(6000 * scale(g) * (1 + 0.15 * Math.min(g.arena.streak, 10))); g.coins += co; rew.push('🪙 ' + fmt(co));
     if (Math.random() < 0.25) { g.gems += 2; rew.push('💎 2'); }
     if (Math.random() < 0.5) { const c = drawCard(g); rew.push(c.e + ' ' + c.n); }
@@ -1237,4 +1251,74 @@ export function claimStory(g: Game): { t: string; x: string; r: string } | null 
   if (i >= STORY.length || g.lvl < i) return null;
   g.story = i + 1;
   return { ...STORY[i], r: grant(g, { gems: 3 + i, ess: 5 + i * 2, coins: 5000 * (i + 1), sc: true }) };
+}
+
+// ---------- Equipamentos dos dragões ----------
+export const GEAR = [
+  { id: 'presa', n: 'Presa Ígnea', e: '🦷' }, { id: 'escama', n: 'Escama Real', e: '🛡️' },
+  { id: 'coroa', n: 'Coroa de Chifres', e: '👑' }, { id: 'amuleto', n: 'Amuleto Arcano', e: '🧿' },
+];
+export const GEAR_MAX = 10;
+export const gearBonus = (g: { gear: Record<string, number> }) => 1 + 0.03 * Object.values(g.gear).reduce((a, b) => a + b, 0);
+export const gearCost = (g: Game, l: number) => ({ coins: Math.round(15000 * scale(g) * Math.pow(l + 1, 1.3)), ess: 5 * (l + 1) });
+export function upgradeGear(g: Game, id: string): string {
+  const l = g.gear[id] || 0;
+  if (l >= GEAR_MAX) return 'Já está no máximo!';
+  const c = gearCost(g, l);
+  if (g.coins < c.coins) return 'Moedas insuficientes.';
+  if (g.ess < c.ess) return 'Precisa de ' + c.ess + ' de essência.';
+  g.coins -= c.coins; g.ess -= c.ess; g.gear[id] = l + 1;
+  return `${GEAR.find((x) => x.id === id)!.n} agora é nível ${l + 1}!`;
+}
+
+// ---------- Torneio semanal da Arena (contra jogadores simulados) ----------
+const BOT_NAMES = ['Aurora', 'Drako', 'Lunara', 'Ferrão', 'Cinzas', 'Pirilampo', 'Vento', 'Brasa', 'Gelo', 'Trovão', 'Safira', 'Rubi', 'Sombra', 'Mística', 'Falcão', 'Titã', 'Névoa', 'Cometa', 'Lobo', 'Tigresa', 'Coral', 'Ônix', 'Faísca', 'Dragoa', 'Fênix'];
+const hashStr = (t: string) => { let h = 7; for (const c of t) h = (h * 33 + c.charCodeAt(0)) % 1e9; return h; };
+export function tourBots(wk: string, frac = 1): { n: string; p: number }[] {
+  const r = rng(hashStr(wk));
+  return BOT_NAMES.map((n) => {
+    const fin = Math.round(40 + r() * r() * 1500 + r() * 200);
+    return { n, p: Math.round(fin * Math.pow(Math.min(1, Math.max(0, frac)), 0.8)) };
+  });
+}
+export function weekFrac(now = new Date()): number {
+  const day = (now.getDay() + 6) % 7;
+  return (day * 864e5 + now.getHours() * 36e5 + now.getMinutes() * 6e4) / (7 * 864e5);
+}
+export function tourBoard(g: Game, now = new Date()) {
+  const rows = [...tourBots(g.tour.wk || weekKey(), weekFrac(now)).map((b) => ({ ...b, me: false })), { n: 'Você', p: g.tour.pts, me: true }];
+  rows.sort((a, b) => b.p - a.p);
+  return rows.map((r, i) => ({ ...r, rank: i + 1 }));
+}
+export function tourRoll(g: Game) {
+  const wk = weekKey();
+  if (g.tour.wk === wk) return;
+  if (g.tour.wk && g.tour.pts > 0) {
+    const rows = [...tourBots(g.tour.wk, 1), { n: 'Você', p: g.tour.pts }].sort((a, b) => b.p - a.p);
+    const rank = rows.findIndex((r) => r.n === 'Você') + 1;
+    let txt = `Torneio da semana passada: você ficou em ${rank}º lugar! `;
+    if (rank === 1) txt += grant(g, { gems: 50, chest: 4 });
+    else if (rank === 2) txt += grant(g, { gems: 30, chest: 3 });
+    else if (rank === 3) txt += grant(g, { gems: 20, chest: 3 });
+    else if (rank <= 10) txt += grant(g, { gems: 10, chest: 2 });
+    else txt += grant(g, { gems: 3, chest: 1 });
+    g.tourMsg = txt;
+  }
+  g.tour = { wk, pts: 0 };
+}
+
+// ---------- Jogo da Memória dos Ovos ----------
+export const MEM_MS = 3 * 36e5;
+export function memStart(g: Game, paid: boolean): boolean {
+  const now = Date.now();
+  if (paid) { if (g.gems < 2) return false; g.gems -= 2; }
+  else { if (now < g.memT) return false; g.memT = now + MEM_MS; }
+  return true;
+}
+export function memReward(g: Game, pairs: number): string {
+  if (pairs <= 0) { g.treats++; return 'Nenhum par... ganhou 1 petisco.'; }
+  if (pairs <= 2) return grant(g, { coins: 3000, sc: true });
+  if (pairs <= 4) return grant(g, { coins: 10000, energy: 40, sc: true });
+  if (pairs === 5) return grant(g, { gems: 3, chest: 2 });
+  return grant(g, { gems: 8, chest: 3, ess: 10 });
 }

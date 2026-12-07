@@ -6,6 +6,7 @@ import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 import { Icon } from '../Art';
 import { CoinRain } from '../fx';
 import { play } from '../sfx';
+import Extras from './Extras';
 
 type Res = NonNullable<ReturnType<typeof arenaBattle>>;
 const TAC = [
@@ -165,6 +166,7 @@ export default function Arena() {
       )}
 
       <Scratch />
+      <Extras />
     </ScrollView>
   );
 }
