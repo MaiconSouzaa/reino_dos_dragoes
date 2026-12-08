@@ -188,6 +188,11 @@ export type Game = {
   ess: number;
   gear: Record<string, number>;
   skins: string[];
+  camp: number[];
+  nur: { a: string; b: string; t: number } | null;
+  hy: { id: string; n: string; col: string; el: string; pow: number }[];
+  cofre: number;
+  quiz: { d: string; i: number; ok: number };
   boss: { wk: string; dmg: number; hits: number; t: number; got: number[] };
   bossMsg: string;
   nest: Record<string, { f: number; p: number; c: number; xp: number }>;
@@ -233,7 +238,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], boss: { wk: '', dmg: 0, hits: 5, t: now, got: [] }, bossMsg: '', nest: {}, tal: {}, shop2: { d: '', b: [] }, fish: { n: 5, t: now }, stat: { fish: 0, flip: 0, boss: 0 }, title: 'novato', dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], camp: [], nur: null, hy: [], cofre: 0, quiz: { d: '', i: 0, ok: 0 }, boss: { wk: '', dmg: 0, hits: 5, t: now, got: [] }, bossMsg: '', nest: {}, tal: {}, shop2: { d: '', b: [] }, fish: { n: 5, t: now }, stat: { fish: 0, flip: 0, boss: 0 }, title: 'novato', dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -369,7 +374,9 @@ export function spinStart(g: Game): SpinOut | null {
 export const METER_MAX = 40;
 // Medidor do Ninho: cada giro enche o medidor; ao completar, ganha fragmentos e gemas
 export function spinFinish(g: Game, o: SpinOut): { text: string; next?: 'attack' | 'raid' } {
+  const c0 = g.coins;
   const r = spinResolve(g, o);
+  if (g.coins > c0) g.cofre = Math.min(cofreMax(g), g.cofre + Math.round((g.coins - c0) * 0.1));
   if (g.meter >= METER_MAX) {
     g.meter -= METER_MAX; g.dq.f += 2; g.gems += 2; mission(g, 'frag', 2);
     r.text += ' · Ninho completo! +2 fragmentos e +2 gemas';
@@ -1153,6 +1160,7 @@ export function fighters(g: Game): Fighter[] {
   g.dragons.forEach((id) => { const d = DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'fogo', pow: 100 + DRAGONS.indexOf(d) * 45 }); });
   const rp: Record<string, number> = { Comum: 80, Raro: 130, Épico: 200, Lendário: 320 };
   g.cave.dr.forEach((id) => { const d = CAVE_DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'terra', pow: rp[d.ra] ?? 80 }); });
+  g.hy.forEach((h) => out.push({ id: h.id, n: h.n, col: h.col, el: h.el, pow: h.pow, lv: 0, stage: 0 }));
   return out.map((f) => { const sk = SKINS.find((k) => k.id === g.skinOf[f.id]); if (sk) f.col = sk.col; const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv) * gearBonus(g) * (1 + 0.05 * (g.tal?.fogo || 0)) * (1 + 0.02 * nestLvl(g, f.id))) }; });
 }
 export function arenaState(g: Game, now = Date.now()) {
@@ -1668,3 +1676,123 @@ export const TITLES: { id: string; n: string; d: string; ok: (g: Game) => boolea
 ];
 export const titleName = (g: Game) => TITLES.find((t) => t.id === g.title)?.n || 'Novato';
 export function setTitle(g: Game, id: string) { const t = TITLES.find((x) => x.id === id); if (t && t.ok(g)) g.title = id; }
+
+// ---------- Campanha dos Reinos (40 fases com estrelas) ----------
+export const CAMP_N = 40, CAMP_COST = 15;
+const CAMP_EL = ['fogo', 'gelo', 'terra', 'raio', 'sombra', 'luz'];
+const CAMP_NAMES = ['Goblin', 'Esqueleto', 'Lobo Sombrio', 'Golem', 'Harpia', 'Troll', 'Serpente', 'Cavaleiro Negro'];
+export const campStage = (i: number) => {
+  const boss = (i + 1) % 5 === 0;
+  return { i, boss, el: CAMP_EL[i % CAMP_EL.length], n: boss ? 'Chefe ' + WORLDS[Math.floor(i / 5) % WORLDS.length].n : CAMP_NAMES[i % CAMP_NAMES.length] + ' ' + ['I', 'II', 'III', 'IV'][i % 4],
+    pow: Math.round(70 * Math.pow(1.09, i) * (boss ? 1.6 : 1)), world: Math.floor(i / 5) };
+};
+export const campTeam = (g: Game) => fighters(g).sort((a, b) => b.pow - a.pow).slice(0, 3);
+export function campFight(g: Game, i: number): { win: boolean; stars: number; P: number; E: number; text: string } | null {
+  const done = g.camp.length;
+  if (i < 0 || i >= CAMP_N || i > done) return null;
+  const team = campTeam(g);
+  if (!team.length || g.energy < CAMP_COST) return null;
+  g.energy -= CAMP_COST;
+  const e = campStage(i);
+  const P = Math.round(team.reduce((a, f) => a + f.pow * mult(f.el, e.el), 0) * (0.9 + Math.random() * 0.25));
+  const E = e.pow * 3;
+  const r = P / E;
+  const stars = r >= 1.9 ? 3 : r >= 1.4 ? 2 : r >= 1 ? 1 : 0;
+  if (!stars) return { win: false, stars: 0, P, E, text: 'Derrota... Evolua os dragões ou monte um time melhor.' };
+  const old = g.camp[i] || 0;
+  let text = '';
+  if (i === done) g.camp.push(stars); else if (stars > old) g.camp[i] = stars;
+  passXp(g, 2);
+  if (old === 0) text = grant(g, e.boss ? { gems: 10, chest: 2, ess: 5 } : { gems: 2, chest: 1 });
+  else if (stars > old) text = grant(g, { gems: stars - old });
+  else text = grant(g, { coins: 2500, sc: true });
+  return { win: true, stars, P, E, text };
+}
+
+// ---------- Berçário: cruzar dois dragões para criar um híbrido ----------
+export const NUR_MS = 2 * 36e5, HY_MAX = 8;
+const rawPow = (g: Game, id: string): number => {
+  const d = DRAGONS.find((x) => x.id === id); if (d) return 100 + DRAGONS.indexOf(d) * 45;
+  const c = CAVE_DRAGONS.find((x) => x.id === id); if (c) return ({ Comum: 80, Raro: 130, Épico: 200, Lendário: 320 } as Record<string, number>)[c.ra] ?? 80;
+  return g.hy.find((h) => h.id === id)?.pow ?? 80;
+};
+const mixCol = (a: string, b: string) => '#' + [1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('');
+export const hyId = (a: string, b: string) => 'h_' + [a, b].sort().join('_');
+export function breedStart(g: Game, a: string, b: string): string {
+  const fs = fighters(g), fa = fs.find((f) => f.id === a), fb = fs.find((f) => f.id === b);
+  if (g.nur) return 'O berçário já está ocupado.';
+  if (!fa || !fb || a === b) return 'Escolha dois dragões diferentes.';
+  if (g.hy.length >= HY_MAX) return 'Limite de híbridos atingido.';
+  if (g.hy.some((h) => h.id === hyId(a, b))) return 'Esse cruzamento já existe.';
+  const co = Math.round(20000 * scale(g));
+  if (g.ess < 15) return 'Precisa de 15 de essência.';
+  if (g.coins < co) return 'Moedas insuficientes.';
+  g.ess -= 15; g.coins -= co; g.nur = { a, b, t: Date.now() + NUR_MS };
+  return 'Um ovo híbrido foi colocado no berçário!';
+}
+export function breedSpeed(g: Game): boolean { if (!g.nur || g.gems < 6) return false; g.gems -= 6; g.nur.t = Date.now(); return true; }
+export function breedHatch(g: Game, now = Date.now()): string {
+  if (!g.nur || now < g.nur.t) return '';
+  const fs = fighters(g), fa = fs.find((f) => f.id === g.nur!.a), fb = fs.find((f) => f.id === g.nur!.b);
+  const { a, b } = g.nur; g.nur = null;
+  if (!fa || !fb) return '';
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const na = fa.n.toLowerCase(), nb = fb.n.toLowerCase();
+  const name = cap(na.slice(0, Math.ceil(na.length / 2)) + nb.slice(Math.floor(nb.length / 2)));
+  const h = { id: hyId(a, b), n: name, col: mixCol(fa.col, fb.col), el: fa.el, pow: Math.round(((rawPow(g, a) + rawPow(g, b)) / 2) * 1.2) };
+  g.hy.push(h);
+  return 'Nasceu o dragão híbrido ' + name + '!';
+}
+
+// ---------- Cofre do Dragão ----------
+export const cofreMax = (g: Game) => Math.round(80000 * scale(g));
+export function cofreClaim(g: Game): string {
+  if (g.cofre < cofreMax(g) * 0.2) return '';
+  const v = Math.min(g.cofre, cofreMax(g)), gems = 1 + Math.floor((5 * v) / cofreMax(g));
+  g.cofre = 0; g.coins += v; g.gems += gems;
+  return `${fmt(v)} moedas e ${gems} gemas`;
+}
+
+// ---------- Quiz diário do reino ----------
+export const QUIZ: { q: string; o: string[]; a: number }[] = [
+  { q: 'Qual é a capital do Brasil?', o: ['Rio de Janeiro', 'Brasília', 'São Paulo', 'Salvador'], a: 1 },
+  { q: 'Quantos lados tem um hexágono?', o: ['5', '6', '7', '8'], a: 1 },
+  { q: 'Qual planeta é conhecido como Planeta Vermelho?', o: ['Vênus', 'Júpiter', 'Marte', 'Saturno'], a: 2 },
+  { q: 'Qual animal é símbolo da China e come bambu?', o: ['Panda', 'Coala', 'Tigre', 'Macaco'], a: 0 },
+  { q: 'Quanto é 7 x 8?', o: ['54', '56', '58', '64'], a: 1 },
+  { q: 'Qual oceano fica entre a América e a Europa?', o: ['Pacífico', 'Índico', 'Atlântico', 'Ártico'], a: 2 },
+  { q: 'Qual é o maior animal do mundo?', o: ['Elefante', 'Baleia-azul', 'Girafa', 'Tubarão-baleia'], a: 1 },
+  { q: 'Qual é o rio mais extenso do Brasil?', o: ['São Francisco', 'Paraná', 'Amazonas', 'Tocantins'], a: 2 },
+  { q: 'Em que continente fica o Egito?', o: ['Ásia', 'África', 'Europa', 'Oceania'], a: 1 },
+  { q: 'Quantos minutos tem uma hora?', o: ['30', '45', '60', '100'], a: 2 },
+  { q: 'Qual é o gás que respiramos para viver?', o: ['Oxigênio', 'Hélio', 'Carbono', 'Nitrogênio'], a: 0 },
+  { q: 'Qual é a cor que resulta de azul + amarelo?', o: ['Roxo', 'Laranja', 'Verde', 'Marrom'], a: 2 },
+  { q: 'Quantos dias tem um ano comum?', o: ['360', '364', '365', '366'], a: 2 },
+  { q: 'Qual instrumento tem teclas brancas e pretas?', o: ['Violão', 'Piano', 'Flauta', 'Bateria'], a: 1 },
+  { q: 'Qual é o maior planeta do Sistema Solar?', o: ['Terra', 'Saturno', 'Júpiter', 'Netuno'], a: 2 },
+  { q: 'Quem pintou a Mona Lisa?', o: ['Van Gogh', 'Leonardo da Vinci', 'Picasso', 'Michelangelo'], a: 1 },
+  { q: 'Qual é o resultado de 100 ÷ 4?', o: ['20', '24', '25', '40'], a: 2 },
+  { q: 'Qual animal bota ovos e produz leite? (curiosidade)', o: ['Ornitorrinco', 'Cachorro', 'Vaca', 'Gato'], a: 0 },
+  { q: 'Em qual país fica a Torre Eiffel?', o: ['Itália', 'Espanha', 'França', 'Alemanha'], a: 2 },
+  { q: 'Qual é o menor número primo?', o: ['0', '1', '2', '3'], a: 2 },
+  { q: 'Quantos continentes existem (modelo mais usado no Brasil)?', o: ['5', '6', '7', '8'], a: 1 },
+  { q: 'Qual é o satélite natural da Terra?', o: ['Sol', 'Lua', 'Marte', 'Vênus'], a: 1 },
+  { q: 'Qual esporte usa uma cesta e uma bola laranja?', o: ['Vôlei', 'Basquete', 'Tênis', 'Futebol'], a: 1 },
+  { q: 'Qual a água em estado sólido?', o: ['Vapor', 'Gelo', 'Nuvem', 'Orvalho'], a: 1 },
+];
+export const quizToday = () => {
+  const r = rng(hashStr(dayKey() + 'q')), ids = QUIZ.map((_, i) => i);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  return ids.slice(0, 3).map((i) => QUIZ[i]);
+};
+export const quizState = (g: Game) => (g.quiz.d === dayKey() ? g.quiz : { d: dayKey(), i: 0, ok: 0 });
+export function quizAnswer(g: Game, c: number): { right: boolean; text: string } | null {
+  const q = quizState(g);
+  if (q.i >= 3) return null;
+  const item = quizToday()[q.i];
+  const right = c === item.a;
+  let text = right ? grant(g, { coins: 5000, sc: true, gems: 1 }) : 'Resposta certa: ' + item.o[item.a];
+  g.quiz = { d: q.d, i: q.i + 1, ok: q.ok + (right ? 1 : 0) };
+  if (g.quiz.i >= 3 && g.quiz.ok === 3) text += ' · Acertou tudo! ' + grant(g, { chest: 2, gems: 3 });
+  return { right, text };
+}

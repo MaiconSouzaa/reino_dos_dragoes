@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { FISH_MAX, FLIP_PCT, clock, fishCast, fishReward, fishState, flipPlay, fmt } from '../game';
+import { QUIZ, cofreClaim, cofreMax, quizAnswer, quizState, quizToday, FISH_MAX, FLIP_PCT, clock, fishCast, fishReward, fishState, flipPlay, fmt } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { play } from '../sfx';
 
 // Minijogos: Pesca (reflexo) e Dobro ou Nada (cara ou coroa do dragão)
 export default function Jogos() {
-  return (<ScrollView contentContainerStyle={st.wrap}><Pesca /><Dobro /></ScrollView>);
+  return (<ScrollView contentContainerStyle={st.wrap}><Cofre /><Quiz /><Pesca /><Dobro /></ScrollView>);
 }
 
 function Pesca() {
@@ -86,3 +86,40 @@ const st = StyleSheet.create({
   wrap: { padding: 16, gap: 12 },
   lake: { height: 130, borderRadius: 14, backgroundColor: '#12507a', alignItems: 'center', justifyContent: 'center', gap: 4, borderWidth: 2, borderColor: '#4ad0ff' },
 });
+
+function Cofre() {
+  const { g, run, toast } = useCtx();
+  const max = cofreMax(g), pct = Math.min(1, g.cofre / max);
+  return (
+    <Panel style={{ borderColor: '#ffb347' }}>
+      <H>🐉 Cofre do Dragão</H>
+      <Mute>Guarda 10% de tudo o que você ganha nos giros. Abra quando estiver com pelo menos 20% cheio.</Mute>
+      <View style={{ height: 16, borderRadius: 8, backgroundColor: '#0006', overflow: 'hidden' }}>
+        <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: '#ffb347' }} />
+      </View>
+      <Text style={{ color: C.gold, fontWeight: '800' }}>{fmt(Math.min(g.cofre, max))} / {fmt(max)}</Text>
+      <Btn label="Abrir cofre" disabled={pct < 0.2} onPress={() => { const m = run((x) => cofreClaim(x)); if (m) { play('jackpot'); toast('Cofre: ' + m); } }} />
+    </Panel>
+  );
+}
+
+function Quiz() {
+  const { g, run } = useCtx();
+  const q = quizState(g);
+  const [msg, setMsg] = useState('');
+  const item = q.i < 3 ? quizToday()[q.i] : null;
+  return (
+    <Panel style={{ borderColor: '#9a7aff' }}>
+      <H>🧠 Quiz do Reino (3 por dia)</H>
+      {item ? (
+        <>
+          <Text style={{ color: C.ink, fontWeight: '800', fontSize: 16 }}>{q.i + 1}/3 · {item.q}</Text>
+          {item.o.map((o, i) => (
+            <Btn key={i} label={o} kind="ghost" onPress={() => { const r = run((x) => quizAnswer(x, i)); if (r) { play(r.right ? 'jackpot' : 'level'); setMsg((r.right ? '✅ Certo! ' : '❌ Errou. ') + r.text); } }} />
+          ))}
+        </>
+      ) : <Mute>Quiz de hoje concluído ({q.ok}/3 acertos). Volte amanhã!</Mute>}
+      {!!msg && <Text style={{ color: C.gold, fontWeight: '700' }}>{msg}</Text>}
+    </Panel>
+  );
+}

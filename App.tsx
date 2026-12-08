@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { GameCtx, Modal } from './src/ctx';
 import {
-  Game, bossHits, flashNow, fishState, nestYield, nestMood, diceState, SKIN_QUESTS, passLvl, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, arenaState, scratchReady, shieldMax, DRAGONS, CAVE_DRAGONS, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
+  Game, quizState, cofreMax, bossHits, flashNow, fishState, nestYield, nestMood, diceState, SKIN_QUESTS, passLvl, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, arenaState, scratchReady, shieldMax, DRAGONS, CAVE_DRAGONS, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
 } from './src/game';
 import { C } from './src/ui';
 import { Icon } from './src/Art';
@@ -28,6 +28,7 @@ import Caverna from './src/screens/Caverna';
 import Tower from './src/screens/Tower';
 import Shop from './src/screens/Shop';
 import Rank from './src/screens/Rank';
+import Campanha from './src/screens/Campanha';
 import Chefe from './src/screens/Chefe';
 import Ninho from './src/screens/Ninho';
 import Jogos from './src/screens/Jogos';
@@ -40,6 +41,7 @@ import { AttackModal, ChestModal, InfoModal, InvasionModal, RaidModal } from './
 const KEY = 'reino_dos_dragoes_v1';
 const TABS = [
   { id: 'spin', label: 'Giro', icon: '🎰' },
+  { id: 'camp', label: 'Campanha', icon: '🗺️' },
   { id: 'boss', label: 'Chefe', icon: '👹' },
   { id: 'dice', label: 'Dados', icon: '🎲' },
   { id: 'games', label: 'Jogos', icon: '🎣' },
@@ -176,8 +178,9 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
     cards: Date.now() >= g.chestT,
     pass: passLvl(g) > g.pass.free.length || SKIN_QUESTS.some((q) => !g.sq.includes(q.id) && q.f(g) >= q.n),
     dice: diceState(g, now).n >= 3,
+    camp: g.energy >= 40 && g.camp.length < 40,
     boss: bossHits(g, now).n >= 3 || !!flashNow(),
-    games: fishState(g, now).n >= 2,
+    games: fishState(g, now).n >= 2 || quizState(g).i < 3 || g.cofre >= cofreMax(g) * 0.2,
     nest: g.dragons.some((id) => nestYield(g, id, now) > 0 || nestMood(g, id, now) < 40),
     arena: arenaState(g, now).n >= 3 || scratchReady(g, now),
     natal: g.energy >= 25 || stepState(g, now).n >= 4,
@@ -188,7 +191,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
     daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
-  const Screen = { spin: Spin, arena: Arena, boss: Chefe, nest: Ninho, games: Jogos, dice: Dados, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, arena: Arena, camp: Campanha, boss: Chefe, nest: Ninho, games: Jogos, dice: Dados, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>

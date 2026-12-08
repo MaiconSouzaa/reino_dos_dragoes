@@ -1,10 +1,11 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { DRAGONS, TAL, TAL_MAX, TITLES, clock, dragonCol, nestCollect, nestFeed, nestLvl, nestMood, nestPlay, nestYield, setTitle, talPoints, talReset, talUp, titleName } from '../game';
+import { NUR_MS, HY_MAX, breedHatch, breedSpeed, breedStart, fighters, DRAGONS, TAL, TAL_MAX, TITLES, clock, dragonCol, nestCollect, nestFeed, nestLvl, nestMood, nestPlay, nestYield, setTitle, talPoints, talReset, talUp, titleName } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 import { DragonFull } from '../Art';
 import { play } from '../sfx';
+import { useState } from 'react';
 
 // Ninho dos dragões (cuidar, brincar, coletar presentes) + talentos + títulos
 export default function Ninho() {
@@ -36,6 +37,8 @@ export default function Ninho() {
           );
         })}
       </Panel>
+
+      <Nursery />
 
       <Panel>
         <H>🌳 Talentos dos dragões</H>
@@ -76,3 +79,32 @@ const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   b: { paddingHorizontal: 8, paddingVertical: 6 },
 });
+
+function Nursery() {
+  const { g, now, run, toast, openModal } = useCtx();
+  const fs = fighters(g);
+  const [a, setA] = useState(''); const [b, setB] = useState('');
+  const left = g.nur ? g.nur.t - now : 0;
+  const pick = (id: string) => { if (a === id) setA(''); else if (b === id) setB(''); else if (!a) setA(id); else setB(id); };
+  return (
+    <Panel style={{ borderColor: '#ff8ad8' }}>
+      <H>🧬 Berçário de híbridos</H>
+      <Mute>Cruze dois dragões e, em 2 horas, nasce um híbrido com cor misturada, mais forte que a média dos pais (combina com a Arena, o Chefe e a Campanha). Custa 15 🔮 e moedas. Híbridos: {g.hy.length}/{HY_MAX}.</Mute>
+      {g.nur ? (
+        left > 0 ? (
+          <View style={{ gap: 6 }}><Text style={st.nm}>🥚 Ovo híbrido chocando... {clock(left)}</Text>
+            <Btn label="Acelerar · 💎 6" kind="teal" disabled={g.gems < 6} onPress={() => { if (run((x) => breedSpeed(x))) play('level'); }} /></View>
+        ) : <Btn label="🐣 Chocar o ovo!" onPress={() => { const m = run((x) => breedHatch(x)); if (m) { play('jackpot'); openModal({ type: 'info', title: 'Novo dragão!', body: m }); } }} />
+      ) : (
+        <>
+          <Mute>Escolha 2 pais:</Mute>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {fs.map((f) => <Btn key={f.id} label={`${f.n}${a === f.id || b === f.id ? ' ✔' : ''}`} kind={a === f.id || b === f.id ? 'teal' : 'ghost'} style={{ paddingHorizontal: 10, paddingVertical: 6 }} onPress={() => pick(f.id)} />)}
+          </View>
+          <Btn label="Cruzar dragões" disabled={!a || !b} onPress={() => { toast(run((x) => breedStart(x, a, b))); setA(''); setB(''); play('level'); }} />
+        </>
+      )}
+      {g.hy.map((h) => <Mute key={h.id}>🧬 {h.n} · poder base {h.pow}</Mute>)}
+    </Panel>
+  );
+}
