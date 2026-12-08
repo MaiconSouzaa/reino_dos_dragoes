@@ -124,6 +124,8 @@ export default function Daily() {
           onPress={() => run((x) => { x.mute = !x.mute; })} />
         <Btn label={g.xmas ? '🎄 Tema de Natal ligado (tocar para desligar)' : '🎄 Tema de Natal desligado (tocar para ligar)'} kind="ghost"
           onPress={() => run((x) => { x.xmas = !x.xmas; })} />
+        <Btn label={g.real ? '🎥 Modo realista ligado (luz do horário, vinheta e sombras)' : '🎥 Modo realista desligado (tocar para ligar)'} kind="ghost"
+          onPress={() => run((x) => { x.real = !x.real; })} />
         {Platform.OS === 'web' && (
           <Btn label="Baixar o app para Android" kind="teal"
             onPress={() => Linking.openURL('https://github.com/MaiconSouzaa/reino_dos_dragoes/releases/latest').catch(() => {})} />

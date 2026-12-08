@@ -1,10 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { buildingSvg, crosshairSvg, fireSvg, iconSvg, petSvg, sceneSvg } from './art';
+import { dragonFullSvg, buildingSvg, crosshairSvg, fireSvg, iconSvg, petSvg, sceneSvg } from './art';
 
 export function Icon({ name, size = 40, color }: { name: string; size?: number; color?: string }) {
   return <SvgXml xml={iconSvg(name, color)} width={size} height={size} />;
+}
+
+// Dragão inteiro (corpo, asa, pernas e cauda) com respiração suave
+export function DragonFull({ color, size = 80, flip = false, fire = false }: { color: string; size?: number; flip?: boolean; fire?: boolean }) {
+  const b = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.loop(Animated.sequence([
+    Animated.timing(b, { toValue: 1, duration: 1500, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    Animated.timing(b, { toValue: 0, duration: 1500, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+  ])).start(); }, []);
+  return (
+    <Animated.View style={{ transform: [{ scaleX: flip ? -1 : 1 }, { translateY: b.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }, { scaleY: b.interpolate({ inputRange: [0, 1], outputRange: [1, 1.025] }) }] }}>
+      <SvgXml xml={dragonFullSvg(color, fire)} width={size * 1.36} height={size} />
+    </Animated.View>
+  );
 }
 
 export function Scene({ world, height = 120 }: { world: number; height?: number }) {
@@ -156,7 +170,7 @@ const CARD_EMOJI: Record<string, { e: string; bg: string }> = {
 
 export function CardArt({ id, size = 56 }: { id: string; size?: number }) {
   if (CARD_PET[id]) return <Pet id={CARD_PET[id]} size={size} />;
-  if (CARD_DRAGON[id]) return <Icon name="dragon" size={size} color={CARD_DRAGON[id]} />;
+  if (CARD_DRAGON[id]) return <DragonFull size={size} color={CARD_DRAGON[id]} />;
   const em = CARD_EMOJI[id];
   if (em) return <View style={{ width: size, height: size * 0.9, borderRadius: 10, backgroundColor: em.bg, borderWidth: 2, borderColor: '#f3bf4b', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: size * 0.55 }}>{em.e}</Text></View>;
   return (

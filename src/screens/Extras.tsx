@@ -1,13 +1,13 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { useCtx } from '../ctx';
-import { DRAGONS, SKINS, SKIN_COST, PASS_FREE, PASS_VIP, PASS_MAX, PASS_PRICE, PASS_XP, buySkin, passBuy, passClaim, passLvl, passState, setSkin, GEAR, GEAR_MAX, MEM_MS, clock, fmt, gearBonus, gearCost, memReward, memStart, tourBoard, upgradeGear } from '../game';
+import { SKIN_QUESTS, claimSkinQuest, DRAGONS, SKINS, SKIN_COST, PASS_FREE, PASS_VIP, PASS_MAX, PASS_PRICE, PASS_XP, buySkin, passBuy, passClaim, passLvl, passState, setSkin, GEAR, GEAR_MAX, MEM_MS, clock, fmt, gearBonus, gearCost, memReward, memStart, tourBoard, upgradeGear } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { play } from '../sfx';
 
 // Relíquias dos dragões + torneio semanal + jogo da memória dos ovos
 export default function Extras() {
-  return (<><Pass /><Tournament /><Gear /><Skins /><Memory /></>);
+  return (<><Tournament /><Gear /><Memory /></>);
 }
 
 function Tournament() {
@@ -68,7 +68,7 @@ function Gear() {
   );
 }
 
-function Pass() {
+export function Pass() {
   const { g, run, toast } = useCtx();
   const p = passState(g); const lv = passLvl(g);
   const lines = (r: any) => [r.gems && `${r.gems}💎`, r.coins && '🪙', r.energy && `${r.energy}⚡`, r.chest && `${r.chest}🃏`, r.ess && `${r.ess}🔮`, r.treats && `${r.treats}🍖`, r.shield && '🛡️', r.skin && '🎨 SKIN'].filter(Boolean).join(' ');
@@ -95,7 +95,7 @@ function Pass() {
   );
 }
 
-function Skins() {
+export function Skins() {
   const { g, run, toast } = useCtx();
   return (
     <Panel>
@@ -108,6 +108,17 @@ function Skins() {
           {g.skins.includes(k.id) ? <Text style={st.mt}>Sua</Text> : <Btn label={`💎 ${SKIN_COST}`} kind="teal" disabled={g.gems < SKIN_COST} style={{ paddingHorizontal: 10, paddingVertical: 6 }} onPress={() => { toast(run((x) => buySkin(x, k.id))); }} />}
         </View>
       ))}
+      <H>Missões de skin</H>
+      {SKIN_QUESTS.map((q) => {
+        const v = Math.min(q.f(g), q.n), done = g.sq.includes(q.id), ok = v >= q.n;
+        return (
+          <View key={q.id} style={st.row}>
+            <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: SKINS.find((k) => k.id === q.skin)!.col }} />
+            <View style={{ flex: 1 }}><Text style={st.nm}>{q.t}</Text><Mute>{v}/{q.n} · prêmio: skin {SKINS.find((k) => k.id === q.skin)!.n}</Mute></View>
+            <Btn label={done ? '✔' : 'Pegar'} kind="teal" disabled={done || !ok} style={{ paddingHorizontal: 10, paddingVertical: 6 }} onPress={() => { const m = run((x) => claimSkinQuest(x, q.id)); if (m) { play('jackpot'); toast(m); } }} />
+          </View>
+        );
+      })}
       {g.skins.length > 0 && g.dragons.map((id) => {
         const d = DRAGONS.find((x) => x.id === id)!;
         const cur = g.skinOf[id] || '';

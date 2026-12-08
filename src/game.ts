@@ -185,6 +185,8 @@ export type Game = {
   ess: number;
   gear: Record<string, number>;
   skins: string[];
+  sq: string[];
+  real: boolean;
   skinOf: Record<string, string>;
   pass: { sk: string; xp: number; free: number[]; vip: boolean; got: number[] };
   tour: { wk: string; pts: number };
@@ -219,7 +221,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -1370,4 +1372,21 @@ export function passBuy(g: Game): boolean {
   passState(g);
   if (g.pass.vip || g.gems < PASS_PRICE) return false;
   g.gems -= PASS_PRICE; g.pass.vip = true; return true;
+}
+
+// ---------- Missões de skin: cumpra o desafio e ganhe uma skin ----------
+export const SKIN_QUESTS: { id: string; skin: string; t: string; n: number; f: (g: Game) => number }[] = [
+  { id: 'q1', skin: 'rosa', t: 'Vença 10 batalhas na Arena', n: 10, f: (g) => g.arena.wins },
+  { id: 'q2', skin: 'esm', t: 'Gire 300 vezes', n: 300, f: (g) => g.spins },
+  { id: 'q3', skin: 'onix', t: 'Liberte 3 dragões', n: 3, f: (g) => g.dragons.length },
+  { id: 'q4', skin: 'gelo', t: 'Evolua um dragão até o nível 5', n: 5, f: (g) => Math.max(0, ...Object.values(g.dev)) },
+  { id: 'q5', skin: 'lava', t: 'Suba as relíquias a 12 níveis no total', n: 12, f: (g) => Object.values(g.gear).reduce((a, b) => a + b, 0) },
+  { id: 'q6', skin: 'ouro', t: 'Ache 4 dragões nas cavernas', n: 4, f: (g) => g.cave.dr.length },
+];
+export function claimSkinQuest(g: Game, id: string): string {
+  const q = SKIN_QUESTS.find((x) => x.id === id);
+  if (!q || g.sq.includes(id) || q.f(g) < q.n) return '';
+  g.sq.push(id);
+  if (!g.skins.includes(q.skin)) g.skins.push(q.skin);
+  return 'Skin ' + SKINS.find((k) => k.id === q.skin)!.n + ' desbloqueada!';
 }

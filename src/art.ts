@@ -498,3 +498,56 @@ export function sunburstSvg(color = '#ffd36a') {
   const rays = Array.from({ length: 12 }, (_, i) => { const a = (i * 30 * Math.PI) / 180, b = ((i * 30 + 14) * Math.PI) / 180; return `<polygon points="100,100 ${100 + 100 * Math.cos(a)},${100 + 100 * Math.sin(a)} ${100 + 100 * Math.cos(b)},${100 + 100 * Math.sin(b)}" fill="${color}" opacity=".5"/>`; }).join('');
   return `<svg viewBox="0 0 200 200" ${X}><defs><radialGradient id="sbg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>${rays}<circle cx="100" cy="100" r="60" fill="url(#sbg)"/></svg>`;
 }
+
+// Dragão completo e realista, de lado, virado para a direita: asas com ossos e membrana, escamas, musculatura, garras,
+// cauda longa, cabeça com chifres e dentes, olho brilhante e brasas. 300x220
+export function dragonFullSvg(color = '#ff7a3c', fire = false) {
+  const u = 'u' + color.slice(1) + (fire ? 'f' : '');
+  const dk = shade(color, -0.65), md = shade(color, -0.35), mid = shade(color, -0.12), lt = shade(color, 0.45);
+  const spines = Array.from({ length: 9 }, (_, i) => { const x = 96 + i * 13, y = 98 - Math.sin(i / 8 * Math.PI) * 10 - i * 1.5; const h = 16 - Math.abs(i - 4) * 1.4; return `<path d="M${x - 5} ${y + 5} L${x + 1} ${y - h} L${x + 6} ${y + 5}Z" fill="${dk}" stroke="#000" stroke-width=".6"/>`; }).join('');
+  const tailSp = [[58, 150], [44, 156], [30, 156], [18, 150]].map(([x, y]) => `<path d="M${x - 4} ${y} L${x} ${y - 10} L${x + 4} ${y}Z" fill="${dk}"/>`).join('');
+  const plates = Array.from({ length: 7 }, (_, i) => `<path d="M${112 + i * 11} ${138 - i * 2.2} q4 14 -3 20" fill="none" stroke="#7a5324" stroke-width="1.2" opacity=".6"/>`).join('');
+  const flame = fire ? `<g><path d="M262 78 C290 62 300 84 300 92 C288 90 276 100 262 88Z" fill="#ff6a1a"/><path d="M262 80 C284 70 294 82 294 90 C284 88 274 94 262 86Z" fill="#ffc83a"/><path d="M262 82 C276 78 284 84 284 88 C276 88 270 90 262 86Z" fill="#fffbd0"/></g>` : '';
+  return `<svg viewBox="-6 -12 320 236" ${X}><defs>
+<linearGradient id="a${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".25" stop-color="${color}"/><stop offset=".7" stop-color="${mid}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+<linearGradient id="b${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6dca0"/><stop offset=".5" stop-color="#e2b46c"/><stop offset="1" stop-color="#a8742e"/></linearGradient>
+<linearGradient id="w${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${shade(color, 0.15)}" stop-opacity=".95"/><stop offset=".6" stop-color="${md}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+<linearGradient id="n${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4a3018"/><stop offset=".7" stop-color="#e9dcb4"/><stop offset="1" stop-color="#fffbe8"/></linearGradient>
+<radialGradient id="e${u}"><stop offset="0" stop-color="#fffbd0"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#ff3a0a"/></radialGradient>
+<radialGradient id="s${u}"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="g${u}" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
+<pattern id="p${u}" width="9" height="7" patternUnits="userSpaceOnUse"><path d="M0 6 q4.5 -7 9 0" fill="none" stroke="${dk}" stroke-width=".9" opacity=".55"/><path d="M-4.5 2.5 q4.5 -7 9 0 M4.5 2.5 q4.5 -7 9 0" fill="none" stroke="${dk}" stroke-width=".9" opacity=".4"/></pattern></defs>
+<ellipse cx="150" cy="110" rx="140" ry="95" fill="url(#g${u})"/>
+<ellipse cx="148" cy="208" rx="104" ry="9" fill="url(#s${u})"/>
+<path d="M150 100 L96 6 Q104 28 88 34 Q108 44 98 62 Q118 62 122 84 Q138 70 160 88Z" fill="url(#w${u})" stroke="${dk}" stroke-width="2" stroke-linejoin="round" opacity=".75"/>
+<path d="M120 104 L30 14 Q42 38 18 50 Q40 62 30 82 Q54 82 60 104 Q78 90 92 112 Q104 96 128 120Z" fill="url(#w${u})" stroke="${dk}" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M122 104 L30 14 M122 104 L18 50 M122 104 L30 82 M122 104 L60 104 M122 104 L92 112" stroke="${dk}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<path d="M122 104 L30 14 M122 104 L18 50 M122 104 L30 82" stroke="${lt}" stroke-width=".8" stroke-linecap="round" fill="none" opacity=".5"/>
+<circle cx="122" cy="104" r="6" fill="${mid}" stroke="${dk}" stroke-width="1.6"/>
+<path d="M92 142 C70 144 56 160 34 166 C20 170 8 160 4 150 C2 160 10 176 32 178 C60 180 80 168 104 156Z" fill="url(#a${u})" stroke="${dk}" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M4 150 L0 138 L14 146Z M4 150 L-0 160 L10 154Z" fill="${dk}"/>${tailSp}
+<path d="M104 134 C90 140 84 158 90 176 L78 190 L72 196 L98 198 L108 188 L116 168 L130 150Z" fill="url(#a${u})" stroke="${dk}" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M72 196 l-5 6 M80 198 l-2 7 M90 198 l1 7" stroke="#efe3bc" stroke-width="3" stroke-linecap="round"/>
+<path d="M170 138 L174 184 L158 192 L186 196 L196 186 L192 146Z" fill="url(#a${u})" stroke="${dk}" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M158 192 l-5 6 M166 195 l-2 7 M176 196 l1 7" stroke="#efe3bc" stroke-width="3" stroke-linecap="round"/>
+<path d="M82 112 C80 84 130 72 176 84 C204 92 214 110 206 130 C196 156 128 168 98 154 C86 146 82 130 82 112Z" fill="url(#a${u})" stroke="${dk}" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M82 112 C80 84 130 72 176 84 C204 92 214 110 206 130 C196 156 128 168 98 154 C86 146 82 130 82 112Z" fill="url(#p${u})"/>
+<path d="M92 122 C112 160 188 158 204 124 L204 134 C190 166 108 170 90 138Z" fill="url(#b${u})" stroke="${dk}" stroke-width="1.2"/>${plates}
+<path d="M88 100 C108 82 150 80 190 90" fill="none" stroke="${lt}" stroke-width="2" opacity=".6" stroke-linecap="round"/>
+${spines}
+<path d="M190 94 C214 84 220 62 224 42 L248 48 C246 70 238 96 214 124Z" fill="url(#a${u})" stroke="${dk}" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M190 94 C214 84 220 62 224 42 L248 48 C246 70 238 96 214 124Z" fill="url(#p${u})"/>
+<path d="M226 44 L234 34 L244 48 M222 58 l10 4 M218 74 l10 4 M212 90 l10 4" stroke="${dk}" stroke-width="1.4" fill="none" opacity=".7"/>
+<path d="M222 44 C236 26 266 28 288 50 L270 62 L242 60Z" fill="url(#a${u})" stroke="${dk}" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M244 58 L282 64 L290 76 C270 80 252 72 240 62Z" fill="${md}" stroke="${dk}" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M250 62 L253 71 L257 63Z M262 65 L265 74 L269 66Z M274 68 L276 76 L280 69Z" fill="#fffbe8" stroke="#8a7a5a" stroke-width=".4"/>
+<path d="M276 56 q4 0 6 3" stroke="${dk}" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M226 44 C212 30 198 14 170 8 C192 24 204 36 216 52Z" fill="url(#n${u})" stroke="${dk}" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M232 40 C224 20 206 4 180 -2 C200 14 212 28 222 46Z" fill="url(#n${u})" stroke="${dk}" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M226 50 L212 54 L222 62 L210 68 L226 70Z" fill="${dk}"/>
+<path d="M236 46 Q248 38 262 46" fill="none" stroke="${dk}" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="250" cy="48" rx="7" ry="4.6" fill="url(#e${u})" stroke="${dk}" stroke-width="1.4"/><ellipse cx="251" cy="48" rx="1.4" ry="4" fill="#100404"/><circle cx="248" cy="46" r="1.3" fill="#fff"/>
+<path d="M200 118 C220 112 232 126 224 142 L206 140 C210 132 206 126 200 118Z" fill="url(#a${u})" stroke="${dk}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M216 142 l-4 9 M224 140 l-1 10 M230 134 l5 7" stroke="#efe3bc" stroke-width="2.8" stroke-linecap="round"/>
+${flame}</svg>`;
+}

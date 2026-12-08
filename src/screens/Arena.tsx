@@ -3,7 +3,7 @@ import { Animated, Easing, LayoutChangeEvent, Pressable, ScrollView, StyleSheet,
 import { useCtx } from '../ctx';
 import { ARENA_MAX, ELS, EVO_MAX, LEAGUES, Round, STAGES, SCR, arenaBattle, evoCost, evolve, arenaState, clock, fighters, leagueOf, scratch, scratchReady } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
-import { Icon } from '../Art';
+import { DragonFull } from '../Art';
 import { CoinRain } from '../fx';
 import { play } from '../sfx';
 import Extras from './Extras';
@@ -100,7 +100,7 @@ export default function Arena() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {fs.map((f) => (
               <Pressable key={f.id} disabled={busy} onPress={() => setSel(f.id)} style={[st.fc, (me?.id === f.id) && { borderColor: C.gold, backgroundColor: C.panel2 }]}>
-                <Icon name="dragon" size={46 + f.stage * 6} color={f.col} />
+                <DragonFull size={44 + f.stage * 6} color={f.col} />
                 <Text style={st.fn}>{f.n}</Text>
                 <Text style={{ color: C.mute, fontSize: 10 }}>Nv {f.lv} · {STAGES[f.stage]}</Text>
                 <Text style={{ color: ELS[f.el].col, fontSize: 11, fontWeight: '800' }}>{ELS[f.el].e} {ELS[f.el].n} · ⚔️{f.pow}</Text>
@@ -135,10 +135,10 @@ export default function Arena() {
             <View style={{ flex: 1 }}><Text style={[st.nm, { textAlign: 'right' }]}>{res.foe.n} {ELS[res.foe.el].e}</Text><Bar v={bars.f * 100} max={100} color="#e5483b" /></View>
           </View>
           <Animated.View style={[st.dl, { transform: [{ translateX: Animated.add(lungeM, shakeM) }] }]}>
-            <Icon name="dragon" size={78 + res.me.stage * 10} color={res.me.col} />
+            <DragonFull size={78 + res.me.stage * 10} color={res.me.col} />
           </Animated.View>
           <Animated.View style={[st.dr, { transform: [{ translateX: Animated.add(lungeF, shakeF) }, { scaleX: -1 }] }]}>
-            <Icon name="dragon" size={96} color={res.foe.col} />
+            <DragonFull size={92} color={res.foe.col} />
           </Animated.View>
           {cur && !done && (
             <Animated.Text pointerEvents="none" style={{ position: 'absolute', top: 100, left: 0, fontSize: 34,

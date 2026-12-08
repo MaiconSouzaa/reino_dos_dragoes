@@ -5,13 +5,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { GameCtx, Modal } from './src/ctx';
 import {
-  Game, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, arenaState, scratchReady, shieldMax, DRAGONS, CAVE_DRAGONS, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
+  Game, SKIN_QUESTS, passLvl, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, arenaState, scratchReady, shieldMax, DRAGONS, CAVE_DRAGONS, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
 } from './src/game';
 import { C } from './src/ui';
 import { Icon } from './src/Art';
 import { SvgXml } from 'react-native-svg';
 import { bgSvg } from './src/art';
-import { FloatText, FlyingDragons, Garland, SnowFall } from './src/fx';
+import { FloatText, FlyingDragons, Garland, Realism, SnowFall } from './src/fx';
 import { askPermission, clearPlan, plan } from './src/notify';
 import Spin from './src/screens/Spin';
 import Village from './src/screens/Village';
@@ -28,6 +28,7 @@ import Caverna from './src/screens/Caverna';
 import Tower from './src/screens/Tower';
 import Shop from './src/screens/Shop';
 import Rank from './src/screens/Rank';
+import Passe from './src/screens/Passe';
 import Intro from './src/screens/Intro';
 import { setMuted, setTrack } from './src/sfx';
 import { AttackModal, ChestModal, InfoModal, InvasionModal, RaidModal } from './src/screens/Modals';
@@ -36,6 +37,7 @@ const KEY = 'reino_dos_dragoes_v1';
 const TABS = [
   { id: 'spin', label: 'Giro', icon: '🎰' },
   { id: 'arena', label: 'Arena', icon: '🏟️' },
+  { id: 'pass', label: 'Passe', icon: '🎫' },
   { id: 'natal', label: 'Natal', icon: '🎅' },
   { id: 'adv', label: 'Aventura', icon: '🧭' },
   { id: 'map', label: 'Mapa', icon: '🗺️' },
@@ -164,6 +166,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
     dragons: canRescue(g) || patrolAmount(g) > 500,
     pets: g.treats > 0,
     cards: Date.now() >= g.chestT,
+    pass: passLvl(g) > g.pass.free.length || SKIN_QUESTS.some((q) => !g.sq.includes(q.id) && q.f(g) >= q.n),
     arena: arenaState(g, now).n >= 3 || scratchReady(g, now),
     natal: g.energy >= 25 || stepState(g, now).n >= 4,
     map: stepState(g, now).n >= 4,
@@ -173,7 +176,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
     daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
-  const Screen = { spin: Spin, arena: Arena, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, arena: Arena, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>
@@ -191,6 +194,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
         <View style={{ flex: 1 }}><Screen /></View>
         <FlyingDragons colors={[...g.dragons.map((id) => DRAGONS.find((d) => d.id === id)?.col), ...g.cave.dr.map((id) => CAVE_DRAGONS.find((d) => d.id === id)?.col)].filter(Boolean) as string[]} />
         {g.xmas && <SnowFall />}
+        {g.real && <Realism />}
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.nav} contentContainerStyle={{ paddingBottom: 16, paddingTop: 6 }}>
           {TABS.map((t) => (

@@ -239,3 +239,24 @@ export function Weather({ height }: { height: number }) {
     </View>
   );
 }
+
+// Modo Realista: luz do horário real (amanhecer, dia, entardecer, noite), vinheta de câmera e brilho de luz que se move.
+export function Realism() {
+  const [h, setH] = React.useState(new Date().getHours() + new Date().getMinutes() / 60);
+  useEffect(() => { const t = setInterval(() => setH(new Date().getHours() + new Date().getMinutes() / 60), 60000); return () => clearInterval(t); }, []);
+  const glow = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.loop(Animated.sequence([
+    Animated.timing(glow, { toValue: 1, duration: 6000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    Animated.timing(glow, { toValue: 0, duration: 6000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+  ])).start(); }, []);
+  const tint = h < 5 || h >= 21 ? ['#0a1440', 0.34] : h < 7 ? ['#ff9a5a', 0.14] : h < 17 ? ['#fff3c0', 0.04] : h < 19.5 ? ['#ff7a2a', 0.18] : ['#3a2a6a', 0.26];
+  const xml = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><radialGradient id="v" cx="50%" cy="48%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient><linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d0" stop-opacity=".22"/><stop offset=".45" stop-color="#fff6d0" stop-opacity="0"/></linearGradient></defs><rect width="100" height="100" fill="url(#v)"/><rect width="100" height="100" fill="url(#l)"/></svg>`;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: tint[0] as string, opacity: tint[1] as number }]} />
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }]}>
+        <SvgXml xml={xml} width="100%" height="100%" preserveAspectRatio="none" />
+      </Animated.View>
+    </View>
+  );
+}
