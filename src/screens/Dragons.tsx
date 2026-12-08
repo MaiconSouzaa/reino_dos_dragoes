@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import {
   DRAGONS, dragonCol, canRescue, collectPatrol, currentDragon, fmt, patrolAmount, payKey, rescue,

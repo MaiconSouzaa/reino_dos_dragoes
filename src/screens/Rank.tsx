@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { RANK_PRIZE, titleName, claimRank, ranking, score } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';

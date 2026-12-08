@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { NUR_MS, HY_MAX, breedHatch, breedSpeed, breedStart, fighters, DRAGONS, TAL, TAL_MAX, TITLES, clock, dragonCol, nestCollect, nestFeed, nestLvl, nestMood, nestPlay, nestYield, setTitle, talPoints, talReset, talUp, titleName } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';

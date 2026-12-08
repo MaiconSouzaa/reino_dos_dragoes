@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { SAGA, sagaChoose, CAMP_COST, CAMP_N, ELS, WORLDS, campFight, campStage, campTeam, fmt } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';

@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import * as Haptics from 'expo-haptics';
 import { useCtx } from '../ctx';
 import { DG_BUFFS, DG_COST, dgEnemy, dgFight, dgPick, dgRetire, dgStart, fighters, fmt } from '../game';

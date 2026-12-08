@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { ITEMS, MAPS, MAP_N, STEP_MAX, TILE, buySteps, clock, mapSt, openMapTile, stepState, tilesFor, useBussola } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';

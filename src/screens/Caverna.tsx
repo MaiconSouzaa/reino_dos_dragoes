@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { CAVES, CAVE_DRAGONS, TORCH_MAX, selectCave, caveIncome, clock, collectCave, exploreCave, fmt, hatch, incCost, incubate, speedEgg, torchState } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';

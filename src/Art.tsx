@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, LayoutChangeEvent, Pressable, Text, View } from 'react-native';
+import { Animated, Easing, LayoutChangeEvent, Pressable, View } from 'react-native';
+import { Text } from './tx';
 import { SvgXml } from 'react-native-svg';
 import { dragonFullSvg, buildingSvg, crosshairSvg, fireSvg, iconSvg, petSvg, sceneSvg } from './art';
 

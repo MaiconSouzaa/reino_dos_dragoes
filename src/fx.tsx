@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Dimensions, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
+import { Text } from './tx';
 import { SvgXml } from 'react-native-svg';
 import { Icon } from './Art';
 import { dragonFlyBody, dragonFlyWing } from './art';
@@ -123,7 +124,7 @@ export function FlyingDragons({ colors }: { colors?: string[] }) {
 
 // ---------- Natal ----------
 // Neve caindo sobre o jogo inteiro
-function Flake({ i }: { i: number }) {
+function Flake({ i, em }: { i: number; em?: string[] }) {
   const v = useRef(new Animated.Value(0)).current;
   const x = useMemo(() => ((i * 47) % 100) / 100 * W, [i]);
   const size = 10 + (i % 4) * 5;
@@ -138,11 +139,11 @@ function Flake({ i }: { i: number }) {
         { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, H + 40] }) },
         { translateX: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 22, -10] }) },
       ],
-    }}>{i % 3 ? '❄' : '•'}</Animated.Text>
+    }}>{em ? em[i % em.length] : i % 3 ? '❄' : '•'}</Animated.Text>
   );
 }
-export function SnowFall() {
-  return <>{Array.from({ length: 22 }, (_, i) => <Flake key={i} i={i} />)}</>;
+export function SnowFall({ em }: { em?: string[] }) {
+  return <>{Array.from({ length: 22 }, (_, i) => <Flake key={i} i={i} em={em} />)}</>;
 }
 
 // Pisca-pisca de Natal no topo da tela

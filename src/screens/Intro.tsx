@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { SvgXml } from 'react-native-svg';
 import { play, startMusic } from '../sfx';
 

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Animated, Easing, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { BOSS_HP, BOSS_TIERS, FLASH, bossAttack, bossClaim, bossCommunity, bossHits, clock, fmt, flashNow, nextFlash, wbossOf, BOSS_HITS_MAX } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';

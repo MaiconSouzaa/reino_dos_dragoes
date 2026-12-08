@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, Text, View, Pressable } from 'react-native';
+import { StyleSheet, View, Pressable } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { SKIN_QUESTS, claimSkinQuest, DRAGONS, SKINS, SKIN_COST, PASS_FREE, PASS_VIP, PASS_MAX, PASS_PRICE, PASS_XP, buySkin, passBuy, passClaim, passLvl, passState, setSkin, GEAR, GEAR_MAX, MEM_MS, clock, fmt, gearBonus, gearCost, memReward, memStart, tourBoard, upgradeGear } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';

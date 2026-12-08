@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { SvgXml } from 'react-native-svg';
 import { useCtx } from '../ctx';
 import { MAP_N, STEP_MAX, XTILE, attackNoel, buySteps, clock, noelHp, openXTile, stepState, xTiles } from '../game';

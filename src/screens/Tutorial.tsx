@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal as RNModal, StyleSheet, Text, View } from 'react-native';
+import { Modal as RNModal, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { Btn, C } from '../ui';
 

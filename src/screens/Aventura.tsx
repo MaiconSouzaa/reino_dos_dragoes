@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { BAU, EXPS, ITEMS, PLANTS, harvest, plant, plantCost, useItem, MINA_MAX, buyBau, cavar, clock, collectExp, minaState, openBau, speedBau, speedCost, startExp } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';

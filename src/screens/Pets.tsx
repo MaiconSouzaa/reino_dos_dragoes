@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { PETS, buyEgg, equip, feed, petNeed, unequip2 } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';

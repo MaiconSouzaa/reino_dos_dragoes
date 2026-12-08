@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, LayoutChangeEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { ARENA_MAX, ELS, EVO_MAX, LEAGUES, Round, STAGES, SCR, arenaBattle, evoCost, evolve, arenaState, clock, fighters, leagueOf, scratch, scratchReady } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';

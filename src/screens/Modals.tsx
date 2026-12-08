@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Animated, Easing, Modal as RNModal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Modal as RNModal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { makeAttack, resolveAttack, makeRaid, applyPrize, raidDone, world, BN, Prize, PETS, WORLDS, wIdx } from '../game';
 import { Btn, C, H, Mute } from '../ui';

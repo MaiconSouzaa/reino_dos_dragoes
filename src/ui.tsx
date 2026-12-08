@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import { Text } from './tx';
 
 export const C = {
   bg: '#0f1a20', panel: '#172630', panel2: '#1e3240', line: '#2a4452',

@@ -1,8 +1,10 @@
 import React from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { ACH, DAILY, MARCOS, STORY, claimMarco, claimStory, STREAK, claimAch, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
 import { play } from '../sfx';
+import Desafios from './Desafios';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 
 export default function Daily() {
@@ -13,6 +15,7 @@ export default function Daily() {
 
   return (
     <ScrollView contentContainerStyle={st.wrap}>
+      <Desafios />
       <Panel>
         <H>Bônus de login</H>
         <Mute>Entre todo dia para não perder a sequência. No dia 7 vem o ovo de dragão.</Mute>
@@ -126,6 +129,8 @@ export default function Daily() {
           onPress={() => run((x) => { x.xmas = !x.xmas; })} />
         <Btn label={g.real ? '🎥 Modo realista ligado (luz do horário, vinheta e sombras)' : '🎥 Modo realista desligado (tocar para ligar)'} kind="ghost"
           onPress={() => run((x) => { x.real = !x.real; })} />
+        <Btn label={'🌐 Idioma: ' + ({ pt: 'Português', en: 'English (parcial)', es: 'Español (parcial)' } as Record<string, string>)[g.lang]} kind="ghost"
+          onPress={() => run((x) => { x.lang = x.lang === 'pt' ? 'en' : x.lang === 'en' ? 'es' : 'pt'; })} />
         <Btn label={g.light ? '🪶 Modo leve ligado (sem neve, clima e dragões voando)' : '🪶 Modo leve desligado (toque para ligar em celular fraco)'} kind="ghost"
           onPress={() => run((x) => { x.light = !x.light; })} />
         {Platform.OS === 'web' && (

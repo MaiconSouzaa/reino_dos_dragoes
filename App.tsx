@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Animated, Platform, Pressable, ScrollView, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Animated, Platform, Pressable, ScrollView, SafeAreaView, StyleSheet, View } from 'react-native';
+import { Text } from './src/tx';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { GameCtx, Modal } from './src/ctx';
 import {
-  Game, quizState, cofreMax, bossHits, flashNow, fishState, nestYield, nestMood, diceState, SKIN_QUESTS, passLvl, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, arenaState, scratchReady, shieldMax, DRAGONS, CAVE_DRAGONS, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
+  Game, SEA_REW, seaState, seasonNow, quizState, cofreMax, bossHits, flashNow, fishState, nestYield, nestMood, diceState, SKIN_QUESTS, passLvl, achReady, awayEvent, BOSSES, canRescue, comeback, tower, clone, cost, daily, DAILY, fmt, arenaState, scratchReady, shieldMax, DRAGONS, CAVE_DRAGONS, minaState, stepState, torchState, caveIncome, newGame, patrolAmount, streakInfo, tick, wheelReady,
 } from './src/game';
 import { C } from './src/ui';
 import { Icon } from './src/Art';
@@ -28,6 +29,8 @@ import Caverna from './src/screens/Caverna';
 import Tower from './src/screens/Tower';
 import Shop from './src/screens/Shop';
 import Rank from './src/screens/Rank';
+import Evento from './src/screens/Evento';
+import { setLang } from './src/i18n';
 import Masmorra from './src/screens/Masmorra';
 import Cidade from './src/screens/Cidade';
 import Campanha from './src/screens/Campanha';
@@ -43,6 +46,7 @@ import { AttackModal, ChestModal, InfoModal, InvasionModal, RaidModal } from './
 const KEY = 'reino_dos_dragoes_v1';
 const TABS = [
   { id: 'spin', label: 'Giro', icon: '🎰' },
+  { id: 'sea', label: 'Evento', icon: '🎉' },
   { id: 'camp', label: 'Campanha', icon: '🗺️' },
   { id: 'dg', label: 'Masmorra', icon: '🕳️' },
   { id: 'city', label: 'Cidade', icon: '🏙️' },
@@ -174,6 +178,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
   useEffect(() => { if (g) onReady(); }, [!!g]);
 
   if (!g) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
+  setLang(g.lang);
 
   const badge: Record<string, boolean> = {
     village: g.b.some((l, i) => l < 5 && g.coins >= cost(g, i)),
@@ -184,6 +189,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
     dice: diceState(g, now).n >= 3,
     dg: !!g.dg.run || g.energy >= 100,
     city: g.coins >= 200000 * (1 + g.lvl),
+    sea: !!seasonNow() && SEA_REW.some((r, i) => seaState(g).tok >= r.t && !g.sea.got.includes(i)),
     camp: g.energy >= 40 && g.camp.length < 40,
     boss: bossHits(g, now).n >= 3 || !!flashNow(),
     games: fishState(g, now).n >= 2 || quizState(g).i < 3 || g.cofre >= cofreMax(g) * 0.2,
@@ -197,7 +203,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
     daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
-  const Screen = { spin: Spin, arena: Arena, camp: Campanha, dg: Masmorra, city: Cidade, boss: Chefe, nest: Ninho, games: Jogos, dice: Dados, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, arena: Arena, sea: Evento, camp: Campanha, dg: Masmorra, city: Cidade, boss: Chefe, nest: Ninho, games: Jogos, dice: Dados, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>
@@ -215,6 +221,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
         <View style={{ flex: 1 }}><Screen /></View>
         {!g.light && <FlyingDragons colors={[...g.dragons.map((id) => DRAGONS.find((d) => d.id === id)?.col), ...g.cave.dr.map((id) => CAVE_DRAGONS.find((d) => d.id === id)?.col)].filter(Boolean) as string[]} />}
         {g.xmas && !g.light && <SnowFall />}
+        {!g.xmas && !g.light && seasonNow() && <SnowFall em={seasonNow()!.fall} />}
         {g.real && !g.light && <Realism />}
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.nav} contentContainerStyle={{ paddingBottom: 16, paddingTop: 6 }}>

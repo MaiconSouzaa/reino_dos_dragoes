@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { DRAGONS, compTap, BN, WORLDS, wIdx, cost, era, fmt, upgrade, world } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';

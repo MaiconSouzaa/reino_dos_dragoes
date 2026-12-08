@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, Easing, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { SvgXml } from 'react-native-svg';
 import { useCtx } from '../ctx';
 import { BOARD, DICE_MAX, DICE_PRICE, DTILE, buyDice, clock, diceState, rollDice } from '../game';

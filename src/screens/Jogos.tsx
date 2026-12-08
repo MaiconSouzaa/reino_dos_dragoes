@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../tx';
 import { useCtx } from '../ctx';
-import { QUIZ, cofreClaim, cofreMax, quizAnswer, quizState, quizToday, FISH_MAX, FLIP_PCT, clock, fishCast, fishReward, fishState, flipPlay, fmt } from '../game';
+import Voo from './Voo';
+import { CAS_DAY, casCash, casCost, casGuess, casStart, casState, QUIZ, cofreClaim, cofreMax, quizAnswer, quizState, quizToday, FISH_MAX, FLIP_PCT, clock, fishCast, fishReward, fishState, flipPlay, fmt } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { play } from '../sfx';
 
 // Minijogos: Pesca (reflexo) e Dobro ou Nada (cara ou coroa do dragão)
 export default function Jogos() {
-  return (<ScrollView contentContainerStyle={st.wrap}><Cofre /><Quiz /><Pesca /><Dobro /></ScrollView>);
+  return (<ScrollView contentContainerStyle={st.wrap}><Voo /><Cassino /><Cofre /><Quiz /><Pesca /><Dobro /></ScrollView>);
 }
 
 function Pesca() {
@@ -119,6 +121,36 @@ function Quiz() {
           ))}
         </>
       ) : <Mute>Quiz de hoje concluído ({q.ok}/3 acertos). Volte amanhã!</Mute>}
+      {!!msg && <Text style={{ color: C.gold, fontWeight: '700' }}>{msg}</Text>}
+    </Panel>
+  );
+}
+
+const CARD = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+function Cassino() {
+  const { g, run, toast } = useCtx();
+  const c = casState(g), r = c.run;
+  const [msg, setMsg] = React.useState('');
+  const guess = (hi: boolean) => {
+    const o = run((x) => casGuess(x, hi)); if (!o) return;
+    play(o.res === 'win' ? 'coin' : o.res === 'lose' ? 'level' : 'spin');
+    setMsg(o.res === 'win' ? `✅ Acertou! Saiu ${CARD[o.next]}. Prêmio acumulado: ${fmt(o.pot)}` : o.res === 'lose' ? `❌ Saiu ${CARD[o.next]}. Você perdeu a aposta.` : `🤝 Saiu ${CARD[o.next]} igual. Nada muda.`);
+  };
+  return (
+    <Panel style={{ borderColor: '#ff5a8a' }}>
+      <H>🃏 Cassino: Maior ou Menor</H>
+      <Mute>Aposte {fmt(casCost(g))} moedas do jogo. Adivinhe se a próxima carta é maior ou menor. Cada acerto multiplica o prêmio por 1,35; retire quando quiser. Partidas hoje: {c.n}/{CAS_DAY}. Só moedas do jogo.</Mute>
+      {r ? (
+        <>
+          <Text style={{ color: '#fff', fontSize: 64, fontWeight: '900', textAlign: 'center' }}>{CARD[r.card]}</Text>
+          <Text style={{ color: C.gold, fontWeight: '800', textAlign: 'center' }}>Prêmio: {fmt(r.pot)} · acertos: {r.n}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Btn label="⬆ Maior" style={{ flex: 1 }} onPress={() => guess(true)} />
+            <Btn label="⬇ Menor" kind="teal" style={{ flex: 1 }} onPress={() => guess(false)} />
+          </View>
+          <Btn label={r.n ? `Retirar ${fmt(r.pot)}` : 'Acerte 1 vez para retirar'} kind="ghost" disabled={!r.n} onPress={() => { const p = run((x) => casCash(x)); if (p) { play('jackpot'); setMsg(`💰 Retirou ${fmt(p)} moedas!`); } }} />
+        </>
+      ) : <Btn label={`Jogar · ${fmt(casCost(g))} moedas`} disabled={g.coins < casCost(g) || c.n >= CAS_DAY} onPress={() => { if (run((x) => casStart(x))) { play('spin'); setMsg(''); } }} />}
       {!!msg && <Text style={{ color: C.gold, fontWeight: '700' }}>{msg}</Text>}
     </Panel>
   );
