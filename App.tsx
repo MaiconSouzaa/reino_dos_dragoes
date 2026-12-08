@@ -70,11 +70,21 @@ const TABS = [
   { id: 'daily', label: 'Missões', icon: '📅' },
 ] as const;
 
+const GROUPS = [
+  { id: 'play', label: 'Jogar', icon: '🎰', tabs: ['spin', 'dice', 'games', 'sea'] },
+  { id: 'dragons', label: 'Dragões', icon: '🐉', tabs: ['dragons', 'nest', 'arena', 'pets', 'cards'] },
+  { id: 'adv', label: 'Aventura', icon: '🧭', tabs: ['camp', 'dg', 'boss', 'adv', 'map', 'cave'] },
+  { id: 'realm', label: 'Reino', icon: '🏰', tabs: ['village', 'city', 'tower', 'natal', 'daily'] },
+  { id: 'shop', label: 'Loja', icon: '🛒', tabs: ['shop', 'pass', 'rank'] },
+] as const;
+
 function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }) {
   const [g, setG] = useState<Game | null>(null);
   const gRef = useRef<Game | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [tab, setTab] = useState<string>('spin');
+  const [tab, setTabRaw] = useState<string>('spin');
+  const lastIn = useRef<Record<string, string>>({});
+  const setTab = (t: string) => { const gp = GROUPS.find((x) => (x.tabs as readonly string[]).includes(t)); if (gp) lastIn.current[gp.id] = t; setTabRaw(t); };
   const [modal, setModal] = useState<Modal>(null);
   const [toastMsg, setToastMsg] = useState('');
   const toastT = useRef<any>(null);
@@ -203,6 +213,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
     daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
+  const grp = GROUPS.find((x) => (x.tabs as readonly string[]).includes(tab)) || GROUPS[0];
   const Screen = { spin: Spin, arena: Arena, sea: Evento, camp: Campanha, dg: Masmorra, city: Cidade, boss: Chefe, nest: Ninho, games: Jogos, dice: Dados, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
@@ -224,15 +235,32 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
         {!g.xmas && !g.light && seasonNow() && <SnowFall em={seasonNow()!.fall} />}
         {g.real && !g.light && <Realism />}
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.nav} contentContainerStyle={{ paddingBottom: 16, paddingTop: 6 }}>
-          {TABS.map((t) => (
-            <Pressable key={t.id} style={[st.tab, tab === t.id && st.tabOn]} onPress={() => setTab(t.id)}>
-              <Text style={{ fontSize: 22, opacity: tab === t.id ? 1 : 0.55 }}>{t.icon}</Text>
-              <Text style={[st.tl, tab === t.id && { color: C.gold }]}>{t.label}</Text>
-              {badge[t.id] && tab !== t.id && <View style={st.dot} />}
-            </Pressable>
-          ))}
-        </ScrollView>
+        {grp.tabs.length > 1 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.sub} contentContainerStyle={{ paddingHorizontal: 8, gap: 6, alignItems: 'center' }}>
+            {grp.tabs.map((id) => {
+              const t = TABS.find((x) => x.id === id)!;
+              return (
+                <Pressable key={id} style={[st.chipTab, tab === id && st.chipOn]} onPress={() => setTab(id)}>
+                  <Text style={{ fontSize: 15 }}>{t.icon}</Text>
+                  <Text style={[st.chipT, tab === id && { color: C.gold }]}>{t.label}</Text>
+                  {badge[id] && tab !== id && <View style={st.dot2} />}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        )}
+        <View style={st.nav2}>
+          {GROUPS.map((gp) => {
+            const on = gp.id === grp.id, hot = gp.tabs.some((id) => badge[id] && id !== tab);
+            return (
+              <Pressable key={gp.id} style={[st.grp, on && st.tabOn]} onPress={() => { const to = lastIn.current[gp.id] || gp.tabs[0]; setTab(to); }}>
+                <Text style={{ fontSize: 24, opacity: on ? 1 : 0.55 }}>{gp.icon}</Text>
+                <Text style={[st.tl, on && { color: C.gold }]}>{gp.label}</Text>
+                {hot && !on && <View style={st.dot} />}
+              </Pressable>
+            );
+          })}
+        </View>
         {modal?.type === 'attack' && <AttackModal />}
         {modal?.type === 'raid' && <RaidModal />}
         {modal?.type === 'invasion' && <InvasionModal body={modal.body} />}
@@ -250,6 +278,13 @@ const st = StyleSheet.create({
   floatBox: { position: 'absolute', left: 16, top: 74 },
   res: { color: C.ink, fontSize: 16, fontWeight: '800' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#08121a', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: C.line },
+  sub: { flexGrow: 0, maxHeight: 40, backgroundColor: '#0e1822ee', borderTopWidth: 1, borderTopColor: C.line },
+  chipTab: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: '#162634' },
+  chipOn: { backgroundColor: '#1e3a4c', borderWidth: 1, borderColor: C.gold },
+  chipT: { color: C.mute, fontSize: 12, fontWeight: '700' },
+  dot2: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#ff4a4a' },
+  nav2: { flexDirection: 'row', backgroundColor: '#0e1822ee', borderTopWidth: 1, borderTopColor: C.line, paddingBottom: 4 },
+  grp: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 6, borderRadius: 12 },
   nav: { flexGrow: 0, backgroundColor: '#0e1822ee', borderTopWidth: 1, borderTopColor: C.line },
   tab: { width: 68, alignItems: 'center', gap: 2, paddingVertical: 4, borderRadius: 12 },
   tabOn: { backgroundColor: '#1e3240' },

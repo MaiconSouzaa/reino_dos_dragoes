@@ -36,9 +36,12 @@ export const WORLDS = [
   { n: 'Aurora Boreal', c: '#2a8a9a', e: ['🛖', '🔭', '🌉', '🏯', '🐺'] },
   { n: 'Base Estelar', c: '#3a2a7a', e: ['🛸', '🔋', '🌉', '🚀', '👽'] },
   { n: 'Selva Antiga', c: '#2f7a2a', e: ['🛖', '🍃', '🌉', '🗿', '🦜'] },
+  { n: 'Ilhas Flutuantes', c: '#4a90d8', e: ['🏡', '☁️', '🌉', '🏰', '🦅'] },
+  { n: 'Reino de Cristal', c: '#9a5ad8', e: ['💎', '🔮', '🌉', '🏯', '🦄'] },
+  { n: 'Vulcão Negro', c: '#c8421a', e: ['🛖', '🌋', '🌉', '🏯', '🔥'] },
 ];
 // Ordem em que as vilas aparecem (a vila de Natal vem logo no começo)
-export const WORLD_ORDER = [0, 11, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 12, 13, 14];
+export const WORLD_ORDER = [0, 11, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 12, 13, 14, 15, 16, 17];
 export const wIdx = (lvl: number) => WORLD_ORDER[lvl % WORLD_ORDER.length];
 export const BN = ['Casa', 'Oficina', 'Ponte', 'Torre', 'Estábulo'];
 const BASE = [900, 1600, 2600, 4200, 6400];
@@ -69,6 +72,10 @@ export const DRAGONS = [
   { id: 'cinza', n: 'Cinzas', el: 'Cinza', col: '#9a9aa8', f: 40, k: 38, c: 900000 },
   { id: 'rubi', n: 'Rubi', el: 'Rubi', col: '#e0115f', f: 48, k: 46, c: 1600000 },
   { id: 'eclipse', n: 'Eclipse', el: 'Eclipse', col: '#7a2ad0', f: 60, k: 58, c: 3000000 },
+  { id: 'aurora', n: 'Aurora', el: 'Aurora', col: '#4de8c8', f: 72, k: 70, c: 5000000 },
+  { id: 'magmor', n: 'Magmor', el: 'Magma', col: '#d03a1a', f: 86, k: 84, c: 9000000 },
+  { id: 'lunaris', n: 'Lunaris', el: 'Lua', col: '#2a2f55', f: 100, k: 98, c: 15000000 },
+  { id: 'celeste', n: 'Celeste', el: 'Sol Divino', col: '#f4f1ff', f: 120, k: 118, c: 25000000 },
 ];
 
 export const SETS = ['Montanhas', 'Bestiário', 'Dragões', 'Relíquias', 'Reinos', 'Míticos', 'Elementos', 'Natal', 'Heróis'];
@@ -1157,6 +1164,7 @@ export const ELS: Record<string, { n: string; e: string; col: string; beats: str
 const EL_OF: Record<string, string> = {
   ember: 'fogo', glacius: 'gelo', verdia: 'terra', tempestra: 'raio', nyx: 'sombra', solara: 'luz', mares: 'gelo', cinza: 'sombra', rubi: 'fogo', eclipse: 'sombra',
   cristal: 'gelo', magma: 'fogo', rosa: 'luz', obsidiana: 'sombra', abissal: 'gelo', ouroantigo: 'terra', espectro: 'sombra', primordial: 'luz',
+  aurora: 'gelo', magmor: 'fogo', lunaris: 'sombra', celeste: 'luz',
   jade: 'terra', ambar: 'fogo', safira: 'raio', ametista: 'sombra', vulcano: 'fogo', tempestade: 'raio', sombra: 'sombra', celestial: 'luz',
 };
 export const LEAGUES = [{ n: 'Bronze', e: '🥉', min: 0 }, { n: 'Prata', e: '🥈', min: 200 }, { n: 'Ouro', e: '🥇', min: 500 }, { n: 'Diamante', e: '💎', min: 1000 }, { n: 'Dragão Lendário', e: '🐲', min: 2000 }];

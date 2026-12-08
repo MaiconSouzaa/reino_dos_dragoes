@@ -1,4 +1,5 @@
 // Tradução parcial (títulos, botões e abas). Textos longos de explicação continuam em português.
+import { LONG } from './i18n_long';
 let lang = 'pt';
 export const setLang = (l: string) => { lang = l || 'pt'; };
 export const getLang = () => lang;
@@ -31,16 +32,21 @@ const T: [string, string, string][] = [
   ['Revelar tudo', 'Reveal all', 'Revelar todo'], ['Roleta da sorte', 'Lucky wheel', 'Ruleta de la suerte'], ['Salvar', 'Save', 'Guardar'], ['Skins dos dragões', 'Dragon skins', 'Skins de dragones'],
   ['Talentos dos dragões', 'Dragon talents', 'Talentos de dragones'], ['Torneio semanal', 'Weekly tournament', 'Torneo semanal'], ['Torre dos Chefes', 'Boss Tower', 'Torre de Jefes'],
   ['Usar', 'Use', 'Usar'], ['Voar!', 'Fly!', '¡Volar!'], ['Voo do Dragão', 'Dragon Flight', 'Vuelo del Dragón'], ['Maior', 'Higher', 'Mayor'], ['Menor', 'Lower', 'Menor'],
-  ['Desafios diários', 'Daily challenges', 'Desafíos diarios'], ['Saga do Dragão Sombrio', 'Dark Dragon Saga', 'Saga del Dragón Oscuro'], ['Chefe Mundial', 'World Boss', 'Jefe Mundial'],
+  ['Jogar', 'Play', 'Jugar'], ['Reino', 'Kingdom', 'Reino'], ['Desafios diários', 'Daily challenges', 'Desafíos diarios'], ['Saga do Dragão Sombrio', 'Dark Dragon Saga', 'Saga del Dragón Oscuro'], ['Chefe Mundial', 'World Boss', 'Jefe Mundial'],
   ['Moedas', 'Coins', 'Monedas'], ['Energia', 'Energy', 'Energía'], ['Gemas', 'Gems', 'Gemas'], ['Escudo', 'Shield', 'Escudo'], ['Sim', 'Yes', 'Sí'], ['Não', 'No', 'No'],
   ['Melhorar', 'Upgrade', 'Mejorar'], ['Construir', 'Build', 'Construir'], ['Repetir', 'Retry', 'Repetir'], ['Jogar grátis', 'Play free', 'Jugar gratis'], ['Brincar', 'Play', 'Jugar'],
   ['Sair e pegar prêmios', 'Leave and take rewards', 'Salir y tomar premios'], ['Desistir', 'Give up', 'Rendirse'], ['Em uso', 'In use', 'En uso'], ['Sua', 'Yours', 'Tuya'],
   ['Eventos relâmpago', 'Flash events', 'Eventos relámpago'], ['Prêmios por dano', 'Damage rewards', 'Premios por daño'], ['Loja de hoje', 'Today\'s shop', 'Tienda de hoy'],
 ];
+const nz = (x: string) => x.split(/\s+/).join(' ').trim();
+const LN: Record<string, [string, string]> = {};
+Object.keys(LONG).forEach((k) => { LN[nz(k)] = LONG[k]; });
 const DICT: Record<string, [string, string]> = {};
 T.forEach(([pt, en, es]) => { DICT[pt] = [en, es]; });
 export function tr(s: string): string {
   if (lang === 'pt' || !s) return s;
+  const full = LN[nz(s)];
+  if (full) return full[lang === 'en' ? 0 : 1];
   const m = s.match(/^([^A-Za-zÀ-ÿ]*)(.*?)([^A-Za-zÀ-ÿ.!?]*)$/);
   if (!m || !m[2]) return s;
   const e = DICT[m[2]];

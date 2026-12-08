@@ -2,9 +2,9 @@ import React, { useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../tx';
 import { useCtx } from '../ctx';
-import { BOSS_HP, BOSS_TIERS, FLASH, bossAttack, bossClaim, bossCommunity, bossHits, clock, fmt, flashNow, nextFlash, wbossOf, BOSS_HITS_MAX } from '../game';
+import { campTeam, BOSS_HP, BOSS_TIERS, FLASH, bossAttack, bossClaim, bossCommunity, bossHits, clock, fmt, flashNow, nextFlash, wbossOf, BOSS_HITS_MAX } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
-import { Burst } from '../fx';
+import { Burst, ElementFx } from '../fx';
 import { play } from '../sfx';
 
 // Chefe Mundial da semana + eventos relâmpago
@@ -41,7 +41,8 @@ export default function Chefe() {
         {FLASH.map((f) => <Mute key={f.id}>{f.e} {f.n}: {f.d}</Mute>)}
       </Panel>
 
-      <Panel style={{ borderColor: '#ff3b3b', alignItems: 'center' }}>
+      <Panel style={{ borderColor: '#ff3b3b', alignItems: 'center', overflow: 'hidden' }}>
+        <ElementFx k={hit.k} el={campTeam(g)[0]?.el || 'fogo'} />
         <Text style={st.tag}>CHEFE MUNDIAL DA SEMANA</Text>
         <View style={{ height: 150, alignItems: 'center', justifyContent: 'center' }}>
           <Animated.Text style={{ fontSize: 110, transform: [{ translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-14, 14] }) }, { rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-5deg', '5deg'] }) }] }}>{boss.e}</Animated.Text>

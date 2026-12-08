@@ -5,7 +5,7 @@ import { useCtx } from '../ctx';
 import { SAGA, sagaChoose, CAMP_COST, CAMP_N, ELS, WORLDS, campFight, campStage, campTeam, fmt } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { DragonFull } from '../Art';
-import { Burst } from '../fx';
+import { Burst, ElementFx } from '../fx';
 import { play } from '../sfx';
 
 // Campanha dos Reinos: 40 fases, 3 estrelas cada, chefe a cada 5 fases
@@ -30,7 +30,8 @@ export default function Campanha() {
   const chapters = Array.from({ length: CAMP_N / 5 }, (_, c) => c);
   return (
     <ScrollView contentContainerStyle={st.wrap}>
-      <Panel style={{ borderColor: '#7ad0ff' }}>
+      <Panel style={{ borderColor: '#7ad0ff', overflow: 'hidden' }}>
+        <ElementFx k={last ? k : 0} el={team[0]?.el || 'fogo'} />
         <H>🗺️ Campanha dos Reinos</H>
         <Mute>Cada fase custa {CAMP_COST} ⚡. Seus 3 dragões mais fortes lutam juntos. Vantagem de elemento aumenta o poder. Mais poder = mais estrelas (⭐ até ⭐⭐⭐). Estrelas: {total}/{CAMP_N * 3}</Mute>
         <View style={st.team}>

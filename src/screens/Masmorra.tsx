@@ -7,6 +7,7 @@ import { DG_BUFFS, DG_COST, dgEnemy, dgFight, dgPick, dgRetire, dgStart, fighter
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 import { DragonFull } from '../Art';
 import { play } from '../sfx';
+import { ElementFx } from '../fx';
 
 // Masmorra sem fim: escolha um dragão, vença salas e pegue 1 de 3 bônus a cada vitória
 export default function Masmorra() {
@@ -14,7 +15,9 @@ export default function Masmorra() {
   const r = g.dg.run;
   const fs = fighters(g);
   const shake = useRef(new Animated.Value(0)).current;
+  const [fxk, setFxk] = React.useState(0);
   const hitFx = () => {
+    setFxk((n) => n + 1);
     shake.setValue(0);
     Animated.sequence([
       Animated.timing(shake, { toValue: 1, duration: 70, useNativeDriver: true }),
@@ -50,7 +53,8 @@ export default function Masmorra() {
           ))}
         </Panel>
       ) : (
-        <Panel style={{ borderColor: '#ff5a5a' }}>
+        <Panel style={{ borderColor: '#ff5a5a', overflow: 'hidden' }}>
+          <ElementFx k={fxk} el={f?.el || 'fogo'} />
           <H>Sala {r.room + 1}{e!.boss ? ' · CHEFE' : ''}</H>
           <View style={st.arena}>
             <Animated.View style={{ transform: [{ translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-10, 10] }) }] }}>

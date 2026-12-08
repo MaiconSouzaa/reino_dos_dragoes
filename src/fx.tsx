@@ -261,3 +261,25 @@ export function Realism() {
     </View>
   );
 }
+
+// Efeito de golpe por elemento: clarão colorido na tela + emojis do elemento voando
+const EL_FX: Record<string, { c: string; em: string[] }> = {
+  fogo: { c: '#ff6a1a', em: ['🔥', '💥', '🔥'] }, gelo: { c: '#6ad0ff', em: ['❄️', '🧊', '❄️'] }, terra: { c: '#7ad06a', em: ['🌿', '🪨', '🌿'] },
+  raio: { c: '#ffe14a', em: ['⚡', '⚡', '✨'] }, sombra: { c: '#a06bd1', em: ['🌑', '👁️', '💜'] }, luz: { c: '#fff0a0', em: ['✨', '☀️', '✨'] },
+};
+export function ElementFx({ k, el }: { k: number; el: string }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!k) return;
+    a.setValue(1);
+    Animated.timing(a, { toValue: 0, duration: 520, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  }, [k]);
+  if (!k) return null;
+  const f = EL_FX[el] || EL_FX.fogo;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: f.c, opacity: a.interpolate({ inputRange: [0, 1], outputRange: [0, 0.35] }) }]} />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: '30%', alignItems: 'center' }}><Burst k={k} emojis={f.em} n={12} radius={130} /></View>
+    </View>
+  );
+}

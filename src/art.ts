@@ -109,6 +109,9 @@ const SCENES: [string, string, string, string, string, string, boolean][] = [
   ['#0f2a5a', '#bfe0ff', '#dcecff', '#b0d0ec', '#f4faff', '#fff6c9', false],
   ['#0a1a3a', '#3ad0a0', '#1a4a6a', '#123a58', '#2a8a9a', '#c8fff0', true],
   ['#05030f', '#3a1a6a', '#2a1a5a', '#1a1040', '#120a2a', '#ffe9a8', true],
+  ['#1a4a9a', '#cfe9ff', '#a0d0f0', '#6aa0d8', '#e8f6ff', '#fff6c9', false],
+  ['#1a0a3a', '#ff9ae0', '#6a2a9a', '#3a1a6a', '#c08aff', '#ffe9ff', true],
+  ['#2a0a0a', '#ff6a2a', '#4a1a10', '#2a0a08', '#6a2a18', '#ffd28a', true],
   ['#1a4a1a', '#a8e068', '#2a6a2a', '#1a4a1a', '#2f7a2a', '#fff2a0', false],
 ];
 
@@ -157,6 +160,9 @@ const WALLS: [string, string, string][] = [
   ['#fff4f0', '#c8323a', '#2a8a3a'],
   ['#c8f0f0', '#2a8a8a', '#7affd0'],
   ['#8a8aa8', '#3a2a7a', '#ffd23a'],
+  ['#e8f4ff', '#2a6ad0', '#ffd23a'],
+  ['#d0a0ff', '#5a2a9a', '#ff9ae0'],
+  ['#5a3a30', '#8a1a10', '#ff8a2a'],
   ['#a88a5a', '#3a6a2a', '#e8d070'],
 ];
 
@@ -507,12 +513,18 @@ export function sunburstSvg(color = '#ffd36a') {
 
 // Dragão completo e realista, de lado, virado para a direita: asas com ossos e membrana, escamas, musculatura, garras,
 // cauda longa, cabeça com chifres e dentes, olho brilhante e brasas. 300x220
+const KIND: Record<string, string> = { '#4de8c8': 'aurora', '#d03a1a': 'magma', '#2a2f55': 'lua', '#f4f1ff': 'sol' };
 export function dragonFullSvg(color = '#ff7a3c', fire = false) {
+  const kind = KIND[color];
   const u = 'u' + color.slice(1) + (fire ? 'f' : '');
   const dk = shade(color, -0.65), md = shade(color, -0.35), mid = shade(color, -0.12), lt = shade(color, 0.45);
   const spines = Array.from({ length: 9 }, (_, i) => { const x = 96 + i * 13, y = 98 - Math.sin(i / 8 * Math.PI) * 10 - i * 1.5; const h = 16 - Math.abs(i - 4) * 1.4; return `<path d="M${x - 5} ${y + 5} L${x + 1} ${y - h} L${x + 6} ${y + 5}Z" fill="${dk}" stroke="#000" stroke-width=".6"/>`; }).join('');
   const tailSp = [[58, 150], [44, 156], [30, 156], [18, 150]].map(([x, y]) => `<path d="M${x - 4} ${y} L${x} ${y - 10} L${x + 4} ${y}Z" fill="${dk}"/>`).join('');
   const plates = Array.from({ length: 7 }, (_, i) => `<path d="M${112 + i * 11} ${138 - i * 2.2} q4 14 -3 20" fill="none" stroke="#7a5324" stroke-width="1.2" opacity=".6"/>`).join('');
+  const back = kind === 'aurora' ? `<path d="M10 40 C70 0 130 70 200 20 S290 50 300 30" fill="none" stroke="#5affc8" stroke-width="14" opacity=".35" stroke-linecap="round"/><path d="M0 70 C60 30 130 100 210 50 S280 80 300 60" fill="none" stroke="#a07aff" stroke-width="10" opacity=".35" stroke-linecap="round"/>`
+    : kind === 'lua' ? `<circle cx="150" cy="70" r="64" fill="#dfe6ff" opacity=".2"/><circle cx="172" cy="62" r="56" fill="#1a1a3a" opacity=".5"/>${[[40, 20], [260, 30], [30, 120], [280, 120], [200, 8], [90, 6]].map(([x, y]) => `<path d="M${x} ${y - 5} L${x + 1.5} ${y - 1.5} L${x + 5} ${y} L${x + 1.5} ${y + 1.5} L${x} ${y + 5} L${x - 1.5} ${y + 1.5} L${x - 5} ${y} L${x - 1.5} ${y - 1.5}Z" fill="#fffbd0"/>`).join('')}`
+    : kind === 'sol' ? `<ellipse cx="236" cy="34" rx="46" ry="46" fill="#ffe27a" opacity=".25"/>${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<line x1="${236 + Math.cos(a) * 30}" y1="${34 + Math.sin(a) * 30}" x2="${236 + Math.cos(a) * 46}" y2="${34 + Math.sin(a) * 46}" stroke="#ffd23a" stroke-width="3" stroke-linecap="round" opacity=".8"/>`; }).join('')}<circle cx="236" cy="34" r="30" fill="none" stroke="#ffe27a" stroke-width="4" opacity=".9"/>` : '';
+  const front = kind === 'magma' ? `<path d="M96 110 l14 8 l-6 12 l16 6 M130 96 l10 14 l12 -4 l4 16 M164 112 l-8 14 l14 8" fill="none" stroke="#ffb02a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 110 l14 8 l-6 12 l16 6 M130 96 l10 14 l12 -4 l4 16 M164 112 l-8 14 l14 8" fill="none" stroke="#fff2a0" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/>${[[60, 80], [200, 150], [20, 110], [250, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#ff8a2a"/>`).join('')}` : '';
   const flame = fire ? `<g><path d="M262 78 C290 62 300 84 300 92 C288 90 276 100 262 88Z" fill="#ff6a1a"/><path d="M262 80 C284 70 294 82 294 90 C284 88 274 94 262 86Z" fill="#ffc83a"/><path d="M262 82 C276 78 284 84 284 88 C276 88 270 90 262 86Z" fill="#fffbd0"/></g>` : '';
   return `<svg viewBox="-6 -12 320 236" ${X}><defs>
 <linearGradient id="a${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".25" stop-color="${color}"/><stop offset=".7" stop-color="${mid}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
@@ -523,7 +535,7 @@ export function dragonFullSvg(color = '#ff7a3c', fire = false) {
 <radialGradient id="s${u}"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <radialGradient id="g${u}" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
 <pattern id="p${u}" width="9" height="7" patternUnits="userSpaceOnUse"><path d="M0 6 q4.5 -7 9 0" fill="none" stroke="${dk}" stroke-width=".9" opacity=".55"/><path d="M-4.5 2.5 q4.5 -7 9 0 M4.5 2.5 q4.5 -7 9 0" fill="none" stroke="${dk}" stroke-width=".9" opacity=".4"/></pattern></defs>
-<ellipse cx="150" cy="110" rx="140" ry="95" fill="url(#g${u})"/>
+<ellipse cx="150" cy="110" rx="140" ry="95" fill="url(#g${u})"/>${back}
 <ellipse cx="148" cy="208" rx="104" ry="9" fill="url(#s${u})"/>
 <path d="M150 100 L96 6 Q104 28 88 34 Q108 44 98 62 Q118 62 122 84 Q138 70 160 88Z" fill="url(#w${u})" stroke="${dk}" stroke-width="2" stroke-linejoin="round" opacity=".75"/>
 <path d="M120 104 L30 14 Q42 38 18 50 Q40 62 30 82 Q54 82 60 104 Q78 90 92 112 Q104 96 128 120Z" fill="url(#w${u})" stroke="${dk}" stroke-width="2.4" stroke-linejoin="round"/>
@@ -555,7 +567,7 @@ ${spines}
 <ellipse cx="250" cy="48" rx="7" ry="4.6" fill="url(#e${u})" stroke="${dk}" stroke-width="1.4"/><ellipse cx="251" cy="48" rx="1.4" ry="4" fill="#100404"/><circle cx="248" cy="46" r="1.3" fill="#fff"/>
 <path d="M200 118 C220 112 232 126 224 142 L206 140 C210 132 206 126 200 118Z" fill="url(#a${u})" stroke="${dk}" stroke-width="2" stroke-linejoin="round"/>
 <path d="M216 142 l-4 9 M224 140 l-1 10 M230 134 l5 7" stroke="#efe3bc" stroke-width="2.8" stroke-linecap="round"/>
-${flame}</svg>`;
+${front}${flame}</svg>`;
 }
 
 // Papai Noel malvado e enorme, com o saco de presentes ao lado. 220x200
