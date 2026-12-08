@@ -200,6 +200,7 @@ export type Game = {
   cas: { d: string; n: number; run: null | { pot: number; card: number; n: number } };
   fly: { d: string; n: number; best: number };
   lang: string;
+  clan: { wk: string; s0: number; a0: number; got: number[]; name: string };
   dg: { best: number; run: null | { room: number; hp: number; maxhp: number; fid: string; buffs: Record<string, number>; offer: string[]; log: string; won: number }; };
   city: Record<string, number>;
   saga: { ch: number; picks: number[] };
@@ -256,7 +257,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], sea: { id: '', tok: 0, got: [] }, dm: { d: '', p: {}, c: [], all: false, streak: 0, ld: '' }, cas: { d: '', n: 0, run: null }, fly: { d: '', n: 0, best: 0 }, lang: 'pt', dg: { best: 0, run: null }, city: {}, saga: { ch: 0, picks: [] }, comp: { t: 0 }, trade: { d: '', n: 0 }, light: false, camp: [], nur: null, hy: [], cofre: 0, quiz: { d: '', i: 0, ok: 0 }, boss: { wk: '', dmg: 0, hits: 5, t: now, got: [] }, bossMsg: '', nest: {}, tal: {}, shop2: { d: '', b: [] }, fish: { n: 5, t: now }, stat: { fish: 0, flip: 0, boss: 0 }, title: 'novato', dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], sea: { id: '', tok: 0, got: [] }, dm: { d: '', p: {}, c: [], all: false, streak: 0, ld: '' }, cas: { d: '', n: 0, run: null }, fly: { d: '', n: 0, best: 0 }, lang: 'pt', clan: { wk: '', s0: 0, a0: 0, got: [], name: 'Asas de Fogo' }, dg: { best: 0, run: null }, city: {}, saga: { ch: 0, picks: [] }, comp: { t: 0 }, trade: { d: '', n: 0 }, light: false, camp: [], nur: null, hy: [], cofre: 0, quiz: { d: '', i: 0, ok: 0 }, boss: { wk: '', dmg: 0, hits: 5, t: now, got: [] }, bossMsg: '', nest: {}, tal: {}, shop2: { d: '', b: [] }, fish: { n: 5, t: now }, stat: { fish: 0, flip: 0, boss: 0 }, title: 'novato', dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -322,7 +323,7 @@ export function dayKey(off = 0) {
 // Devolve a energia que voltou com o tempo (também funciona com o app fechado)
 export function tick(g: Game) {
   const now = Date.now();
-  tourRoll(g);
+  tourRoll(g); clanRoll(g);
   bossRoll(g);
   // um escudo grátis a cada 3 horas, até o limite do nível
   const sm = shieldMax(g);
@@ -759,7 +760,7 @@ export function cavar(g: Game): string | null {
 
 export const EXPS = [
   { n: 'Patrulha curta', e: '🧭', min: 5, r: { coins: 3000, sc: true, chest: 1, ess: 3 } },
-  { n: 'Caverna profunda', e: '⛏️', min: 30, r: { coins: 12000, sc: true, energy: 40, chest: 2, ess: 10 } },
+  { n: 'Caverna profunda', e: '⛏️', min: 750, r: { coins: 12000, sc: true, energy: 40, chest: 2, ess: 10 } },
   { n: 'Ninho distante', e: '🐲', min: 120, r: { coins: 40000, sc: true, energy: 120, gems: 4, chest: 3, ess: 30 } },
 ];
 export function startExp(g: Game, slot: number, k: number): boolean {
@@ -1274,8 +1275,8 @@ export function evolve(g: Game, id: string): string {
 
 // ---------- Jardim dos Dragões: plante e colha enquanto está fora ----------
 export const PLANTS = [
-  { n: 'Flor de Brasa', e: '🌺', min: 10, cost: 1500, r: { coins: 6000, sc: true } },
-  { n: 'Cogumelo de Energia', e: '🍄', min: 30, cost: 4000, r: { energy: 50, ess: 3 } },
+  { n: 'Flor de Brasa', e: '🌺', min: 250, cost: 1500, r: { coins: 6000, sc: true } },
+  { n: 'Cogumelo de Energia', e: '🍄', min: 750, cost: 4000, r: { energy: 50, ess: 3 } },
   { n: 'Árvore de Gemas', e: '🌳', min: 120, cost: 10000, r: { gems: 3, ess: 8 } },
   { n: 'Rosa Dracônica', e: '🥀', min: 360, cost: 25000, r: { gems: 5, ess: 20, chest: 3 } },
 ];
@@ -2074,4 +2075,35 @@ export function flyEnd(g: Game, dist: number, coins: number): string {
   if (dist >= 60) r.gems = 2;
   if (dist >= 100) { r.chest = 1; r.ess = 3; }
   return grant(g, r);
+}
+
+
+// ---------- Clã do Dragão (offline, membros são personagens do jogo) ----------
+export const CLAN_BOTS = ['Draco', 'Lyra', 'Kael', 'Mira', 'Thorn', 'Zara'];
+export const CLAN_TIERS: { n: number; r: any; t: string }[] = [
+  { n: 1500, r: { coins: 40000, sc: true }, t: 'Bronze' },
+  { n: 4000, r: { gems: 12, chest: 1 }, t: 'Prata' },
+  { n: 8000, r: { gems: 25, chest: 2, ess: 6 }, t: 'Ouro' },
+  { n: 14000, r: { gems: 50, chest: 3, dice: 8 }, t: 'Lendário' },
+];
+export function clanRoll(g: Game) {
+  const wk = weekKey();
+  if (g.clan.wk === wk) return;
+  g.clan.wk = wk; g.clan.s0 = g.spins; g.clan.a0 = g.stats.attacks; g.clan.got = [];
+}
+const hsh = (str: string) => { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 100003; return h; };
+export function clanState(g: Game) {
+  const dow = (new Date().getDay() + 6) % 7, prog = Math.min(1, (dow + new Date().getHours() / 24) / 7);
+  const mine = Math.max(0, g.spins - g.clan.s0) + 5 * Math.max(0, g.stats.attacks - g.clan.a0);
+  const bots = CLAN_BOTS.map((n, i) => ({ n, p: Math.floor((1200 + (hsh(g.clan.wk + n) % 1800)) * prog) }));
+  const total = mine + bots.reduce((a, b) => a + b.p, 0);
+  return { mine, bots, total };
+}
+export function clanClaim(g: Game, i: number): string {
+  const st = clanState(g), t = CLAN_TIERS[i];
+  if (!t || g.clan.got.includes(i)) return 'Já recebido.';
+  if (st.total < t.n) return 'O clã ainda não chegou nessa meta.';
+  if (i > 0 && !g.clan.got.includes(i - 1)) return 'Receba a meta anterior primeiro.';
+  g.clan.got.push(i);
+  return 'Prêmio do clã: ' + grant(g, t.r);
 }
