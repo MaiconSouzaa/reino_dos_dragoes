@@ -4,7 +4,7 @@ import { SvgXml } from 'react-native-svg';
 import { useCtx } from '../ctx';
 import { MAP_N, STEP_MAX, XTILE, attackNoel, buySteps, clock, noelHp, openXTile, stepState, xTiles } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
-import { santaBossSvg } from '../art';
+import { santaEvilSvg } from '../art';
 import { Burst } from '../fx';
 import { play } from '../sfx';
 
@@ -56,10 +56,10 @@ export default function Natal() {
 
       <Panel style={{ alignItems: 'center', borderColor: '#ff3b3b' }}>
         <Text style={st.lv}>CHEFE DE NATAL · Nível {g.noel.lvl + 1}</Text>
-        <View style={{ height: 190, width: 190, alignItems: 'center', justifyContent: 'center' }}>
-          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 95, backgroundColor: hit.crit ? '#ffd23a' : '#ff3b3b', opacity: flash.interpolate({ inputRange: [0, 1], outputRange: [0, 0.4] }) }]} />
+        <View style={{ height: 200, width: 240, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 100, backgroundColor: hit.crit ? '#ffd23a' : '#ff3b3b', opacity: flash.interpolate({ inputRange: [0, 1], outputRange: [0, 0.4] }) }]} />
           <Animated.View style={{ transform: [{ translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-12, 12] }) }, { rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-4deg', '4deg'] }) }] }}>
-            <SvgXml xml={santaBossSvg()} width={170} height={170} />
+            <SvgXml xml={santaEvilSvg()} width={230} height={198} />
           </Animated.View>
           {hit.k > 0 && <Burst k={hit.k} emojis={['❄️', '🎁', '⭐', '🎄', '🔔']} n={14} radius={120} />}
           {hit.k > 0 && (

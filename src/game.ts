@@ -185,6 +185,7 @@ export type Game = {
   ess: number;
   gear: Record<string, number>;
   skins: string[];
+  dice: { n: number; t: number; pos: number; laps: number };
   sq: string[];
   real: boolean;
   skinOf: Record<string, string>;
@@ -221,7 +222,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -303,6 +304,7 @@ export function grant(g: Game, r: any): string {
   if (r.gems) { g.gems += r.gems; t.push(r.gems + ' gemas'); }
   if (r.energy) { g.energy += r.energy; t.push(r.energy + ' de energia'); }
   if (r.ess) { g.ess += r.ess; t.push('🔮 ' + r.ess + ' de essência'); }
+  if (r.dice) { g.dice.n += r.dice; t.push(r.dice + ' dados'); }
   if (r.treats) { g.treats += r.treats; t.push(r.treats + ' petiscos'); }
   if (r.frag) { g.dq.f += r.frag; mission(g, 'frag', r.frag); t.push(r.frag + ' fragmento(s) de ovo'); }
   if (r.shield) { g.shield = Math.min(shieldMax(g), g.shield + r.shield); t.push('1 escudo'); }
@@ -1389,4 +1391,69 @@ export function claimSkinQuest(g: Game, id: string): string {
   g.sq.push(id);
   if (!g.skins.includes(q.skin)) g.skins.push(q.skin);
   return 'Skin ' + SKINS.find((k) => k.id === q.skin)!.n + ' desbloqueada!';
+}
+
+// ---------- Mapa dos Dados (tabuleiro com 2 dados) ----------
+export const DICE_MAX = 15, DICE_MS = 12 * 60000, DICE_PRICE = 4;
+export const BOARD = ['start', 'coin', 'energy', 'gem', 'card', 'coin', 'trap', 'chest', 'coin', 'dice', 'energy', 'warp', 'gem', 'coin',
+  'card', 'jack', 'coin', 'treat', 'trap', 'energy', 'chest', 'gem', 'coin', 'dice', 'card', 'energy', 'warp', 'coin'] as const;
+export const DTILE: Record<string, { e: string; n: string }> = {
+  start: { e: '🏁', n: 'Largada' }, coin: { e: '🪙', n: 'Moedas' }, energy: { e: '⚡', n: 'Energia' }, gem: { e: '💎', n: 'Gemas' },
+  card: { e: '🃏', n: 'Carta' }, trap: { e: '🎅', n: 'Noel Mau' }, chest: { e: '🎁', n: 'Baú' }, dice: { e: '🎲', n: 'Dados' },
+  warp: { e: '🌀', n: 'Portal' }, jack: { e: '👑', n: 'Jackpot' }, treat: { e: '🍖', n: 'Petiscos' },
+};
+export function diceState(g: Game, now = Date.now()) {
+  const add = Math.floor((now - g.dice.t) / DICE_MS);
+  const n = g.dice.n >= DICE_MAX ? g.dice.n : Math.min(DICE_MAX, g.dice.n + Math.max(0, add));
+  return { n, next: n >= DICE_MAX ? 0 : DICE_MS - ((now - g.dice.t) % DICE_MS) };
+}
+export function buyDice(g: Game): boolean {
+  if (g.gems < DICE_PRICE) return false;
+  g.gems -= DICE_PRICE; g.dice.n = diceState(g).n + 3; g.dice.t = Date.now(); return true;
+}
+export type DiceOut = { a: number; b: number; from: number; to: number; path: number[]; lap: boolean; dbl: boolean; text: string; tile: string };
+function tileEffect(g: Game, tile: string): string {
+  switch (tile) {
+    case 'coin': return grant(g, { coins: 4000, sc: true });
+    case 'energy': return grant(g, { energy: 25 });
+    case 'gem': return grant(g, { gems: 2 });
+    case 'card': return grant(g, { chest: 1 });
+    case 'chest': return grant(g, { chest: 2, energy: 20 });
+    case 'dice': return grant(g, { dice: 2 });
+    case 'treat': return grant(g, { treats: 3 });
+    case 'jack': return grant(g, { coins: 40000, sc: true, gems: 8 });
+    case 'trap': {
+      if (g.shield > 0) return 'O Papai Noel Mau tentou roubar, mas seu escudo protegeu!';
+      const loss = Math.min(Math.floor(g.coins * 0.05), Math.round(6000 * scale(g)));
+      g.coins -= loss; return 'O Papai Noel Mau roubou ' + fmt(loss) + ' moedas!';
+    }
+    default: return '';
+  }
+}
+export function rollDice(g: Game, now = Date.now()): DiceOut | null {
+  const s = diceState(g, now);
+  if (s.n < 1) return null;
+  g.dice.n = s.n - 1;
+  g.dice.t = s.n >= DICE_MAX ? now : now - ((now - g.dice.t) % DICE_MS);
+  const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+  const from = g.dice.pos, N = BOARD.length;
+  const path: number[] = [];
+  for (let i = 1; i <= a + b; i++) path.push((from + i) % N);
+  let lap = from + a + b >= N;
+  let to = path[path.length - 1];
+  let tile = BOARD[to];
+  const parts: string[] = [];
+  if (tile === 'warp') {
+    for (let i = 1; i <= 3; i++) path.push((to + i) % N);
+    if (to + 3 >= N) lap = true;
+    to = path[path.length - 1]; tile = BOARD[to];
+    parts.push('🌀 Portal! Avançou 3 casas.');
+  }
+  g.dice.pos = to;
+  parts.push(tileEffect(g, tile));
+  if (lap) { g.dice.laps++; parts.push('🏁 Volta completa! ' + grant(g, { coins: 20000, sc: true, gems: 3, chest: 2 })); }
+  const dbl = a === b;
+  if (dbl) { g.dice.n++; parts.push('🎲 Dados iguais! Jogue de novo de graça.'); }
+  passXp(g, 2);
+  return { a, b, from, to, path, lap, dbl, tile, text: parts.filter(Boolean).join('\n') };
 }
