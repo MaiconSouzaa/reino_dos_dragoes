@@ -200,6 +200,7 @@ export type Game = {
   cas: { d: string; n: number; run: null | { pot: number; card: number; n: number } };
   fly: { d: string; n: number; best: number };
   lang: string;
+  tpl: { runes: Record<string, number>; orac: string; mine: { lv: number; t: number } };
   clan: { wk: string; s0: number; a0: number; got: number[]; name: string };
   dg: { best: number; run: null | { room: number; hp: number; maxhp: number; fid: string; buffs: Record<string, number>; offer: string[]; log: string; won: number }; };
   city: Record<string, number>;
@@ -257,7 +258,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], sea: { id: '', tok: 0, got: [] }, dm: { d: '', p: {}, c: [], all: false, streak: 0, ld: '' }, cas: { d: '', n: 0, run: null }, fly: { d: '', n: 0, best: 0 }, lang: 'pt', clan: { wk: '', s0: 0, a0: 0, got: [], name: 'Asas de Fogo' }, dg: { best: 0, run: null }, city: {}, saga: { ch: 0, picks: [] }, comp: { t: 0 }, trade: { d: '', n: 0 }, light: false, camp: [], nur: null, hy: [], cofre: 0, quiz: { d: '', i: 0, ok: 0 }, boss: { wk: '', dmg: 0, hits: 5, t: now, got: [] }, bossMsg: '', nest: {}, tal: {}, shop2: { d: '', b: [] }, fish: { n: 5, t: now }, stat: { fish: 0, flip: 0, boss: 0 }, title: 'novato', dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], sea: { id: '', tok: 0, got: [] }, dm: { d: '', p: {}, c: [], all: false, streak: 0, ld: '' }, cas: { d: '', n: 0, run: null }, fly: { d: '', n: 0, best: 0 }, lang: 'pt', tpl: { runes: {}, orac: '', mine: { lv: 1, t: Date.now() } }, clan: { wk: '', s0: 0, a0: 0, got: [], name: 'Asas de Fogo' }, dg: { best: 0, run: null }, city: {}, saga: { ch: 0, picks: [] }, comp: { t: 0 }, trade: { d: '', n: 0 }, light: false, camp: [], nur: null, hy: [], cofre: 0, quiz: { d: '', i: 0, ok: 0 }, boss: { wk: '', dmg: 0, hits: 5, t: now, got: [] }, bossMsg: '', nest: {}, tal: {}, shop2: { d: '', b: [] }, fish: { n: 5, t: now }, stat: { fish: 0, flip: 0, boss: 0 }, title: 'novato', dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -303,7 +304,8 @@ export const nextFlash = (d = new Date()): number => {
   return 0;
 };
 export const eventBoost = () => ([0, 6].includes(new Date().getDay()) ? 1.5 : 1) * (goldenNow() ? 1.5 : 1) * (flashNow()?.id === 'chuva' ? 2 : 1);
-export const dmult = (g: Game) => (1 + 0.1 * g.dragons.length) * eventBoost();
+export const runeLv = (g: Game) => Object.values(g.tpl?.runes || {}).reduce((a, b) => a + b, 0);
+export const dmult = (g: Game) => (1 + 0.1 * g.dragons.length + 0.02 * runeLv(g)) * eventBoost();
 export const pb = (g: Game, id: string) => (g.active === id || g.active2 === id ? g.pets[id]?.l ?? 0 : 0);
 // Dois mascotes equipados ao mesmo tempo: cada um dá o seu próprio bônus
 export function equip(g: Game, id: string, slot: 1 | 2) {
@@ -2106,4 +2108,48 @@ export function clanClaim(g: Game, i: number): string {
   if (i > 0 && !g.clan.got.includes(i - 1)) return 'Receba a meta anterior primeiro.';
   g.clan.got.push(i);
   return 'Prêmio do clã: ' + grant(g, t.r);
+}
+
+
+// ---------- Templo: runas, oráculo diário e mina ----------
+export const RUNES = [
+  { id: 'fogo', n: 'Runa do Fogo', e: '🔥' }, { id: 'gelo', n: 'Runa do Gelo', e: '❄️' }, { id: 'raio', n: 'Runa do Raio', e: '⚡' },
+  { id: 'terra', n: 'Runa da Terra', e: '🌿' }, { id: 'luz', n: 'Runa da Luz', e: '✨' },
+];
+export const RUNE_MAX = 10;
+export const runeCost = (l: number) => ({ ess: 3 + l * 2, coins: 20000 * (l + 1) * (l + 1) });
+export function runeUp(g: Game, id: string): string {
+  const l = g.tpl.runes[id] || 0;
+  if (l >= RUNE_MAX) return 'Runa no nível máximo!';
+  const c = runeCost(l);
+  if (g.ess < c.ess) return 'Precisa de ' + c.ess + ' de essência.';
+  if (g.coins < c.coins) return 'Moedas insuficientes.';
+  g.ess -= c.ess; g.coins -= c.coins; g.tpl.runes[id] = l + 1;
+  return 'Runa melhorada! Bônus total de moedas: +' + 2 * runeLv(g) + '%.';
+}
+export function oracle(g: Game): string {
+  const d = dayKey();
+  if (g.tpl.orac === d) return 'O oráculo só fala uma vez por dia.';
+  g.tpl.orac = d;
+  const r = Math.random();
+  const pr = r < 0.3 ? { coins: 60000, sc: true } : r < 0.5 ? { gems: 8 } : r < 0.7 ? { energy: 80 } : r < 0.85 ? { dice: 4 } : r < 0.95 ? { ess: 5 } : { gems: 25, chest: 2 };
+  return '🔮 O oráculo revela: ' + grant(g, pr);
+}
+export const MINE_MAX = 10;
+export const mineRate = (g: Game) => Math.round(400 * g.tpl.mine.lv * scale(g) * 0.1);
+export function mineReady(g: Game, now = Date.now()): number {
+  const h = Math.min(8, Math.max(0, (now - g.tpl.mine.t) / 3600000));
+  return Math.floor(h * 60 * mineRate(g) / 10);
+}
+export function mineCollect(g: Game): string {
+  const n = mineReady(g);
+  if (n < 1) return 'A mina ainda não produziu nada.';
+  g.coins += n; g.tpl.mine.t = Date.now(); return 'Você coletou ' + fmt(n) + ' moedas da mina!';
+}
+export const mineCost = (g: Game) => 30000 * g.tpl.mine.lv * g.tpl.mine.lv;
+export function mineUp(g: Game): string {
+  if (g.tpl.mine.lv >= MINE_MAX) return 'Mina no nível máximo!';
+  const c = mineCost(g);
+  if (g.coins < c) return 'Moedas insuficientes.';
+  mineCollect(g); g.coins -= c; g.tpl.mine.lv++; return 'Mina melhorada para o nível ' + g.tpl.mine.lv + '!';
 }

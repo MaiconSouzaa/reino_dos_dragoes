@@ -34,6 +34,7 @@ import { setLang } from './src/i18n';
 import Masmorra from './src/screens/Masmorra';
 import Cidade from './src/screens/Cidade';
 import Cla from './src/screens/Cla';
+import Templo from './src/screens/Templo';
 import Campanha from './src/screens/Campanha';
 import Chefe from './src/screens/Chefe';
 import Ninho from './src/screens/Ninho';
@@ -52,6 +53,7 @@ const TABS = [
   { id: 'dg', label: 'Masmorra', icon: '🕳️' },
   { id: 'city', label: 'Cidade', icon: '🏙️' },
   { id: 'clan', label: 'Clã', icon: '🛡️' },
+  { id: 'temple', label: 'Templo', icon: '⛩️' },
   { id: 'boss', label: 'Chefe', icon: '👹' },
   { id: 'dice', label: 'Dados', icon: '🎲' },
   { id: 'games', label: 'Jogos', icon: '🎣' },
@@ -76,7 +78,7 @@ const GROUPS = [
   { id: 'play', label: 'Jogar', icon: '🎰', tabs: ['spin', 'dice', 'games', 'sea'] },
   { id: 'dragons', label: 'Dragões', icon: '🐉', tabs: ['dragons', 'nest', 'arena', 'pets', 'cards'] },
   { id: 'adv', label: 'Aventura', icon: '🧭', tabs: ['camp', 'dg', 'boss', 'adv', 'map', 'cave'] },
-  { id: 'realm', label: 'Reino', icon: '🏰', tabs: ['village', 'city', 'clan', 'tower', 'natal', 'daily'] },
+  { id: 'realm', label: 'Reino', icon: '🏰', tabs: ['village', 'city', 'clan', 'temple', 'tower', 'natal', 'daily'] },
   { id: 'shop', label: 'Loja', icon: '🛒', tabs: ['shop', 'pass', 'rank'] },
 ] as const;
 
@@ -216,7 +218,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
   };
 
   const grp = GROUPS.find((x) => (x.tabs as readonly string[]).includes(tab)) || GROUPS[0];
-  const Screen = { spin: Spin, arena: Arena, sea: Evento, camp: Campanha, dg: Masmorra, city: Cidade, clan: Cla, boss: Chefe, nest: Ninho, games: Jogos, dice: Dados, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, arena: Arena, sea: Evento, camp: Campanha, dg: Masmorra, city: Cidade, clan: Cla, temple: Templo, boss: Chefe, nest: Ninho, games: Jogos, dice: Dados, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>
