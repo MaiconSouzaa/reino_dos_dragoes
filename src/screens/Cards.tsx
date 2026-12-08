@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { CARDS, SETS, claimSet, clock, openChest, setDone } from '../game';
+import { TRADE_COST, TRADE_DAY, tradeBuy, tradeOffers, tradeSurplus, CARDS, SETS, claimSet, clock, openChest, setDone } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { CardArt } from '../Art';
 import { play } from '../sfx';
@@ -18,6 +18,15 @@ export default function Cards() {
 
   return (
     <ScrollView contentContainerStyle={st.wrap}>
+      <Panel style={{ borderColor: '#4ad0ff' }}>
+        <H>🔁 Mercado de trocas</H>
+        <Mute>Troque {TRADE_COST} cartas repetidas por 1 carta que falta (até {TRADE_DAY} por dia). Repetidas disponíveis: {tradeSurplus(g)}</Mute>
+        {tradeOffers(g).length === 0 && <Mute>Você já tem todas as cartas!</Mute>}
+        {tradeOffers(g).map((c) => (
+          <Btn key={c.id} kind="ghost" label={`${c.e} ${c.n} · ${TRADE_COST} repetidas`} disabled={tradeSurplus(g) < TRADE_COST}
+            onPress={() => { const m = run((x) => tradeBuy(x, c.id)); toast(m); if (m.startsWith('Troca')) play('jackpot'); }} />
+        ))}
+      </Panel>
       <Panel>
         <H>Baús de cartas</H>
         <Btn label={wait > 0 ? `Baú grátis em ${clock(wait)}` : 'Abrir baú grátis (2 cartas)'} kind="teal" disabled={wait > 0} onPress={() => chest(true)} />

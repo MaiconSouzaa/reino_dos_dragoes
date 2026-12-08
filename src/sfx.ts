@@ -9,13 +9,14 @@ const SRC = {
   hit: require('../assets/sfx/hit.wav'),
   alarm: require('../assets/sfx/alarm.wav'),
   level: require('../assets/sfx/level.wav'),
+  roar: require('../assets/sfx/roar.wav'),
 };
 const cache: Record<string, any> = {};
 let muted = false;
 let music: any = null;
 let wantMusic = false;
-let track: 'tema' | 'natal' = 'tema';
-const TRACKS = { tema: () => require('../assets/music/tema.wav'), natal: () => require('../assets/music/natal.wav') };
+let track: 'tema' | 'natal' | 'batalha' = 'tema';
+const TRACKS = { tema: () => require('../assets/music/tema.wav'), natal: () => require('../assets/music/natal.wav'), batalha: () => require('../assets/music/batalha.wav') };
 export const setMuted = (m: boolean) => {
   muted = m;
   try { if (music) { if (m) music.pause(); else if (wantMusic) music.play(); } } catch (e) {}
@@ -36,7 +37,7 @@ export function startMusic() {
   if (muted) return;
   if (!music) load(); else { try { music.play(); } catch (e) {} }
 }
-export function setTrack(t: 'tema' | 'natal') {
+export function setTrack(t: 'tema' | 'natal' | 'batalha') {
   if (t === track) return;
   track = t;
   if (wantMusic) load();

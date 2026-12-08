@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { CAMP_COST, CAMP_N, ELS, WORLDS, campFight, campStage, campTeam, fmt } from '../game';
+import { SAGA, sagaChoose, CAMP_COST, CAMP_N, ELS, WORLDS, campFight, campStage, campTeam, fmt } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { DragonFull } from '../Art';
 import { Burst } from '../fx';
@@ -43,6 +43,7 @@ export default function Campanha() {
         </View>
         {last && <View style={{ height: 1 }}><Burst k={k} emojis={last.stars ? ['⭐', '✨'] : ['💨']} n={8} radius={90} /></View>}
       </Panel>
+      <Saga />
       {chapters.map((c) => (
         <Panel key={c} style={{ borderColor: WORLDS[c % WORLDS.length].c }}>
           <H>Capítulo {c + 1} · {WORLDS[c % WORLDS.length].n}</H>
@@ -72,3 +73,23 @@ const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   nm: { color: C.ink, fontWeight: '800' },
 });
+
+function Saga() {
+  const { g, run, toast, openModal } = useCtx();
+  const c = SAGA[g.saga.ch];
+  return (
+    <Panel style={{ borderColor: '#b06aff' }}>
+      <H>📜 Saga do Dragão Sombrio · capítulo {Math.min(g.saga.ch + 1, SAGA.length)}/{SAGA.length}</H>
+      {!c ? <Mute>Você concluiu a saga e domou a sombra. O reino está salvo! 🐉</Mute> : (
+        <>
+          <Text style={{ color: C.gold, fontWeight: '900' }}>{c.t}</Text>
+          <Text style={{ color: C.ink }}>{c.text}</Text>
+          <Mute>Objetivo: {c.need} ({Math.min(c.f(g), c.n)}/{c.n})</Mute>
+          {c.f(g) >= c.n ? c.ch.map((o, i) => (
+            <Btn key={i} label={o[0]} kind={i ? 'ghost' : 'teal'} onPress={() => { const m = run((x) => sagaChoose(x, i)); if (m) { play('jackpot'); openModal({ type: 'info', title: c.t, body: 'Você escolheu: ' + o[0] + '\nPrêmio: ' + m }); } }} />
+          )) : <Mute>Cumpra o objetivo para escolher seu caminho.</Mute>}
+        </>
+      )}
+    </Panel>
+  );
+}

@@ -6,7 +6,7 @@ export const shieldMax = (g: { lvl: number }) => Math.min(10, 3 + Math.floor(g.l
 export const SHIELD_MS = 3 * 36e5;
 export const MAX_ENERGY = 300;
 // A energia máxima cresce 10 a cada vila concluída (limite 600)
-export const maxEnergy = (g: { lvl: number; tal?: Record<string, number> }) => Math.min(700, MAX_ENERGY + 10 * g.lvl + 15 * (g.tal?.vigor || 0));
+export const maxEnergy = (g: { lvl: number; tal?: Record<string, number>; city?: Record<string, number> }) => Math.min(760, MAX_ENERGY + 10 * g.lvl + 15 * (g.tal?.vigor || 0) + 10 * (g.city?.fonte || 0));
 export const REGEN_MS = 60000; // 1 energia por minuto
 
 export const SYM = {
@@ -188,6 +188,12 @@ export type Game = {
   ess: number;
   gear: Record<string, number>;
   skins: string[];
+  dg: { best: number; run: null | { room: number; hp: number; maxhp: number; fid: string; buffs: Record<string, number>; offer: string[]; log: string; won: number }; };
+  city: Record<string, number>;
+  saga: { ch: number; picks: number[] };
+  comp: { t: number };
+  trade: { d: string; n: number };
+  light: boolean;
   camp: number[];
   nur: { a: string; b: string; t: number } | null;
   hy: { id: string; n: string; col: string; el: string; pow: number }[];
@@ -238,7 +244,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], camp: [], nur: null, hy: [], cofre: 0, quiz: { d: '', i: 0, ok: 0 }, boss: { wk: '', dmg: 0, hits: 5, t: now, got: [] }, bossMsg: '', nest: {}, tal: {}, shop2: { d: '', b: [] }, fish: { n: 5, t: now }, stat: { fish: 0, flip: 0, boss: 0 }, title: 'novato', dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], dg: { best: 0, run: null }, city: {}, saga: { ch: 0, picks: [] }, comp: { t: 0 }, trade: { d: '', n: 0 }, light: false, camp: [], nur: null, hy: [], cofre: 0, quiz: { d: '', i: 0, ok: 0 }, boss: { wk: '', dmg: 0, hits: 5, t: now, got: [] }, bossMsg: '', nest: {}, tal: {}, shop2: { d: '', b: [] }, fish: { n: 5, t: now }, stat: { fish: 0, flip: 0, boss: 0 }, title: 'novato', dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -333,7 +339,7 @@ export function drawCard(g: Game) {
 
 export function grant(g: Game, r: any): string {
   const t: string[] = [];
-  if (r.coins) { const n = Math.round(r.coins * (r.sc ? scale(g) : 1) * (1 + 0.04 * (g.tal?.ouro || 0))); g.coins += n; t.push(fmt(n) + ' moedas'); }
+  if (r.coins) { const n = Math.round(r.coins * (r.sc ? scale(g) : 1) * (1 + 0.04 * (g.tal?.ouro || 0)) * (1 + 0.03 * (g.city?.mercado || 0))); g.coins += n; t.push(fmt(n) + ' moedas'); }
   if (r.gems) { g.gems += r.gems; t.push(r.gems + ' gemas'); }
   if (r.energy) { g.energy += r.energy; t.push(r.energy + ' de energia'); }
   if (r.ess) { g.ess += r.ess; t.push('🔮 ' + r.ess + ' de essência'); }
@@ -376,7 +382,7 @@ export const METER_MAX = 40;
 export function spinFinish(g: Game, o: SpinOut): { text: string; next?: 'attack' | 'raid' } {
   const c0 = g.coins;
   const r = spinResolve(g, o);
-  if (g.coins > c0) g.cofre = Math.min(cofreMax(g), g.cofre + Math.round((g.coins - c0) * 0.1));
+  if (g.coins > c0) g.cofre = Math.min(cofreMax(g), g.cofre + Math.round((g.coins - c0) * 0.1 * (1 + 0.05 * (g.city.cofre || 0))));
   if (g.meter >= METER_MAX) {
     g.meter -= METER_MAX; g.dq.f += 2; g.gems += 2; mission(g, 'frag', 2);
     r.text += ' · Ninho completo! +2 fragmentos e +2 gemas';
@@ -1161,7 +1167,7 @@ export function fighters(g: Game): Fighter[] {
   const rp: Record<string, number> = { Comum: 80, Raro: 130, Épico: 200, Lendário: 320 };
   g.cave.dr.forEach((id) => { const d = CAVE_DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'terra', pow: rp[d.ra] ?? 80 }); });
   g.hy.forEach((h) => out.push({ id: h.id, n: h.n, col: h.col, el: h.el, pow: h.pow, lv: 0, stage: 0 }));
-  return out.map((f) => { const sk = SKINS.find((k) => k.id === g.skinOf[f.id]); if (sk) f.col = sk.col; const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv) * gearBonus(g) * (1 + 0.05 * (g.tal?.fogo || 0)) * (1 + 0.02 * nestLvl(g, f.id))) }; });
+  return out.map((f) => { const sk = SKINS.find((k) => k.id === g.skinOf[f.id]); if (sk) f.col = sk.col; const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv) * gearBonus(g) * (1 + 0.05 * (g.tal?.fogo || 0)) * (1 + 0.02 * nestLvl(g, f.id)) * (1 + 0.04 * (g.city?.forja || 0))) }; });
 }
 export function arenaState(g: Game, now = Date.now()) {
   const add = Math.floor((now - g.arena.t) / ARENA_MS);
@@ -1375,7 +1381,7 @@ export const SKINS = [
   { id: 'ouro', n: 'Dourado Real', col: '#ffcf3a' }, { id: 'neon', n: 'Neon Ciano', col: '#27f2e6' },
   { id: 'rosa', n: 'Rosa Encantado', col: '#ff7ac8' }, { id: 'onix', n: 'Ônix Noturno', col: '#3b3b4f' },
   { id: 'esm', n: 'Esmeralda', col: '#1fc47a' }, { id: 'lava', n: 'Lava Viva', col: '#ff3b1f' },
-  { id: 'gelo', n: 'Cristal de Gelo', col: '#bdf0ff' }, { id: 'cosmo', n: 'Cósmico', col: '#8a5cff' },
+  { id: 'gelo', n: 'Cristal de Gelo', col: '#bdf0ff' }, { id: 'cosmo', n: 'Cósmico', col: '#8a5cff' }, { id: 'saga', n: 'Dragão Sombrio', col: '#3a0f52' },
 ];
 export const SKIN_COST = 40;
 export function buySkin(g: Game, id: string): string {
@@ -1530,7 +1536,7 @@ export function bossAttack(g: Game): { dmg: number; crit: boolean } | null {
   g.boss.hits = s.n - 1;
   g.boss.t = s.n >= BOSS_HITS_MAX ? now : g.boss.t + Math.floor((now - g.boss.t) / BOSS_HIT_MS) * BOSS_HIT_MS;
   const crit = Math.random() < 0.15;
-  const dmg = Math.round(top.reduce((a, f) => a + f.pow, 0) * 3 * (0.85 + Math.random() * 0.35) * (crit ? 2 : 1) * (1 + 0.06 * (g.tal.caca || 0)));
+  const dmg = Math.round(top.reduce((a, f) => a + f.pow, 0) * 3 * (0.85 + Math.random() * 0.35) * (crit ? 2 : 1) * (1 + 0.06 * (g.tal.caca || 0)) * (1 + 0.05 * (g.city.torre || 0)));
   g.boss.dmg += dmg; g.stat.boss++; passXp(g, 3);
   return { dmg, crit };
 }
@@ -1795,4 +1801,134 @@ export function quizAnswer(g: Game, c: number): { right: boolean; text: string }
   g.quiz = { d: q.d, i: q.i + 1, ok: q.ok + (right ? 1 : 0) };
   if (g.quiz.i >= 3 && g.quiz.ok === 3) text += ' · Acertou tudo! ' + grant(g, { chest: 2, gems: 3 });
   return { right, text };
+}
+
+// ---------- Masmorra sem fim (roguelike) ----------
+export const DG_COST = 20;
+export const DG_BUFFS: Record<string, { n: string; e: string; d: string }> = {
+  fogo: { n: 'Fogo Voraz', e: '🔥', d: '+25% de dano' },
+  escudo: { n: 'Escamas de Ferro', e: '🛡️', d: '-15% de dano recebido' },
+  cura: { n: 'Sopro Vital', e: '💚', d: 'Cura 30% agora e +10% a cada sala' },
+  vida: { n: 'Coração de Dragão', e: '❤️', d: '+30% de vida máxima' },
+  sorte: { n: 'Olho de Ouro', e: '🍀', d: '+20% nos prêmios finais' },
+  vampiro: { n: 'Presas de Sangue', e: '🧛', d: 'Cura 15% do dano causado' },
+};
+const dgOffer = () => Object.keys(DG_BUFFS).sort(() => Math.random() - 0.5).slice(0, 3);
+export const dgEnemy = (room: number) => { const boss = (room + 1) % 5 === 0; return { boss, n: boss ? 'Guardião da sala ' + (room + 1) : 'Monstro ' + (room + 1), pow: Math.round(55 * Math.pow(1.12, room) * (boss ? 1.7 : 1)) }; };
+export function dgStart(g: Game, fid: string): boolean {
+  const f = fighters(g).find((x) => x.id === fid);
+  if (!f || g.dg.run || g.energy < DG_COST) return false;
+  g.energy -= DG_COST;
+  g.dg.run = { room: 0, hp: f.pow * 6, maxhp: f.pow * 6, fid, buffs: {}, offer: [], log: 'Você entrou na masmorra. Boa sorte!', won: 0 };
+  return true;
+}
+function dgReward(g: Game, rooms: number, mult: number): string {
+  const sorte = 1 + 0.2 * ((g.dg.run?.buffs.sorte) || 0);
+  const m = mult * sorte;
+  const gems = Math.floor((rooms / 3) * m), ess = Math.floor((rooms / 4) * m);
+  const r: any = { coins: Math.round(3000 * rooms * m), sc: true };
+  if (gems) r.gems = gems;
+  if (ess) r.ess = ess;
+  if (rooms >= 10) r.chest = Math.round(2 * mult);
+  if (rooms >= 20) r.chest = Math.round(4 * mult);
+  return grant(g, r);
+}
+export function dgFight(g: Game): { win: boolean; text: string } | null {
+  const r = g.dg.run; if (!r || r.offer.length) return null;
+  const f = fighters(g).find((x) => x.id === r.fid); if (!f) { g.dg.run = null; return null; }
+  const e = dgEnemy(r.room);
+  let ehp = e.pow * 4, dealt = 0, taken = 0;
+  const atk = f.pow * (1 + 0.25 * (r.buffs.fogo || 0)), red = Math.min(0.6, 0.15 * (r.buffs.escudo || 0));
+  for (let i = 0; i < 40 && ehp > 0 && r.hp > 0; i++) {
+    const d = Math.round(atk * (0.85 + Math.random() * 0.3)), td = Math.round(e.pow * (0.85 + Math.random() * 0.3) * (1 - red));
+    ehp -= d; dealt += d; if (r.buffs.vampiro) r.hp = Math.min(r.maxhp, r.hp + d * 0.15 * r.buffs.vampiro);
+    if (ehp > 0) { r.hp -= td; taken += td; }
+  }
+  if (r.hp <= 0 || ehp > 0) {
+    const rooms = r.room; const t = rooms > 0 ? dgReward(g, rooms, 0.5) : 'nada';
+    g.dg.best = Math.max(g.dg.best, rooms); g.dg.run = null;
+    return { win: false, text: `Você caiu na sala ${rooms + 1}. Prêmio de consolação: ${t}` };
+  }
+  r.room++; r.won++;
+  r.hp = Math.min(r.maxhp, r.hp + r.maxhp * 0.1 * (1 + (r.buffs.cura || 0)));
+  g.dg.best = Math.max(g.dg.best, r.room);
+  r.offer = dgOffer();
+  r.log = `${e.n} derrotado! (causou ${fmt(dealt)}, sofreu ${fmt(taken)}). Escolha um bônus.`;
+  passXp(g, 1);
+  return { win: true, text: r.log };
+}
+export function dgPick(g: Game, b: string) {
+  const r = g.dg.run; if (!r || !r.offer.includes(b)) return;
+  r.buffs[b] = (r.buffs[b] || 0) + 1; r.offer = [];
+  if (b === 'vida') { r.maxhp = Math.round(r.maxhp * 1.3); r.hp = Math.round(r.hp * 1.3); }
+  if (b === 'cura') r.hp = Math.min(r.maxhp, r.hp + r.maxhp * 0.3);
+}
+export function dgRetire(g: Game): string {
+  const r = g.dg.run; if (!r) return '';
+  const t = r.room > 0 ? dgReward(g, r.room, 1) : 'nada';
+  g.dg.best = Math.max(g.dg.best, r.room); g.dg.run = null; return `Você saiu vivo da sala ${r.room}. Prêmios: ${t}`;
+}
+
+// ---------- Cidade dos Dragões ----------
+export const CITY = [
+  { id: 'forja', n: 'Forja Dracônica', e: '⚒️', d: '+4% de poder de todos os dragões por nível' },
+  { id: 'torre', n: 'Torre de Vigia', e: '🗼', d: '+5% de dano no Chefe Mundial por nível' },
+  { id: 'mercado', n: 'Grande Mercado', e: '🏪', d: '+3% de moedas ganhas por nível' },
+  { id: 'fonte', n: 'Fonte de Energia', e: '⛲', d: '+10 de energia máxima por nível' },
+  { id: 'cofre', n: 'Cofre Real', e: '🏦', d: '+5% de enchimento do Cofre por nível' },
+];
+export const CITY_MAX = 8;
+export const cityCost = (g: Game, l: number) => ({ coins: Math.round(25000 * scale(g) * Math.pow(l + 1, 1.5)), ess: 4 * (l + 1) });
+export function cityUp(g: Game, id: string): string {
+  const l = g.city[id] || 0;
+  if (l >= CITY_MAX) return 'Nível máximo!';
+  const c = cityCost(g, l);
+  if (g.coins < c.coins) return 'Moedas insuficientes.';
+  if (g.ess < c.ess) return 'Precisa de ' + c.ess + ' de essência.';
+  g.coins -= c.coins; g.ess -= c.ess; g.city[id] = l + 1; return 'Construção melhorada para o nível ' + (l + 1) + '!';
+}
+
+// ---------- Saga do Dragão Sombrio (história com escolhas) ----------
+export const SAGA: { t: string; text: string; need: string; n: number; f: (g: Game) => number; ch: [string, any][] }[] = [
+  { t: 'A Sombra desperta', text: 'Uma sombra escura cobre o céu do reino. Os aldeões dizem que o Dragão Sombrio acordou depois de mil anos. O Conselho pede que você prove sua coragem.', need: 'Gire 50 vezes', n: 50, f: (g) => g.spins, ch: [['Ir à frente com bravura (moedas)', { coins: 30000, sc: true }], ['Estudar o inimigo (essência)', { ess: 8 }]] },
+  { t: 'O primeiro aliado', text: 'Na estrada, um velho mago oferece um mapa das terras sombrias, mas pede ajuda com os monstros do caminho.', need: 'Ganhe 3 estrelas na Campanha', n: 3, f: (g) => g.camp.reduce((a, b) => a + b, 0), ch: [['Aceitar o mapa (dados)', { dice: 5 }], ['Recusar e seguir sozinho (gemas)', { gems: 6 }]] },
+  { t: 'Os ovos antigos', text: 'Nas ruínas há ovos de dragões esquecidos. Cuidar deles pode trazer um aliado poderoso.', need: 'Tenha 2 dragões', n: 2, f: (g) => g.dragons.length + g.cave.dr.length, ch: [['Levar os ovos ao ninho (petiscos)', { treats: 6 }], ['Guardar para vender (moedas)', { coins: 50000, sc: true }]] },
+  { t: 'A ponte dos duelos', text: 'O Guardião da ponte só deixa passar quem enfrentar o chefe da semana.', need: 'Ataque o Chefe Mundial 5 vezes', n: 5, f: (g) => g.stat.boss, ch: [['Lutar com honra (cartas)', { chest: 2 }], ['Usar astúcia (energia)', { energy: 120 }]] },
+  { t: 'O tabuleiro do destino', text: 'Um antigo tabuleiro mágico guarda a chave do covil. É preciso dar duas voltas completas.', need: 'Complete 2 voltas nos Dados', n: 2, f: (g) => g.dice.laps, ch: [['Pegar a chave de ouro (gemas)', { gems: 10 }], ['Pegar o amuleto (escudos)', { shield: 2, ess: 6 }]] },
+  { t: 'O covil final', text: 'O Dragão Sombrio ruge no fundo da caverna. Seus dragões, criados com carinho, estão ao seu lado. É hora de decidir o destino do reino.', need: 'Cuide dos dragões no Ninho (30 de XP)', n: 30, f: (g) => Object.values(g.nest).reduce((a, n) => a + n.xp, 0), ch: [['Domar o Dragão Sombrio (skin lendária + 30 gemas)', { gems: 30, skin: 'saga' }], ['Selar a sombra para sempre (skin + 60 mil moedas)', { coins: 60000, sc: true, skin: 'saga' }]] },
+];
+export function sagaChoose(g: Game, i: number): string {
+  const c = SAGA[g.saga.ch];
+  if (!c || c.f(g) < c.n || !c.ch[i]) return '';
+  const r = { ...c.ch[i][1] }; const sk = r.skin; delete r.skin;
+  let t = grant(g, r);
+  if (sk && !g.skins.includes(sk)) { g.skins.push(sk); t += ' + skin Dragão Sombrio'; }
+  g.saga.picks.push(i); g.saga.ch++; return t;
+}
+
+// ---------- Dragão companheiro ----------
+export function compTap(g: Game, now = Date.now()): string {
+  if (!g.dragons.length || now < g.comp.t) return '';
+  g.comp.t = now + 30 * 60000;
+  const opts = [{ coins: 2500, sc: true }, { energy: 12 }, { gems: 1 }, { treats: 1 }, { ess: 1 }];
+  return 'O dragão achou: ' + grant(g, opts[Math.floor(Math.random() * opts.length)]);
+}
+
+// ---------- Troca de cartas repetidas ----------
+export const TRADE_COST = 3, TRADE_DAY = 3;
+export const tradeSurplus = (g: Game) => Object.values(g.cards).reduce((a, n) => a + Math.max(0, n - 1), 0);
+export const tradeOffers = (g: Game) => {
+  const miss = CARDS.filter((c) => !g.cards[c.id]);
+  const r = rng(hashStr(dayKey() + 't'));
+  return miss.map((c) => ({ c, k: r() })).sort((a, b) => a.k - b.k).slice(0, 3).map((x) => x.c);
+};
+export function tradeBuy(g: Game, id: string): string {
+  if (g.trade.d !== dayKey()) g.trade = { d: dayKey(), n: 0 };
+  if (g.trade.n >= TRADE_DAY) return 'Limite de trocas de hoje atingido.';
+  if (g.cards[id]) return 'Você já tem essa carta.';
+  if (tradeSurplus(g) < TRADE_COST) return 'Precisa de ' + TRADE_COST + ' cartas repetidas.';
+  let need = TRADE_COST;
+  for (const k of Object.keys(g.cards).sort((a, b) => g.cards[b] - g.cards[a])) { while (need > 0 && g.cards[k] > 1) { g.cards[k]--; need--; } }
+  g.cards[id] = 1; g.trade.n++;
+  return 'Troca feita! Nova carta: ' + CARDS.find((c) => c.id === id)!.n;
 }

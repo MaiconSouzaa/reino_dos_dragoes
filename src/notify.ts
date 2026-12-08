@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { Game, maxEnergy, REGEN_MS, nextEnergyIn, pb } from './game';
+import { DICE_MAX, DICE_MS, diceState, Game, maxEnergy, REGEN_MS, nextEnergyIn, pb } from './game';
 
 // Avisos locais (sem servidor). Qualquer falha é ignorada: o jogo nunca depende deles.
 export async function askPermission() {
@@ -52,6 +52,33 @@ export async function plan(g: Game) {
       title: 'Bônus do dia esperando',
       body: g.streak > 0 ? `Entre hoje para manter sua sequência de ${g.streak} dia(s)!` : 'Entre e comece sua sequência de bônus.',
     });
+
+    const ds = diceState(g, now);
+    if (ds.n < DICE_MAX) items.push({ at: now + ds.next + (DICE_MAX - ds.n - 1) * DICE_MS, title: 'Dados cheios! 🎲', body: 'Seu tabuleiro está esperando você jogar.' });
+    const feeds = Object.values(g.nest).map((n: { f: number }) => n.f + 4 * 36e5).filter((t) => t > now);
+    if (feeds.length) items.push({ at: Math.min(...feeds), title: 'Seu dragão está com fome 🍖', body: 'Passe no Ninho para alimentar e brincar.' });
+
+    const rep = [
+      { h: 10, m: 0, title: 'Evento relâmpago! ⚡', body: 'Por 30 minutos: bônus especial no jogo. Entre agora!' },
+      { h: 12, m: 0, title: 'Hora Dourada! 🌟', body: 'Moedas +50% por uma hora.' },
+      { h: 15, m: 0, title: 'Evento relâmpago! ⚡', body: 'Por 30 minutos: bônus especial no jogo. Entre agora!' },
+      { h: 19, m: 0, title: 'Hora Dourada! 🌟', body: 'Moedas +50% por uma hora.' },
+      { h: 21, m: 0, title: 'Evento relâmpago! ⚡', body: 'Por 30 minutos: bônus especial no jogo. Entre agora!' },
+    ];
+    for (const r of rep) {
+      try {
+        await Notifications.scheduleNotificationAsync({
+          content: { title: r.title, body: r.body },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.h, minute: r.m, channelId: 'default' } as any,
+        });
+      } catch (e) {}
+    }
+    try {
+      await Notifications.scheduleNotificationAsync({
+        content: { title: 'Novo Chefe Mundial! 👹', body: 'Um novo chefe apareceu. Ataque com seus dragões e ganhe prêmios.' },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 2, hour: 9, minute: 0, channelId: 'default' } as any,
+      });
+    } catch (e) {}
 
     for (const it of items) {
       const seconds = Math.max(60, Math.ceil((it.at - now) / 1000));

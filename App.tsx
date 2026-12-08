@@ -28,6 +28,8 @@ import Caverna from './src/screens/Caverna';
 import Tower from './src/screens/Tower';
 import Shop from './src/screens/Shop';
 import Rank from './src/screens/Rank';
+import Masmorra from './src/screens/Masmorra';
+import Cidade from './src/screens/Cidade';
 import Campanha from './src/screens/Campanha';
 import Chefe from './src/screens/Chefe';
 import Ninho from './src/screens/Ninho';
@@ -42,6 +44,8 @@ const KEY = 'reino_dos_dragoes_v1';
 const TABS = [
   { id: 'spin', label: 'Giro', icon: '🎰' },
   { id: 'camp', label: 'Campanha', icon: '🗺️' },
+  { id: 'dg', label: 'Masmorra', icon: '🕳️' },
+  { id: 'city', label: 'Cidade', icon: '🏙️' },
   { id: 'boss', label: 'Chefe', icon: '👹' },
   { id: 'dice', label: 'Dados', icon: '🎲' },
   { id: 'games', label: 'Jogos', icon: '🎣' },
@@ -158,7 +162,7 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
   }, [g?.coins]);
 
   useEffect(() => { if (g) setMuted(g.mute); }, [g?.mute]);
-  useEffect(() => { setTrack(tab === 'natal' ? 'natal' : 'tema'); }, [tab]);
+  useEffect(() => { setTrack(tab === 'natal' ? 'natal' : ['boss', 'camp', 'dg', 'arena'].includes(tab) ? 'batalha' : 'tema'); }, [tab]);
   // Tela cheia: esconde a barra de botões do Android (volta ao deslizar da borda)
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -178,6 +182,8 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
     cards: Date.now() >= g.chestT,
     pass: passLvl(g) > g.pass.free.length || SKIN_QUESTS.some((q) => !g.sq.includes(q.id) && q.f(g) >= q.n),
     dice: diceState(g, now).n >= 3,
+    dg: !!g.dg.run || g.energy >= 100,
+    city: g.coins >= 200000 * (1 + g.lvl),
     camp: g.energy >= 40 && g.camp.length < 40,
     boss: bossHits(g, now).n >= 3 || !!flashNow(),
     games: fishState(g, now).n >= 2 || quizState(g).i < 3 || g.cofre >= cofreMax(g) * 0.2,
@@ -191,14 +197,14 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
     daily: achReady(g) || !streakInfo(g).claimed || wheelReady(g) || DAILY.some((m) => (g.daily.p[m.id] || 0) >= m.n && !g.daily.c[m.id]),
   };
 
-  const Screen = { spin: Spin, arena: Arena, camp: Campanha, boss: Chefe, nest: Ninho, games: Jogos, dice: Dados, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
+  const Screen = { spin: Spin, arena: Arena, camp: Campanha, dg: Masmorra, city: Cidade, boss: Chefe, nest: Ninho, games: Jogos, dice: Dados, pass: Passe, natal: Natal, adv: Aventura, map: Mapa, cave: Caverna, village: Village, dragons: Dragons, pets: Pets, tower: Tower, cards: Cards, shop: Shop, rank: Rank, daily: Daily }[tab] as React.ComponentType;
 
   return (
     <GameCtx.Provider value={{ g, now, run, toast, openModal: setModal, closeModal: () => setModal(null), goTab: setTab }}>
       <SafeAreaView style={st.root}>
         <SvgXml xml={bgSvg()} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill} pointerEvents="none" />
         <StatusBar style="light" hidden />
-        {g.xmas && <Garland />}
+        {g.xmas && !g.light && <Garland />}
         <View style={st.head}>
           <Animated.View style={[st.chip, { transform: [{ scale: pop }] }]}><Icon name="coin" size={22} /><Text style={st.res}>{fmt(g.coins)}</Text></Animated.View>
           <View style={st.chip}><Icon name="gem" size={22} /><Text style={st.res}>{g.gems}</Text></View>
@@ -207,9 +213,9 @@ function GameApp({ onReady, introOn }: { onReady: () => void; introOn: boolean }
           {float && <View style={st.floatBox} pointerEvents="none"><FloatText key={float.k} text={float.t} /></View>}
         </View>
         <View style={{ flex: 1 }}><Screen /></View>
-        <FlyingDragons colors={[...g.dragons.map((id) => DRAGONS.find((d) => d.id === id)?.col), ...g.cave.dr.map((id) => CAVE_DRAGONS.find((d) => d.id === id)?.col)].filter(Boolean) as string[]} />
-        {g.xmas && <SnowFall />}
-        {g.real && <Realism />}
+        {!g.light && <FlyingDragons colors={[...g.dragons.map((id) => DRAGONS.find((d) => d.id === id)?.col), ...g.cave.dr.map((id) => CAVE_DRAGONS.find((d) => d.id === id)?.col)].filter(Boolean) as string[]} />}
+        {g.xmas && !g.light && <SnowFall />}
+        {g.real && !g.light && <Realism />}
         {!!toastMsg && <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{toastMsg}</Text></View>}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.nav} contentContainerStyle={{ paddingBottom: 16, paddingTop: 6 }}>
           {TABS.map((t) => (
