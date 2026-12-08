@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { RANK_PRIZE, claimRank, ranking, score } from '../game';
+import { RANK_PRIZE, titleName, claimRank, ranking, score } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { Pet } from '../Art';
 import { play } from '../sfx';
@@ -113,7 +113,7 @@ export default function Rank() {
             <TextInput style={st.input} value={add} onChangeText={(t) => setAdd(t.toUpperCase())} maxLength={6} autoCapitalize="characters" placeholder="Código do amigo" placeholderTextColor={C.mute} />
             <Btn label="Adicionar" kind="teal" onPress={addFriend} style={{ paddingHorizontal: 12 }} />
           </View>
-          {[...friends, { code, name: g.name || 'Você', score: score(g), lvl: g.lvl, dragons: g.dragons.length, me: true } as Row]
+          {[...friends, { code, name: (g.name || 'Você') + ' · ' + titleName(g), score: score(g), lvl: g.lvl, dragons: g.dragons.length, me: true } as Row]
             .sort((a, b) => b.score - a.score)
             .map((x, i) => <Line key={x.code + i} i={i} name={x.name} s={x.score} me={x.me} />)}
           {friends.length === 0 && <Mute>Adicione o código de um amigo para disputar com ele.</Mute>}

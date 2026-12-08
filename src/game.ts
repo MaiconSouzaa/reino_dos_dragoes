@@ -6,7 +6,7 @@ export const shieldMax = (g: { lvl: number }) => Math.min(10, 3 + Math.floor(g.l
 export const SHIELD_MS = 3 * 36e5;
 export const MAX_ENERGY = 300;
 // A energia máxima cresce 10 a cada vila concluída (limite 600)
-export const maxEnergy = (g: { lvl: number }) => Math.min(600, MAX_ENERGY + 10 * g.lvl);
+export const maxEnergy = (g: { lvl: number; tal?: Record<string, number> }) => Math.min(700, MAX_ENERGY + 10 * g.lvl + 15 * (g.tal?.vigor || 0));
 export const REGEN_MS = 60000; // 1 energia por minuto
 
 export const SYM = {
@@ -33,9 +33,12 @@ export const WORLDS = [
   { n: 'Cidade Voadora', c: '#8a8ad0', e: ['🏠', '⚙️', '🌈', '🗼', '🦅'] },
   { n: 'Floresta Encantada', c: '#6a3aa0', e: ['🍄', '🔮', '🌉', '🧙', '🦄'] },
   { n: 'Vila de Natal', c: '#c8323a', e: ['🎄', '🎁', '🛷', '⛄', '🦌'] },
+  { n: 'Aurora Boreal', c: '#2a8a9a', e: ['🛖', '🔭', '🌉', '🏯', '🐺'] },
+  { n: 'Base Estelar', c: '#3a2a7a', e: ['🛸', '🔋', '🌉', '🚀', '👽'] },
+  { n: 'Selva Antiga', c: '#2f7a2a', e: ['🛖', '🍃', '🌉', '🗿', '🦜'] },
 ];
 // Ordem em que as vilas aparecem (a vila de Natal vem logo no começo)
-export const WORLD_ORDER = [0, 11, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5];
+export const WORLD_ORDER = [0, 11, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 12, 13, 14];
 export const wIdx = (lvl: number) => WORLD_ORDER[lvl % WORLD_ORDER.length];
 export const BN = ['Casa', 'Oficina', 'Ponte', 'Torre', 'Estábulo'];
 const BASE = [900, 1600, 2600, 4200, 6400];
@@ -185,6 +188,14 @@ export type Game = {
   ess: number;
   gear: Record<string, number>;
   skins: string[];
+  boss: { wk: string; dmg: number; hits: number; t: number; got: number[] };
+  bossMsg: string;
+  nest: Record<string, { f: number; p: number; c: number; xp: number }>;
+  tal: Record<string, number>;
+  shop2: { d: string; b: string[] };
+  fish: { n: number; t: number };
+  stat: { fish: number; flip: number; boss: number };
+  title: string;
   dice: { n: number; t: number; pos: number; laps: number };
   sq: string[];
   real: boolean;
@@ -222,7 +233,7 @@ export function newGame(): Game {
     cards: {}, setsClaimed: [], dragons: [], dq: { f: 0, k: 0, paid: false },
     streak: 0, lastClaim: '', daily: { date: '', p: {}, c: {} },
     wheelT: 0, chestT: 0, pt: now, last: now, spins: 0, welcome: true, meter: 0, revenge: '',
-    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
+    tower: { wk: '', floor: 0, dmg: 0 }, stats: { attacks: 0 }, ach: [], mute: false, dealDay: '', rankWk: '', name: '', friends: [], arena: { tix: 5, t: Date.now(), wins: 0, streak: 0, cup: 0 }, scratchT: 0, ess: 0, gear: {}, skins: [], boss: { wk: '', dmg: 0, hits: 5, t: now, got: [] }, bossMsg: '', nest: {}, tal: {}, shop2: { d: '', b: [] }, fish: { n: 5, t: now }, stat: { fish: 0, flip: 0, boss: 0 }, title: 'novato', dice: { n: 8, t: now, pos: 0, laps: 0 }, sq: [], real: true, skinOf: {}, pass: { sk: '', xp: 0, free: [], vip: false, got: [] }, tour: { wk: '', pts: 0 }, tourMsg: '', memT: 0, dev: {}, garden: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }], story: 0, tut: false, items: { pocao: 2, bussola: 1 }, luck: 0, maps: {}, cav: 'cristal',
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
@@ -251,7 +262,23 @@ export const nextGolden = (d = new Date()): number => {
   for (let i = 1; i <= 24; i++) { const x = new Date(t.getTime() + i * 36e5); if (GOLDEN.includes(x.getHours())) return x.getTime(); }
   return 0;
 };
-export const eventBoost = () => ([0, 6].includes(new Date().getDay()) ? 1.5 : 1) * (goldenNow() ? 1.5 : 1);
+export const FLASH_H = [10, 15, 21];
+export const FLASH = [
+  { id: 'chuva', n: 'Chuva de Moedas', e: '🌧️', d: 'Moedas ×2 nos giros!' },
+  { id: 'dados', n: 'Frenesi dos Dados', e: '🎲', d: 'Jogar dados não gasta dados!' },
+  { id: 'arena', n: 'Duelo Relâmpago', e: '⚔️', d: 'Batalhas da Arena não gastam ingresso!' },
+];
+export const flashNow = (d = new Date()) => {
+  if (!FLASH_H.includes(d.getHours()) || d.getMinutes() >= 30) return null;
+  const doy = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 864e5);
+  return { ...FLASH[(doy + d.getHours()) % 3], endsIn: (30 - d.getMinutes()) * 60000 - d.getSeconds() * 1000 };
+};
+export const nextFlash = (d = new Date()): number => {
+  const t = new Date(d); t.setSeconds(0, 0);
+  for (let i = 0; i <= 24 * 60; i += 1) { const x = new Date(t.getTime() + i * 60000); if (FLASH_H.includes(x.getHours()) && x.getMinutes() === 0 && x.getTime() > d.getTime()) return x.getTime(); }
+  return 0;
+};
+export const eventBoost = () => ([0, 6].includes(new Date().getDay()) ? 1.5 : 1) * (goldenNow() ? 1.5 : 1) * (flashNow()?.id === 'chuva' ? 2 : 1);
 export const dmult = (g: Game) => (1 + 0.1 * g.dragons.length) * eventBoost();
 export const pb = (g: Game, id: string) => (g.active === id || g.active2 === id ? g.pets[id]?.l ?? 0 : 0);
 // Dois mascotes equipados ao mesmo tempo: cada um dá o seu próprio bônus
@@ -273,6 +300,7 @@ export function dayKey(off = 0) {
 export function tick(g: Game) {
   const now = Date.now();
   tourRoll(g);
+  bossRoll(g);
   // um escudo grátis a cada 3 horas, até o limite do nível
   const sm = shieldMax(g);
   if (!g.sT || g.shield >= sm) g.sT = now;
@@ -300,7 +328,7 @@ export function drawCard(g: Game) {
 
 export function grant(g: Game, r: any): string {
   const t: string[] = [];
-  if (r.coins) { const n = Math.round(r.coins * (r.sc ? scale(g) : 1)); g.coins += n; t.push(fmt(n) + ' moedas'); }
+  if (r.coins) { const n = Math.round(r.coins * (r.sc ? scale(g) : 1) * (1 + 0.04 * (g.tal?.ouro || 0))); g.coins += n; t.push(fmt(n) + ' moedas'); }
   if (r.gems) { g.gems += r.gems; t.push(r.gems + ' gemas'); }
   if (r.energy) { g.energy += r.energy; t.push(r.energy + ' de energia'); }
   if (r.ess) { g.ess += r.ess; t.push('🔮 ' + r.ess + ' de essência'); }
@@ -1125,7 +1153,7 @@ export function fighters(g: Game): Fighter[] {
   g.dragons.forEach((id) => { const d = DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'fogo', pow: 100 + DRAGONS.indexOf(d) * 45 }); });
   const rp: Record<string, number> = { Comum: 80, Raro: 130, Épico: 200, Lendário: 320 };
   g.cave.dr.forEach((id) => { const d = CAVE_DRAGONS.find((x) => x.id === id); if (d) out.push({ id, n: d.n, col: d.col, el: EL_OF[id] ?? 'terra', pow: rp[d.ra] ?? 80 }); });
-  return out.map((f) => { const sk = SKINS.find((k) => k.id === g.skinOf[f.id]); if (sk) f.col = sk.col; const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv) * gearBonus(g)) }; });
+  return out.map((f) => { const sk = SKINS.find((k) => k.id === g.skinOf[f.id]); if (sk) f.col = sk.col; const lv = g.dev[f.id] || 0; return { ...f, lv, stage: stageOf(lv), pow: Math.round(f.pow * (1 + 0.1 * g.lvl) * (1 + 0.12 * lv) * gearBonus(g) * (1 + 0.05 * (g.tal?.fogo || 0)) * (1 + 0.02 * nestLvl(g, f.id))) }; });
 }
 export function arenaState(g: Game, now = Date.now()) {
   const add = Math.floor((now - g.arena.t) / ARENA_MS);
@@ -1138,9 +1166,10 @@ const FOES: Record<string, string[]> = { fogo: ['Cinderax', 'Brasador'], gelo: [
 export function arenaBattle(g: Game, fid: string, tac: 'atk' | 'def' | 'fury') {
   const f = fighters(g).find((x) => x.id === fid);
   const now = Date.now(), s = arenaState(g, now);
-  if (!f || s.n < 1) return null;
-  g.arena.tix = s.n - 1;
-  g.arena.t = s.n >= ARENA_MAX ? now : g.arena.t + Math.floor((now - g.arena.t) / ARENA_MS) * ARENA_MS;
+  const free = flashNow()?.id === 'arena';
+  if (!f || (s.n < 1 && !free)) return null;
+  if (!free) g.arena.tix = s.n - 1; else g.arena.tix = s.n;
+  if (!free) g.arena.t = s.n >= ARENA_MAX ? now : g.arena.t + Math.floor((now - g.arena.t) / ARENA_MS) * ARENA_MS;
   const els = Object.keys(ELS), fel = els[Math.floor(Math.random() * els.length)];
   const fpow = Math.round((85 + g.arena.cup * 0.1) * (1 + 0.1 * g.lvl) * (0.8 + Math.random() * 0.45));
   const foe = { n: FOES[fel][Math.floor(Math.random() * 2)], el: fel, col: ELS[fel].col, pow: fpow };
@@ -1432,9 +1461,9 @@ function tileEffect(g: Game, tile: string): string {
 }
 export function rollDice(g: Game, now = Date.now()): DiceOut | null {
   const s = diceState(g, now);
-  if (s.n < 1) return null;
-  g.dice.n = s.n - 1;
-  g.dice.t = s.n >= DICE_MAX ? now : now - ((now - g.dice.t) % DICE_MS);
+  const free = flashNow()?.id === 'dados';
+  if (s.n < 1 && !free) return null;
+  if (!free) { g.dice.n = s.n - 1; g.dice.t = s.n >= DICE_MAX ? now : now - ((now - g.dice.t) % DICE_MS); }
   const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
   const from = g.dice.pos, N = BOARD.length;
   const path: number[] = [];
@@ -1453,7 +1482,189 @@ export function rollDice(g: Game, now = Date.now()): DiceOut | null {
   parts.push(tileEffect(g, tile));
   if (lap) { g.dice.laps++; parts.push('🏁 Volta completa! ' + grant(g, { coins: 20000, sc: true, gems: 3, chest: 2 })); }
   const dbl = a === b;
+  if (g.tal.sorte && Math.random() < 0.03 * g.tal.sorte) { g.dice.n++; parts.push('🍀 Sorte do Dragão! +1 dado.'); }
   if (dbl) { g.dice.n++; parts.push('🎲 Dados iguais! Jogue de novo de graça.'); }
   passXp(g, 2);
   return { a, b, from, to, path, lap, dbl, tile, text: parts.filter(Boolean).join('\n') };
 }
+
+// ---------- Chefe Mundial semanal ----------
+export const WBOSS = [
+  { n: 'Hidra do Abismo', e: '🐍' }, { n: 'Colosso de Magma', e: '🌋' }, { n: 'Leviatã Gélido', e: '🐋' },
+  { n: 'Titã Tempestuoso', e: '⛈️' }, { n: 'Rei Esqueleto', e: '💀' }, { n: 'Kraken Sombrio', e: '🐙' },
+];
+export const BOSS_HP = 5000000, BOSS_HIT_MS = 60 * 60000, BOSS_HITS_MAX = 5;
+export const BOSS_TIERS = [
+  { d: 3000, r: { gems: 5, chest: 1 } }, { d: 12000, r: { gems: 10, chest: 1, ess: 3 } }, { d: 40000, r: { gems: 20, chest: 2, ess: 6 } },
+  { d: 110000, r: { gems: 35, chest: 3, ess: 10 } }, { d: 260000, r: { gems: 60, chest: 5, ess: 20 } },
+];
+export const wbossOf = (wk: string) => WBOSS[hashStr(wk) % WBOSS.length];
+export function bossRoll(g: Game) {
+  const wk = weekKey();
+  if (g.boss.wk === wk) return;
+  if (g.boss.wk) {
+    const txt: string[] = [];
+    BOSS_TIERS.forEach((t, i) => { if (g.boss.dmg >= t.d && !g.boss.got.includes(i)) txt.push(grant(g, t.r)); });
+    if (txt.length) g.bossMsg = 'Chefe da semana passada: prêmios automáticos — ' + txt.join(' | ');
+  }
+  g.boss = { wk, dmg: 0, hits: Math.max(g.boss.hits, BOSS_HITS_MAX), t: Date.now(), got: [] };
+}
+export function bossHits(g: Game, now = Date.now()) {
+  const add = Math.floor((now - g.boss.t) / BOSS_HIT_MS);
+  const n = g.boss.hits >= BOSS_HITS_MAX ? g.boss.hits : Math.min(BOSS_HITS_MAX, g.boss.hits + Math.max(0, add));
+  return { n, next: n >= BOSS_HITS_MAX ? 0 : BOSS_HIT_MS - ((now - g.boss.t) % BOSS_HIT_MS) };
+}
+export const bossCommunity = (g: Game, now = new Date()) => Math.min(BOSS_HP, Math.round(BOSS_HP * 0.88 * Math.pow(weekFrac(now), 0.9)) + g.boss.dmg);
+export function bossAttack(g: Game): { dmg: number; crit: boolean } | null {
+  const now = Date.now(), s = bossHits(g, now);
+  const top = fighters(g).sort((a, b) => b.pow - a.pow).slice(0, 3);
+  if (s.n < 1 || !top.length) return null;
+  g.boss.hits = s.n - 1;
+  g.boss.t = s.n >= BOSS_HITS_MAX ? now : g.boss.t + Math.floor((now - g.boss.t) / BOSS_HIT_MS) * BOSS_HIT_MS;
+  const crit = Math.random() < 0.15;
+  const dmg = Math.round(top.reduce((a, f) => a + f.pow, 0) * 3 * (0.85 + Math.random() * 0.35) * (crit ? 2 : 1) * (1 + 0.06 * (g.tal.caca || 0)));
+  g.boss.dmg += dmg; g.stat.boss++; passXp(g, 3);
+  return { dmg, crit };
+}
+export function bossClaim(g: Game, i: number): string {
+  const t = BOSS_TIERS[i];
+  if (!t || g.boss.dmg < t.d || g.boss.got.includes(i)) return '';
+  g.boss.got.push(i); return grant(g, t.r);
+}
+
+// ---------- Ninho do Dragão ----------
+const NEST_H = 36e5;
+const nestOf = (g: Game, id: string, now = Date.now()) => g.nest[id] || (g.nest[id] = { f: now, p: now - 20 * 60000, c: now, xp: 0 });
+export const nestLvl = (g: { nest?: Record<string, { xp: number }> }, id: string) => Math.min(10, Math.floor(Math.sqrt(((g.nest || {})[id]?.xp || 0) / 6)));
+export function nestMood(g: Game, id: string, now = Date.now()) {
+  const n = g.nest[id]; if (!n) return 100;
+  return Math.max(0, Math.min(100, Math.round(100 - ((now - n.f) / (6 * NEST_H)) * 50 - ((now - n.p) / (8 * NEST_H)) * 50)));
+}
+export const nestYield = (g: Game, id: string, now = Date.now()) => {
+  const n = g.nest[id]; if (!n || nestMood(g, id, now) < 40) return 0;
+  return Math.min(8, Math.floor((now - n.c) / (30 * 60000)));
+};
+export function nestFeed(g: Game, id: string): string {
+  const n = nestOf(g, id);
+  if (g.treats > 0) g.treats--; else { const c = Math.round(2500 * scale(g)); if (g.coins < c) return 'Sem petiscos nem moedas para a comida.'; g.coins -= c; }
+  n.f = Date.now(); n.xp += 5; return 'Barriguinha cheia! O dragão adorou.';
+}
+export function nestPlay(g: Game, id: string, now = Date.now()): string {
+  const n = nestOf(g, id, now);
+  if (now - n.p < 20 * 60000) return 'Ele ainda está cansado de brincar. Volte em ' + clock(20 * 60000 - (now - n.p)) + '.';
+  n.p = now; n.xp += 3; return 'Que brincadeira divertida!';
+}
+export function nestCollect(g: Game, id: string, now = Date.now()): string {
+  const y = nestYield(g, id, now);
+  if (y < 1) return '';
+  g.nest[id].c = now;
+  return 'O dragão deixou um presente: ' + grant(g, { ess: y, coins: y * 1500, sc: true });
+}
+
+// ---------- Árvore de talentos ----------
+export const TAL = [
+  { id: 'fogo', n: 'Fogo Ardente', e: '🔥', d: '+5% de poder na Arena por nível' },
+  { id: 'ouro', n: 'Faro de Ouro', e: '🪙', d: '+4% de moedas ganhas por nível' },
+  { id: 'caca', n: 'Caçador de Chefes', e: '🎯', d: '+6% de dano no Chefe Mundial por nível' },
+  { id: 'vigor', n: 'Vigor', e: '⚡', d: '+15 de energia máxima por nível' },
+  { id: 'sorte', n: 'Sorte do Dragão', e: '🍀', d: '+3% de chance de ganhar dado extra por nível' },
+];
+export const TAL_MAX = 6;
+export const talSpent = (g: Game) => Object.values(g.tal).reduce((a, b) => a + b, 0);
+export const talPoints = (g: Game) => g.dragons.length * 2 + Math.floor(Object.values(g.dev).reduce((a, b) => a + b, 0) / 2) + g.cave.dr.length + Math.floor(g.lvl / 2) - talSpent(g);
+export function talUp(g: Game, id: string): string {
+  if ((g.tal[id] || 0) >= TAL_MAX) return 'Já está no máximo.';
+  if (talPoints(g) < 1) return 'Sem pontos. Liberte e evolua dragões para ganhar mais.';
+  g.tal[id] = (g.tal[id] || 0) + 1; return 'Talento melhorado!';
+}
+export function talReset(g: Game): boolean { if (g.gems < 10) return false; g.gems -= 10; g.tal = {}; return true; }
+
+// ---------- Loja diária (muda todo dia) ----------
+export const POOL = [
+  { id: 'dados', n: '6 dados', e: '🎲', price: 6, r: { dice: 6 } },
+  { id: 'energia', n: '150 de energia', e: '⚡', price: 5, r: { energy: 150 } },
+  { id: 'essencia', n: '20 de essência', e: '🔮', price: 8, r: { ess: 20 } },
+  { id: 'cartas', n: '3 cartas', e: '🃏', price: 7, r: { chest: 3 } },
+  { id: 'petiscos', n: '8 petiscos', e: '🍖', price: 4, r: { treats: 8 } },
+  { id: 'escudo', n: '2 escudos', e: '🛡️', price: 6, r: { shield: 2 } },
+  { id: 'moedas', n: 'Cofre de moedas', e: '💰', price: 10, r: { coins: 60000, sc: true } },
+  { id: 'skin', n: 'Skin do dia (barata)', e: '🎨', price: 25, r: {} },
+  { id: 'reliquia', n: 'Relíquia +1 nível', e: '🗡️', price: 12, r: {} },
+];
+export const dailyOffers = () => {
+  const r = rng(hashStr(dayKey()));
+  const ids = POOL.map((_, i) => i);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  return ids.slice(0, 5).map((i) => POOL[i]);
+};
+export function buyDaily(g: Game, id: string): string {
+  const k = dayKey();
+  if (g.shop2.d !== k) g.shop2 = { d: k, b: [] };
+  const o = dailyOffers().find((x) => x.id === id);
+  if (!o || g.shop2.b.includes(id)) return 'Já comprado hoje.';
+  if (g.gems < o.price) return 'Gemas insuficientes.';
+  let text = '';
+  if (id === 'skin') {
+    const s = SKINS.find((x) => !g.skins.includes(x.id));
+    if (!s) return 'Você já tem todas as skins!';
+    g.skins.push(s.id); text = 'Skin ' + s.n;
+  } else if (id === 'reliquia') {
+    const gr = GEAR.filter((x) => (g.gear[x.id] || 0) < GEAR_MAX).sort((a, b) => (g.gear[a.id] || 0) - (g.gear[b.id] || 0))[0];
+    if (!gr) return 'Todas as relíquias estão no máximo!';
+    g.gear[gr.id] = (g.gear[gr.id] || 0) + 1; text = gr.n + ' nível ' + g.gear[gr.id];
+  } else text = grant(g, o.r);
+  g.gems -= o.price; g.shop2.b.push(id);
+  return 'Comprado: ' + text;
+}
+
+// ---------- Pesca ----------
+export const FISH_MAX = 5, FISH_MS = 20 * 60000;
+export function fishState(g: Game, now = Date.now()) {
+  const add = Math.floor((now - g.fish.t) / FISH_MS);
+  const n = g.fish.n >= FISH_MAX ? g.fish.n : Math.min(FISH_MAX, g.fish.n + Math.max(0, add));
+  return { n, next: n >= FISH_MAX ? 0 : FISH_MS - ((now - g.fish.t) % FISH_MS) };
+}
+export function fishCast(g: Game, now = Date.now()): boolean {
+  const s = fishState(g, now);
+  if (s.n < 1) return false;
+  g.fish.n = s.n - 1; g.fish.t = s.n >= FISH_MAX ? now : g.fish.t + Math.floor((now - g.fish.t) / FISH_MS) * FISH_MS;
+  return true;
+}
+export function fishReward(g: Game, ms: number): { fish: string; text: string } {
+  if (ms > 1300) return { fish: '💨', text: 'O peixe escapou! Seja mais rápido.' };
+  g.stat.fish++;
+  if (ms < 380) {
+    if (Math.random() < 0.12) return { fish: '🐉', text: 'PEIXE-DRAGÃO LENDÁRIO! ' + grant(g, { chest: 3, gems: 10 }) };
+    return { fish: '🐠', text: 'Peixe raro! ' + grant(g, { gems: 3, ess: 4 }) };
+  }
+  if (ms < 800) return { fish: '🐟', text: 'Bom peixe! ' + grant(g, { coins: 8000, sc: true, energy: 20 }) };
+  return { fish: '🥾', text: 'Pescou algo... ' + grant(g, { coins: 3000, sc: true }) };
+}
+
+// ---------- Dobro ou nada ----------
+export const FLIP_PCT = [0.05, 0.1, 0.25];
+export function flipPlay(g: Game, pct: number): { win: boolean; bet: number } | null {
+  const bet = Math.min(Math.floor(g.coins * pct), Math.round(300000 * scale(g)));
+  if (bet < 100) return null;
+  const win = Math.random() < 0.48;
+  g.coins += win ? bet : -bet;
+  if (win) g.stat.flip++;
+  return { win, bet };
+}
+
+// ---------- Títulos ----------
+export const TITLES: { id: string; n: string; d: string; ok: (g: Game) => boolean }[] = [
+  { id: 'novato', n: 'Novato', d: 'Todo mundo começa aqui', ok: () => true },
+  { id: 'domador', n: 'Domador de Dragões', d: 'Liberte 3 dragões', ok: (g) => g.dragons.length >= 3 },
+  { id: 'rei', n: 'Rei dos Dados', d: 'Complete 10 voltas no tabuleiro', ok: (g) => g.dice.laps >= 10 },
+  { id: 'giro', n: 'Mestre do Giro', d: 'Gire 1.000 vezes', ok: (g) => g.spins >= 1000 },
+  { id: 'gladiador', n: 'Gladiador', d: 'Vença 30 batalhas na Arena', ok: (g) => g.arena.wins >= 30 },
+  { id: 'cacador', n: 'Caçador de Chefes', d: 'Ataque o Chefe Mundial 25 vezes', ok: (g) => g.stat.boss >= 25 },
+  { id: 'pescador', n: 'Pescador Lendário', d: 'Pesque 30 peixes', ok: (g) => g.stat.fish >= 30 },
+  { id: 'guardiao', n: 'Guardião do Ninho', d: 'Cuide dos dragões no Ninho', ok: (g) => Object.values(g.nest).reduce((a, n) => a + n.xp, 0) >= 100 },
+  { id: 'explorador', n: 'Explorador', d: 'Ache 5 dragões nas cavernas', ok: (g) => g.cave.dr.length >= 5 },
+  { id: 'apostador', n: 'Sortudo', d: 'Ganhe 10 vezes no Dobro ou Nada', ok: (g) => g.stat.flip >= 10 },
+  { id: 'lenda', n: 'Lenda do Reino', d: 'Chegue ao nível 10 de vila', ok: (g) => g.lvl >= 10 },
+];
+export const titleName = (g: Game) => TITLES.find((t) => t.id === g.title)?.n || 'Novato';
+export function setTitle(g: Game, id: string) { const t = TITLES.find((x) => x.id === id); if (t && t.ok(g)) g.title = id; }

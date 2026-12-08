@@ -1,0 +1,88 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCtx } from '../ctx';
+import { FISH_MAX, FLIP_PCT, clock, fishCast, fishReward, fishState, flipPlay, fmt } from '../game';
+import { Btn, C, H, Mute, Panel } from '../ui';
+import { play } from '../sfx';
+
+// Minijogos: Pesca (reflexo) e Dobro ou Nada (cara ou coroa do dragão)
+export default function Jogos() {
+  return (<ScrollView contentContainerStyle={st.wrap}><Pesca /><Dobro /></ScrollView>);
+}
+
+function Pesca() {
+  const { g, now, run, toast, openModal } = useCtx();
+  const s = fishState(g, now);
+  const [phase, setPhase] = useState<'idle' | 'wait' | 'bite'>('idle');
+  const t0 = useRef(0);
+  const timer = useRef<any>(null);
+  const bob = useRef(new Animated.Value(0)).current;
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (phase === 'bite') Animated.loop(Animated.sequence([
+      Animated.timing(bob, { toValue: 1, duration: 90, easing: Easing.linear, useNativeDriver: true }),
+      Animated.timing(bob, { toValue: 0, duration: 90, easing: Easing.linear, useNativeDriver: true }),
+    ])).start(); else { bob.stopAnimation(); bob.setValue(0); }
+  }, [phase]);
+
+  const cast = () => {
+    if (!run((x) => fishCast(x))) { toast('Sem iscas agora.'); return; }
+    setPhase('wait'); play('spin');
+    timer.current = setTimeout(() => { t0.current = Date.now(); setPhase('bite'); play('level'); }, 1500 + Math.random() * 2800);
+  };
+  const pull = () => {
+    if (phase === 'wait') { clearTimeout(timer.current); setPhase('idle'); toast('Puxou cedo demais! A isca foi perdida.'); return; }
+    if (phase !== 'bite') return;
+    const ms = Date.now() - t0.current;
+    const r = run((x) => fishReward(x, ms));
+    setPhase('idle');
+    if (r) { play(r.fish === '💨' ? 'level' : 'jackpot'); openModal({ type: 'info', title: `${r.fish} ${ms}ms`, body: r.text }); }
+  };
+  return (
+    <Panel style={{ borderColor: '#4ad0ff' }}>
+      <H>🎣 Pesca do Reino</H>
+      <Mute>Lance a isca, espere o peixe morder (a boia treme!) e puxe o mais rápido que puder. Quanto mais rápido, melhor o peixe. Iscas: {s.n}/{FISH_MAX}{s.n < FISH_MAX ? ` · próxima em ${clock(s.next)}` : ''}</Mute>
+      <Pressable onPress={pull} style={st.lake}>
+        <Text style={{ fontSize: 22, color: '#fff' }}>{phase === 'idle' ? '🌊 🌊 🌊' : phase === 'wait' ? '🌊 aguardando... 🌊' : '❗ PUXA!! ❗'}</Text>
+        <Animated.Text style={{ fontSize: 54, transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, phase === 'bite' ? 10 : 0] }) }] }}>🎣</Animated.Text>
+      </Pressable>
+      {phase === 'idle' ? <Btn label="Lançar isca" disabled={s.n < 1} onPress={cast} /> : <Btn label="PUXAR!" kind="teal" onPress={pull} />}
+    </Panel>
+  );
+}
+
+function Dobro() {
+  const { g, run, toast } = useCtx();
+  const coin = useRef(new Animated.Value(0)).current;
+  const [face, setFace] = useState('🪙');
+  const [busy, setBusy] = useState(false);
+  const go = (pct: number) => {
+    if (busy) return;
+    setBusy(true); play('spin'); setFace('🪙');
+    coin.setValue(0);
+    Animated.timing(coin, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() => {
+      const r = run((x) => flipPlay(x, pct));
+      setBusy(false);
+      if (!r) { toast('Moedas insuficientes para essa aposta.'); return; }
+      setFace(r.win ? '👑' : '💀'); play(r.win ? 'jackpot' : 'level');
+      toast(r.win ? `Ganhou ${fmt(r.bet)} moedas!` : `Perdeu ${fmt(r.bet)} moedas...`);
+    });
+  };
+  return (
+    <Panel style={{ borderColor: '#ffd23a' }}>
+      <H>🪙 Dobro ou Nada</H>
+      <Mute>Aposte uma parte das suas moedas: 48% de chance de dobrar, senão perde a aposta. Só moedas do jogo, nunca dinheiro de verdade. Jogue com cuidado!</Mute>
+      <View style={{ alignItems: 'center', height: 120, justifyContent: 'center' }}>
+        <Animated.Text style={{ fontSize: 80, transform: [{ rotateY: coin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '1440deg'] }) }, { translateY: coin.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, -50, 0] }) }] }}>{face}</Animated.Text>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {FLIP_PCT.map((p) => <Btn key={p} label={`${Math.round(p * 100)}%`} kind={p > 0.2 ? 'ghost' : undefined} disabled={busy} style={{ flex: 1 }} onPress={() => go(p)} />)}
+      </View>
+      <Mute>Vitórias: {g.stat.flip}</Mute>
+    </Panel>
+  );
+}
+const st = StyleSheet.create({
+  wrap: { padding: 16, gap: 12 },
+  lake: { height: 130, borderRadius: 14, backgroundColor: '#12507a', alignItems: 'center', justifyContent: 'center', gap: 4, borderWidth: 2, borderColor: '#4ad0ff' },
+});

@@ -4,7 +4,7 @@ import { SvgXml } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useCtx } from '../ctx';
 import {
-  SYM, Sym, spinStart, spinFinish, world, era, maxEnergy, shieldMax, wIdx, BETS, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost, goldenNow, nextGolden,
+  SYM, Sym, spinStart, spinFinish, world, era, maxEnergy, shieldMax, wIdx, BETS, METER_MAX, nextEnergyIn, clock, currentDragon, eventBoost, goldenNow, nextGolden, flashNow,
   liveInvasion, WORLDS, wheelReady, patrolAmount, streakInfo, daily, DAILY,
 } from '../game';
 import { Bar, C, Mute } from '../ui';
@@ -149,6 +149,7 @@ export default function Spin() {
           </View>
         </View>
 
+        {flashNow() && (<View style={[st.event, { backgroundColor: '#7a1a8a' }]}><Text style={st.eventT}>{flashNow()!.e} {flashNow()!.n}: {flashNow()!.d}</Text></View>)}
         {goldenNow() ? (
           <View style={st.event}><Text style={st.eventT}>🌟 HORA DOURADA! Moedas +50% agora!</Text></View>
         ) : (

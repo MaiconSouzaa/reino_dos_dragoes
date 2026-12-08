@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCtx } from '../ctx';
-import { SHOP, buy, dayKey, dealIndex, dealPrice } from '../game';
+import { SHOP, buy, buyDaily, dailyOffers, dayKey, dealIndex, dealPrice } from '../game';
 import { Btn, C, H, Mute, Panel } from '../ui';
 import { Icon } from '../Art';
 import { play } from '../sfx';
@@ -24,6 +24,20 @@ export default function Shop() {
       <Panel>
         <H>Loja do reino</H>
         <Mute>Aqui só vale a gema que você ganha jogando. Nenhuma compra usa dinheiro de verdade.</Mute>
+      </Panel>
+      <Panel style={{ borderColor: '#ffd23a' }}>
+        <H>🛍️ Loja de hoje (muda todo dia)</H>
+        {dailyOffers().map((o) => {
+          const done = g.shop2.d === dayKey() && g.shop2.b.includes(o.id);
+          return (
+            <View key={o.id} style={st.row}>
+              <Text style={{ fontSize: 30 }}>{o.e}</Text>
+              <View style={{ flex: 1 }}><H>{o.n}</H></View>
+              <Btn label={done ? '✔' : `💎 ${o.price}`} disabled={done || g.gems < o.price} style={{ paddingHorizontal: 14 }}
+                onPress={() => { const m = run((x) => buyDaily(x, o.id)); toast(m); if (m.startsWith('Comprado')) play('coin'); }} />
+            </View>
+          );
+        })}
       </Panel>
       <Panel style={{ borderColor: C.ember }}>
         <Text style={st.tag}>OFERTA DO DIA · -40%</Text>

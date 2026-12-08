@@ -107,6 +107,9 @@ const SCENES: [string, string, string, string, string, string, boolean][] = [
   ['#8a6adc', '#ffd6f0', '#c8b8f0', '#a898e0', '#e8e0ff', '#ffffff', false],
   ['#2a1a5a', '#a86ad0', '#3a2a6a', '#2a1a4a', '#1a3a2a', '#e8c8ff', true],
   ['#0f2a5a', '#bfe0ff', '#dcecff', '#b0d0ec', '#f4faff', '#fff6c9', false],
+  ['#0a1a3a', '#3ad0a0', '#1a4a6a', '#123a58', '#2a8a9a', '#c8fff0', true],
+  ['#05030f', '#3a1a6a', '#2a1a5a', '#1a1040', '#120a2a', '#ffe9a8', true],
+  ['#1a4a1a', '#a8e068', '#2a6a2a', '#1a4a1a', '#2f7a2a', '#fff2a0', false],
 ];
 
 export function sceneSvg(i: number) {
@@ -152,6 +155,9 @@ const WALLS: [string, string, string][] = [
   ['#f0f0ff', '#6a5ad0', '#ffd6f0'],
   ['#6a4a9a', '#2a1a4a', '#e8a8ff'],
   ['#fff4f0', '#c8323a', '#2a8a3a'],
+  ['#c8f0f0', '#2a8a8a', '#7affd0'],
+  ['#8a8aa8', '#3a2a7a', '#ffd23a'],
+  ['#a88a5a', '#3a6a2a', '#e8d070'],
 ];
 
 export function buildingSvg(kind: number, world: number, level: number) {
