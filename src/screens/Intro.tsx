@@ -1,16 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { fireBreathSvg, introSvg, roarDragonSvg } from '../art';
 import { play, startMusic } from '../sfx';
-import { SnowFall } from '../fx';
 
+const SHADE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#120303" stop-opacity="0"/><stop offset="1" stop-color="#120303" stop-opacity=".92"/></linearGradient></defs><rect width="10" height="10" fill="url(#g)"/></svg>`;
 const { width: SW, height: H } = Dimensions.get('window');
 const W = Math.min(SW, 520);
-const DW = W * 0.86;
-const DRAGON = DW * 262 / 360;   // altura do dragão
-const FW = W * 0.62;              // comprimento do fogo
-const FH = FW / 2;
+const FW = W * 0.62;
 
 function Spark({ i }: { i: number }) {
   const v = useRef(new Animated.Value(0)).current;
@@ -94,26 +90,16 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { opacity: out, backgroundColor: '#1a0a2e' }]}>
       <Pressable style={{ flex: 1 }} onPress={() => ready && canGo && leave()}>
-        <SvgXml xml={introSvg()} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill} />
+        <Animated.Image
+          source={require('../../assets/intro-dragao.jpg')} resizeMode="cover"
+          style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', transform: [
+            { scale: fly.interpolate({ inputRange: [0, 1], outputRange: [1.0, 1.14] }) },
+            { translateY: hover.interpolate({ inputRange: [0, 1], outputRange: [-4, 6] }) },
+          ] }]}
+        />
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#ff5a1f', opacity: flick.interpolate({ inputRange: [0, 1], outputRange: [0.0, 0.07] }) }]} />
+        <SvgXml pointerEvents="none" xml={SHADE} width="100%" height="100%" preserveAspectRatio="none" style={StyleSheet.absoluteFill} />
         {Array.from({ length: 14 }, (_, i) => <Spark key={i} i={i} />)}
-        <SnowFall />
-
-        <Animated.View style={{
-          position: 'absolute', top: H * 0.07, left: -W * 0.16, width: DW, height: DRAGON,
-          transform: [
-            { translateX: fly.interpolate({ inputRange: [0, 1], outputRange: [-W, 0] }) },
-            { translateY: hover.interpolate({ inputRange: [0, 1], outputRange: [-6, 8] }) },
-          ],
-        }}>
-          <View style={st.glow} />
-          <SvgXml xml={roarDragonSvg()} width={DW} height={DRAGON} />
-          <Animated.View pointerEvents="none" style={{
-            position: 'absolute', left: DW * (334 / 360), top: DRAGON * (160 / 262) - FH / 2, height: FH, width: breath, overflow: 'hidden',
-            opacity: flick.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }),
-          }}>
-            <SvgXml xml={fireBreathSvg} width={FW} height={FH} preserveAspectRatio="none" />
-          </Animated.View>
-        </Animated.View>
 
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#e9e4ff', opacity: bolt }]} />
         <Animated.View style={[st.title, { opacity: logo, transform: [{ scale: logo.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]}>
@@ -131,8 +117,7 @@ export default function Intro({ ready, onDone }: { ready: boolean; onDone: () =>
 }
 
 const st = StyleSheet.create({
-  glow: { position: 'absolute', left: DW * 0.2, top: -DRAGON * 0.1, width: DRAGON * 1.3, height: DRAGON * 1.3, borderRadius: DRAGON, backgroundColor: '#ff5a1f', opacity: 0.18 },
-  title: { position: 'absolute', left: 0, right: 0, top: H * 0.07 + DRAGON + 26, alignItems: 'center' },
+  title: { position: 'absolute', left: 0, right: 0, bottom: H * 0.17, alignItems: 'center' },
   small: { color: '#ffe27a', fontSize: 20, fontWeight: '800', letterSpacing: 9, textShadowColor: '#000b', textShadowRadius: 8 },
   big: { color: '#ff9a3c', fontSize: Math.min(W * 0.15, 64), fontWeight: '900', letterSpacing: 3, textShadowColor: '#7a1a00', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 10 },
   tag: { color: '#ffe9c9', fontSize: 14, marginTop: 6, letterSpacing: 1, textShadowColor: '#000b', textShadowRadius: 6 },
