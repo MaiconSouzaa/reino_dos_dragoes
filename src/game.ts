@@ -243,6 +243,7 @@ export type Game = {
   map: { seed: number; open: number[]; steps: number; t: number; n: number };
   xmas: boolean;
   noel: { lvl: number; dmg: number };
+  santa: { hug: string; streak: number };
   xmap: { seed: number; open: number[]; n: number };
   cave: { torch: number; t: number; depth: number; bag: string[]; inc: { d: string; t: number }[]; dr: string[]; pt: number };
 };
@@ -262,7 +263,7 @@ export function newGame(): Game {
     baus: [{ k: 0, t: 0 }, { k: 0, t: now + 15 * 6e4 }, { k: 1, t: now + 60 * 6e4 }, { k: 2, t: now + 180 * 6e4 }],
     mina: { n: MINA_MAX, t: now }, exp: [{ k: -1, t: 0 }, { k: -1, t: 0 }, { k: -1, t: 0 }],
     map: { seed: Math.floor(Math.random() * 1e6), open: [], steps: STEP_MAX, t: now, n: 0 },
-    xmas: true, noel: { lvl: 0, dmg: 0 }, xmap: { seed: Math.floor(Math.random() * 1e6), open: [], n: 0 },
+    xmas: true, noel: { lvl: 0, dmg: 0 }, santa: { hug: '', streak: 0 }, xmap: { seed: Math.floor(Math.random() * 1e6), open: [], n: 0 },
     cave: { torch: TORCH_MAX, t: now, depth: 0, bag: [], inc: [{ d: '', t: 0 }, { d: '', t: 0 }], dr: [], pt: now },
   };
 }
@@ -2152,4 +2153,17 @@ export function mineUp(g: Game): string {
   const c = mineCost(g);
   if (g.coins < c) return 'Moedas insuficientes.';
   mineCollect(g); g.coins -= c; g.tpl.mine.lv++; return 'Mina melhorada para o nível ' + g.tpl.mine.lv + '!';
+}
+
+
+// ---------- Papai Noel de verdade: abraço diário com voz ----------
+export function santaHug(g: Game): { msg: string; streak: number } {
+  const d = dayKey();
+  if (g.santa.hug === d) return { msg: 'Você já recebeu o abraço do Papai Noel hoje. Volte amanhã!', streak: g.santa.streak };
+  const y = dayKey(-1);
+  g.santa.streak = g.santa.hug === y ? g.santa.streak + 1 : 1;
+  g.santa.hug = d;
+  const bonus = Math.min(7, g.santa.streak);
+  const r = { coins: 8000 * bonus, sc: true, gems: Math.min(10, 1 + Math.floor(bonus / 2)) };
+  return { msg: 'Ho ho ho! ' + grant(g, r) + ' (sequência: ' + g.santa.streak + ' dias)', streak: g.santa.streak };
 }

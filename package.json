@@ -10,20 +10,21 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@expo/metro-runtime": "*",
     "@react-native-async-storage/async-storage": "*",
     "expo": "^58.0.0",
     "expo-audio": "*",
     "expo-haptics": "*",
-    "expo-notifications": "*",
-    "expo-status-bar": "*",
     "expo-navigation-bar": "*",
-    "react": "*",
-    "react-native-svg": "*",
-    "react-native": "*",
+    "expo-notifications": "*",
+    "expo-speech": "^58.0.4",
     "expo-splash-screen": "*",
+    "expo-status-bar": "*",
+    "react": "*",
     "react-dom": "*",
-    "react-native-web": "*",
-    "@expo/metro-runtime": "*"
+    "react-native": "*",
+    "react-native-svg": "*",
+    "react-native-web": "*"
   },
   "devDependencies": {
     "@babel/core": "^7.25.0",

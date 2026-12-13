@@ -4,6 +4,7 @@ import { Text } from '../tx';
 import { useCtx } from '../ctx';
 import { ACH, DAILY, MARCOS, STORY, claimMarco, claimStory, STREAK, claimAch, claimMission, claimStreak, clock, daily, spinWheel, streakInfo, wheelReady } from '../game';
 import { play } from '../sfx';
+import { getVoiceMuted, setVoiceMuted } from '../voice';
 import Desafios from './Desafios';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
 
@@ -133,6 +134,8 @@ export default function Daily() {
           onPress={() => run((x) => { x.lang = x.lang === 'pt' ? 'en' : x.lang === 'en' ? 'es' : 'pt'; })} />
         <Btn label={g.light ? '🪶 Modo leve ligado (sem neve, clima e dragões voando)' : '🪶 Modo leve desligado (toque para ligar em celular fraco)'} kind="ghost"
           onPress={() => run((x) => { x.light = !x.light; })} />
+        <Btn label={getVoiceMuted() ? '🔇 Voz do Papai Noel desligada (tocar para ligar)' : '🗣️ Voz do Papai Noel ligada (tocar para desligar)'} kind="ghost"
+          onPress={() => { setVoiceMuted(!getVoiceMuted()); play('level'); }} />
         {Platform.OS === 'web' && (
           <Btn label="Baixar o app para Android" kind="teal"
             onPress={() => Linking.openURL('https://github.com/MaiconSouzaa/reino_dos_dragoes/releases/latest').catch(() => {})} />

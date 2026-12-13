@@ -614,3 +614,43 @@ export function santaEvilSvg() {
 <circle cx="210" cy="52" r="8" fill="url(#se4)" stroke="#8a97a3" stroke-width="2"/>
 </svg>`;
 }
+
+
+// Papai Noel de verdade: realista, bondoso, barba branca volumosa, terno vermelho com pele,
+// saco de presentes ao lado, bochechas rosadas. 240x220
+export function santaGoodSvg() {
+  return `<svg viewBox="0 0 240 220" ${X}><defs>
+<linearGradient id="sg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8352a"/><stop offset=".6" stop-color="#c01616"/><stop offset="1" stop-color="#7a0a0a"/></linearGradient>
+<radialGradient id="sg3" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#ffd9bd"/><stop offset="1" stop-color="#e0a37e"/></radialGradient>
+<linearGradient id="sg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+<linearGradient id="sg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6a34"/><stop offset="1" stop-color="#5a3a18"/></linearGradient>
+<radialGradient id="sg5" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#ffd36a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="120" cy="212" rx="98" ry="7" fill="#000" opacity=".3"/>
+<ellipse cx="120" cy="90" rx="90" ry="90" fill="url(#sg5)"/>
+<ellipse cx="186" cy="172" rx="36" ry="32" fill="url(#sg2)" stroke="#2a1606" stroke-width="2.5"/>
+<path d="M166 150 C170 142 182 140 190 146" fill="none" stroke="#2a1606" stroke-width="2"/>
+<path d="M60 206 C36 168 44 128 70 116 C82 110 102 110 112 116 C136 128 140 168 118 206Z" fill="url(#sg1)" stroke="#4a0808" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="68" y="168" width="40" height="38" fill="#17120f" rx="3"/><rect x="82" y="168" width="12" height="38" fill="#2a2018"/>
+<path d="M66 112 C78 120 100 120 112 112 C108 104 70 104 66 112Z" fill="#fff" stroke="#c3ccd6" stroke-width="1.5"/>
+<circle cx="24" cy="100" r="2.6" fill="#fff6c0"/><circle cx="150" cy="70" r="2" fill="#fff6c0"/><circle cx="36" cy="60" r="1.8" fill="#fff6c0"/>
+<path d="M90 168 C76 164 66 150 68 132 C78 140 84 148 94 150Z" fill="url(#sg3)" opacity=".9"/>
+<ellipse cx="120" cy="150" rx="56" ry="54" fill="url(#sg1)" stroke="#4a0808" stroke-width="2.5"/>
+<rect x="96" y="126" width="48" height="52" rx="8" fill="url(#sg4)" stroke="#9aa6b2" stroke-width="1.5"/>
+<rect x="104" y="150" width="32" height="14" rx="3" fill="#f3bf4b" stroke="#7a5a10" stroke-width="2"/><rect x="117" y="154" width="6" height="6" fill="#7a5a10"/>
+<ellipse cx="120" cy="102" rx="40" ry="38" fill="url(#sg3)" stroke="#8a5a30" stroke-width="2"/>
+<ellipse cx="100" cy="112" rx="9" ry="6" fill="#ff9a8a" opacity=".55"/><ellipse cx="140" cy="112" rx="9" ry="6" fill="#ff9a8a" opacity=".55"/>
+<path d="M60 120 C44 148 54 178 86 190 C72 172 64 148 70 120Z" fill="url(#sg4)" stroke="#c3ccd6" stroke-width="1.6"/>
+<path d="M180 120 C196 148 186 178 154 190 C168 172 176 148 170 120Z" fill="url(#sg4)" stroke="#c3ccd6" stroke-width="1.6"/>
+<path d="M66 128 C50 158 62 186 94 196 C120 204 150 200 168 188 C148 196 118 198 98 190 C70 180 60 156 72 130Z" fill="url(#sg4)" stroke="#c3ccd6" stroke-width="1.6"/>
+<path d="M78 180 q10 10 20 2 M100 192 q10 10 20 2 M124 190 q10 10 20 2" fill="none" stroke="#c3ccd6" stroke-width="1.4" stroke-linecap="round"/>
+<ellipse cx="120" cy="122" rx="7" ry="5.5" fill="#f0a884" stroke="#8a5a30" stroke-width="1.2"/>
+<path d="M88 90 L104 96 M152 90 L136 96" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M88 92 L104 97 M152 92 L136 97" stroke="#d8dee4" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="96" cy="97" rx="5" ry="4" fill="#fff"/><ellipse cx="144" cy="97" rx="5" ry="4" fill="#fff"/>
+<circle cx="97" cy="97.5" r="2.8" fill="#2a6ad8"/><circle cx="143" cy="97.5" r="2.8" fill="#2a6ad8"/><circle cx="97" cy="97.5" r="1.3" fill="#000"/><circle cx="143" cy="97.5" r="1.3" fill="#000"/>
+<circle cx="96" cy="96" r=".9" fill="#fff"/><circle cx="142" cy="96" r=".9" fill="#fff"/>
+<path d="M76 72 C72 46 92 26 120 28 C148 26 168 46 164 72 C150 58 136 52 120 54 C104 52 90 58 76 72Z" fill="url(#sg1)" stroke="#4a0808" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M70 76 C70 64 92 62 120 64 C148 62 170 64 170 76 C170 86 148 74 120 74 C92 74 70 86 70 76Z" fill="url(#sg4)" stroke="#9aa6b2" stroke-width="2"/>
+<circle cx="166" cy="48" r="10" fill="url(#sg4)" stroke="#9aa6b2" stroke-width="2"/>
+<path d="M98 64 q22 10 44 0" stroke="#fff" stroke-width="0" fill="none"/>
+</svg>`;
+}

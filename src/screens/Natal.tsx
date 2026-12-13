@@ -3,11 +3,12 @@ import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Text } from '../tx';
 import { SvgXml } from 'react-native-svg';
 import { useCtx } from '../ctx';
-import { MAP_N, STEP_MAX, XTILE, attackNoel, buySteps, clock, noelHp, openXTile, stepState, xTiles } from '../game';
+import { MAP_N, STEP_MAX, XTILE, attackNoel, buySteps, clock, dayKey, noelHp, openXTile, santaHug, stepState, xTiles } from '../game';
 import { Bar, Btn, C, H, Mute, Panel } from '../ui';
-import { santaEvilSvg } from '../art';
+import { santaEvilSvg, santaGoodSvg } from '../art';
 import { Burst } from '../fx';
 import { play } from '../sfx';
+import { speakSanta, speakSantaWin } from '../voice';
 
 // Natal: chefe Papai Noel (efeitos de neve e presentes) e o mapa do Noel com super bônus
 export default function Natal() {
@@ -36,7 +37,7 @@ export default function Natal() {
       Animated.sequence([Animated.timing(flash, { toValue: 1, duration: 80, useNativeDriver: true }), Animated.timing(flash, { toValue: 0, duration: 350, useNativeDriver: true })]),
       Animated.timing(dmgA, { toValue: 1, duration: 900, useNativeDriver: true }),
     ]).start();
-    if (r.won.length) openModal({ type: 'chest', title: 'Papai Noel derrotado!', items: r.won, tier: 3 });
+    if (r.won.length) { speakSantaWin(); openModal({ type: 'chest', title: 'Papai Noel derrotado!', items: r.won, tier: 3 }); }
   };
 
   const tap = (i: number) => {
@@ -53,6 +54,16 @@ export default function Natal() {
       <Panel style={{ borderColor: '#2fd05a', backgroundColor: '#12281f' }}>
         <H>🎄 Natal no Reino dos Dragões</H>
         <Mute>Enfrente o Papai Noel Sombrio e explore o mapa do Noel com super bônus. Feliz Natal!</Mute>
+      </Panel>
+
+      <Panel style={{ alignItems: 'center', borderColor: '#2fd05a', backgroundColor: '#0e2a22' }}>
+        <H>🎅 O Papai Noel de verdade</H>
+        <Pressable onPress={() => { speakSanta(); play('level'); }}>
+          <SvgXml xml={santaGoodSvg()} width={190} height={174} />
+        </Pressable>
+        <Mute style={{ textAlign: 'center' }}>Toque nele para ouvir "Ho ho ho! Feliz Natal!" · sequência de abraços: {g.santa.streak} dia(s)</Mute>
+        <Btn label={g.santa.hug === dayKey() ? 'Já abraçou hoje' : '🤗 Ganhar abraço do Papai Noel'} disabled={g.santa.hug === dayKey()} kind="teal"
+          onPress={() => { const r = run((x) => santaHug(x)); speakSanta(); toast(r.msg); play('jackpot'); }} />
       </Panel>
 
       <Panel style={{ alignItems: 'center', borderColor: '#ff3b3b' }}>
