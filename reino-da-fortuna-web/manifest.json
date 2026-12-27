@@ -1,0 +1,9 @@
+{
+  "name": "Reino da Fortuna",
+  "short_name": "Fortuna",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#79cde1",
+  "theme_color": "#183e50",
+  "icons": []
+}
