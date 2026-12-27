@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: reino-da-sorte
+    runtime: node
+    plan: free
+    region: ohio
+    rootDir: reino-da-sorte-online
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
