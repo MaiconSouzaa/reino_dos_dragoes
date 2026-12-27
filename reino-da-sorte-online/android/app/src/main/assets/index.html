@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reino da Sorte Online</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102a42;color:#fff;font-family:system-ui,Arial;overflow:hidden}
+#scene{position:fixed;inset:0;z-index:0}canvas{display:block}
+.top{position:fixed;z-index:2;top:0;left:0;right:0;padding:10px;display:flex;justify-content:space-between;gap:7px;background:linear-gradient(#08192ddd,transparent);pointer-events:none}
+.pill{background:#102a42dd;border:1px solid #ffffff33;border-radius:18px;padding:7px 10px;font-weight:900;font-size:13px}
+.logo{color:#ffda69;font-weight:1000}
+.panel{position:fixed;z-index:2;left:10px;right:10px;bottom:10px;background:#102a42ed;border:1px solid #ffffff3b;border-radius:18px;padding:12px;box-shadow:0 10px 35px #0008;max-height:48vh;overflow:auto}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:11px 13px;font-weight:900;background:linear-gradient(#ffe88f,#eeb53c);color:#23344a;box-shadow:0 3px #9a6a20;cursor:pointer}
+button.alt{background:linear-gradient(#d8edff,#8ab8e0);box-shadow:0 3px #527a9e}
+button.red{background:linear-gradient(#ffb0a5,#dc574d);box-shadow:0 3px #943a35;color:white}
+button:disabled{opacity:.45}
+#wheel{font-size:14px}#status{font-size:12px;color:#d8e9f8;margin-top:8px;min-height:18px}
+#room{width:100%;padding:9px;border-radius:9px;border:1px solid #ffffff44;background:#183b59;color:white}
+#players{font-size:12px;color:#d6eaff;margin-top:6px}
+#toast{position:fixed;z-index:3;top:70px;left:50%;transform:translateX(-50%);background:#ffdf7a;color:#23344a;padding:10px 14px;border-radius:14px;font-weight:900;display:none;max-width:90%;text-align:center}
+@media(min-width:800px){.panel{left:auto;right:16px;bottom:16px;width:360px;max-height:80vh}.top{padding:16px}}
+</style></head><body>
+<div id="scene"></div><div id="toast"></div>
+<div class="top"><div class="logo">🏰 REINO DA SORTE</div><div class="row"><div class="pill">🪙 <span id="coins">2500</span></div><div class="pill">🎟️ <span id="spins">10</span></div><div class="pill">🛡️ <span id="shields">0</span></div></div></div>
+<div class="panel">
+ <div class="row"><b id="island">🏝️ Ilha do Começo</b><span class="pill">Nível <span id="level">1</span></span></div>
+ <div class="row" style="margin-top:9px"><button id="spin">🎰 GIRAR</button><button class="alt" id="build">🔨 Construir</button><button class="red" id="attack">⚔️ Atacar</button><button class="alt" id="raid">⛏️ Invadir</button></div>
+ <div class="row" style="margin-top:9px"><button class="alt" id="feed">🐾 Alimentar mascote</button><button class="alt" id="next">🌋 Próxima ilha</button></div>
+ <hr style="border-color:#ffffff22;margin:12px 0">
+ <b>🌐 Multiplayer — sala online</b>
+ <div class="row" style="margin-top:7px"><input id="room" maxlength="18" value="ilha-1" aria-label="Nome da sala">
+ <input id="server" maxlength="120" placeholder="URL do servidor (ex.: https://meujogo.com)" aria-label="URL do servidor" style="width:100%;padding:9px;border-radius:9px;border:1px solid #ffffff44;background:#183b59;color:white;margin-top:6px">
+ <button id="join">Entrar</button></div>
+ <div id="players">Conecte-se ao servidor para jogar com outras pessoas.</div>
+ <div id="status">Carregando mundo 3D...</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+let state=JSON.parse(localStorage.getItem('rds3')||'null')||{coins:2500,spins:10,shields:0,level:1,build:0,island:0,pet:25};
+const names=['Ilha do Começo','Vale Esmeralda','Deserto Dourado','Montanhas Geladas','Reino das Nuvens'];
+function save(){localStorage.setItem('rds3',JSON.stringify(state));render()}
+function render(){$('coins').textContent=state.coins.toLocaleString('pt-BR');$('spins').textContent=state.spins;$('shields').textContent=state.shields;$('level').textContent=state.level;$('island').textContent='🏝️ '+names[state.island]}
+function say(t){$('status').textContent=t;$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x83d4e9);scene.fog=new THREE.Fog(0x83d4e9,24,65);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);camera.position.set(10,11,15);camera.lookAt(0,1,0);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('scene').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdff6ff,0x557044,2));
+const sun=new THREE.DirectionalLight(0xfff2ce,2.4);sun.position.set(-8,15,8);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x55a94e),wood=mat(0x8c542c),stone=mat(0xb6c0c8),roof=mat(0xb94c3e),gold=mat(0xf3c64e),water=mat(0x328dbb);
+const island=new THREE.Group();scene.add(island);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(7,6,2,9),grass);base.position.y=-1;base.castShadow=true;base.receiveShadow=true;island.add(base);
+const waterDisk=new THREE.Mesh(new THREE.CylinderGeometry(8.3,8.3,.35,48),water);waterDisk.position.y=-2.15;island.add(waterDisk);
+function box(x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;island.add(o);return o}
+function tree(x,z){let t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,.8,7),wood);t.position.set(x,.35,z);island.add(t);let l=new THREE.Mesh(new THREE.ConeGeometry(.7,1.5,7),grass);l.position.set(x,1.35,z);l.castShadow=true;island.add(l)}
+function house(x,z,scale=1){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);island.add(g);let b=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.2,1.4),mat(0xf0d49a));b.position.y=.6;b.castShadow=true;g.add(b);let r=new THREE.Mesh(new THREE.ConeGeometry(1.25,.9,4),roof);r.rotation.y=Math.PI/4;r.position.y=1.55;r.castShadow=true;g.add(r);let d=new THREE.Mesh(new THREE.BoxGeometry(.35,.65,.06),wood);d.position.set(0,.32,.73);g.add(d)}
+house(-2,0,1.35);house(2,1,.9);house(0,-2.6,.7);
+for(let i=0;i<10;i++){let a=i*Math.PI*2/10;tree(Math.cos(a)*5,Math.sin(a)*5)}
+const tower=new THREE.Group();tower.position.set(0,0,0);island.add(tower);
+let tb=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,2.7,8),stone);tb.position.y=1.35;tb.castShadow=true;tower.add(tb);
+let tr=new THREE.Mesh(new THREE.ConeGeometry(.8,1.1,8),roof);tr.position.y=3.25;tr.castShadow=true;tower.add(tr);
+let flag=new THREE.Mesh(new THREE.BoxGeometry(.8,.45,.05),gold);flag.position.set(.55,3.45,0);tower.add(flag);
+const dragon=new THREE.Group();dragon.position.set(-4,2,0);scene.add(dragon);
+let body=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),mat(0x329b66));body.scale.set(1.4,.8,.8);dragon.add(body);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0x4dbd7c));head.position.set(.7,.25,0);dragon.add(head);
+for(let side of [-1,1]){let wing=new THREE.Mesh(new THREE.ConeGeometry(.65,.12,3),mat(0x1f7655));wing.position.set(-.2,.65,side*.65);wing.rotation.z=.3;wing.rotation.x=side*.5;dragon.add(wing)}
+const clouds=new THREE.Group();scene.add(clouds);
+for(let i=0;i<8;i++){let c=new THREE.Mesh(new THREE.SphereGeometry(.55,10,8),mat(0xffffff));c.position.set((Math.random()-.5)*28,6+Math.random()*4,(Math.random()-.5)*24);c.scale.set(1.6,.6,1);clouds.add(c)}
+function animate(){requestAnimationFrame(animate);island.rotation.y=Math.sin(Date.now()*.00012)*.035;dragon.position.y=2+Math.sin(Date.now()*.002)*.35;dragon.rotation.y=Math.sin(Date.now()*.001)*.4;tower.rotation.y+=.002;renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+function rebuild(){tower.scale.setScalar(1+state.build*.06);for(let i=0;i<state.build;i++){let a=i*2.4;house(Math.cos(a)*3.6,Math.sin(a)*3.6,.42)}}
+function rand(n){return Math.floor(Math.random()*n)}
+$('spin').onclick=()=>{if(state.spins<1){say('Sem giros! Ganhe ou compre mais.');return}state.spins--;let prizes=[['🪙 +700 moedas',700],['🛡️ +1 escudo',0],['💰 +1.200 moedas',1200],['⚔️ bônus de ataque',400],['🐉 tesouro do dragão',900]];let p=prizes[rand(prizes.length)];state.coins+=p[1];if(p[0].includes('escudo'))state.shields++;say(p[0]);save()};
+$('build').onclick=()=>{let cost=500+state.build*350;if(state.coins<cost){say('Moedas insuficientes: precisa de '+cost);return}state.coins-=cost;state.build++;state.level++;rebuild();say('Construção concluída!');save()};
+$('attack').onclick=()=>{if(state.spins<1){say('Precisa de um giro para atacar.');return}state.spins--;let prize=500+rand(900);state.coins+=prize;let msg='Ataque concluído: +'+prize+' moedas';say(msg);if(socket?.connected)socket.emit('game-event',{type:'attack',message:msg});save()};
+$('raid').onclick=()=>{if(state.spins<1){say('Precisa de um giro para invadir.');return}state.spins--;let prize=800+rand(1600);state.coins+=prize;state.pet=Math.max(0,state.pet-5);say('Tesouro encontrado: +'+prize+' moedas');if(socket?.connected)socket.emit('game-event',{type:'raid',message:'fez uma invasão'});save()};
+$('feed').onclick=()=>{if(state.coins<250){say('Precisa de 250 moedas.');return}state.coins-=250;state.pet=Math.min(100,state.pet+30);say('Seu dragão mascote ficou mais forte!');save()};
+$('next').onclick=()=>{if(state.build<5){say('Faça 5 construções primeiro.');return}if(state.island>=names.length-1){say('Você conquistou todas as ilhas!');return}state.island++;state.build=0;state.coins+=1800;rebuild();say('Nova ilha: '+names[state.island]);save()};
+let socket=null;
+$('join').onclick=()=>{let room=$('room').value.trim()||'ilha-1';if(!window.io){say('Sem internet: não foi possível carregar o multiplayer.');return}if(!socket){let endpoint=$('server').value.trim()||((location.protocol==='http:'||location.protocol==='https:')?location.origin:'');if(!endpoint){say('Informe a URL pública do servidor online.');return}socket=io(endpoint,{transports:['websocket','polling']});socket.on('connect',()=>socket.emit('join-room',{room,name:'Aventureiro'}));socket.on('room-state',data=>showPlayers(data));socket.on('player-joined',p=>say(p.name+' entrou na ilha!'));socket.on('game-event',e=>say(e.name+' '+e.message));socket.on('disconnect',()=>$('players').textContent='Conexão perdida.');socket.on('connect_error',()=>$('players').textContent='Servidor indisponível. Publique o servidor Node para ativar o online.')}else socket.emit('join-room',{room,name:'Aventureiro'});say('Conectando à sala '+room+'...')};
+function showPlayers(data){$('players').textContent='Sala '+data.room+': '+data.players.map(p=>p.name).join(', '); }
+render();rebuild();
+})();
+</script></body></html>
